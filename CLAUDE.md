@@ -1,7 +1,7 @@
 # Frontend (`frontend-nuxt-4-active/`)
 
 > Moved out of the monorepo root `CLAUDE.md` so it loads only when working in this directory.
-> `Architecture.md` at the repo root is canonical for layer rules; if the two disagree, it wins.
+> `docs/Architecture.md` is canonical for layer rules; if the two disagree, it wins.
 
 Non-obvious commands (the rest are plain `package.json` scripts):
 
@@ -51,7 +51,7 @@ server/api/         → Nitro server routes (BFF-style, avoids CORS on client)
 `use*Data` / `use*Catalog` = Data/Query · `use*EventHandlers` = socket reactor ·
 `use*Audio` / `use*Socket` / `use*Lifecycle` = infrastructure.
 
-See `Architecture.md` for the full ✅/❌ rules on components, stores, composables and events.
+See `docs/Architecture.md` for the full ✅/❌ rules on components, stores, composables and events.
 
 ## Room music playlist (DJ)
 
