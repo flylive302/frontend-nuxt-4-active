@@ -1,0 +1,568 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T04:00:07.491Z",
+  "title": "Design System: FlyLive",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "FlyLive Pink",
+        "canonical": "#ff2465",
+        "tonalRamp": [
+          "#500121",
+          "#a80949",
+          "#ed115d",
+          "#ff2465",
+          "#ff6992",
+          "#ff9fb7",
+          "#ffcad8",
+          "#ffe2e9"
+        ]
+      },
+      "primary-400": {
+        "role": "primary",
+        "displayName": "Pink 400",
+        "canonical": "#ff6992",
+        "tonalRamp": [
+          "#500121",
+          "#a80949",
+          "#ed115d",
+          "#ff2465",
+          "#ff6992",
+          "#ff9fb7",
+          "#ffcad8",
+          "#ffe2e9"
+        ]
+      },
+      "primary-50": {
+        "role": "primary",
+        "displayName": "Pink 50",
+        "canonical": "#fff0f3",
+        "tonalRamp": [
+          "#500121",
+          "#a80949",
+          "#ed115d",
+          "#ff2465",
+          "#ff6992",
+          "#ff9fb7",
+          "#ffcad8",
+          "#ffe2e9"
+        ]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Purple",
+        "canonical": "oklch(62.7% 0.265 303.9)",
+        "tonalRamp": [
+          "oklch(29.1% 0.149 302.717)",
+          "oklch(43.8% 0.218 303.724)",
+          "oklch(55.8% 0.288 302.321)",
+          "oklch(62.7% 0.265 303.9)",
+          "oklch(71.4% 0.203 305.504)",
+          "oklch(82.7% 0.119 306.383)",
+          "oklch(90.2% 0.063 306.703)",
+          "oklch(94.6% 0.033 307.174)"
+        ]
+      },
+      "tertiary": {
+        "role": "tertiary",
+        "displayName": "Amber",
+        "canonical": "oklch(76.9% 0.188 70.08)",
+        "tonalRamp": [
+          "oklch(27.9% 0.077 45.635)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(76.9% 0.188 70.08)",
+          "oklch(82.8% 0.189 84.429)",
+          "oklch(87.9% 0.169 91.605)",
+          "oklch(92.4% 0.12 95.746)",
+          "oklch(96.2% 0.059 95.617)"
+        ]
+      },
+      "gold": {
+        "role": "tertiary",
+        "displayName": "Gold",
+        "canonical": "oklch(82.8% 0.189 84.429)",
+        "tonalRamp": [
+          "oklch(27.9% 0.077 45.635)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(76.9% 0.188 70.08)",
+          "oklch(82.8% 0.189 84.429)",
+          "oklch(87.9% 0.169 91.605)",
+          "oklch(92.4% 0.12 95.746)",
+          "oklch(96.2% 0.059 95.617)"
+        ]
+      },
+      "info": {
+        "role": "neutral",
+        "displayName": "Info",
+        "canonical": "oklch(68.5% 0.169 237.323)",
+        "tonalRamp": [
+          "oklch(29.3% 0.066 243.157)",
+          "oklch(44.3% 0.11 240.79)",
+          "oklch(58.8% 0.158 241.966)",
+          "oklch(68.5% 0.169 237.323)",
+          "oklch(74.6% 0.16 232.661)",
+          "oklch(82.8% 0.111 230.318)",
+          "oklch(90.1% 0.058 230.902)",
+          "oklch(95.1% 0.026 236.824)"
+        ]
+      },
+      "success": {
+        "role": "neutral",
+        "displayName": "Success",
+        "canonical": "oklch(69.6% 0.17 162.48)",
+        "tonalRamp": [
+          "oklch(26.2% 0.051 172.552)",
+          "oklch(43.2% 0.095 166.913)",
+          "oklch(59.6% 0.145 163.225)",
+          "oklch(69.6% 0.17 162.48)",
+          "oklch(76.5% 0.177 163.223)",
+          "oklch(84.5% 0.143 164.978)",
+          "oklch(90.5% 0.093 164.15)",
+          "oklch(95% 0.052 163.051)"
+        ]
+      },
+      "warning": {
+        "role": "neutral",
+        "displayName": "Warning",
+        "canonical": "oklch(79.5% 0.184 86.047)",
+        "tonalRamp": [
+          "oklch(28.6% 0.066 53.813)",
+          "oklch(47.6% 0.114 61.907)",
+          "oklch(68.1% 0.162 75.834)",
+          "oklch(79.5% 0.184 86.047)",
+          "oklch(85.2% 0.199 91.936)",
+          "oklch(90.5% 0.182 98.111)",
+          "oklch(94.5% 0.129 101.54)",
+          "oklch(97.3% 0.071 103.193)"
+        ]
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Error",
+        "canonical": "oklch(63.7% 0.237 25.331)",
+        "tonalRamp": [
+          "oklch(25.8% 0.092 26.042)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(63.7% 0.237 25.331)",
+          "oklch(70.4% 0.191 22.216)",
+          "oklch(80.8% 0.114 19.571)",
+          "oklch(88.5% 0.062 18.334)",
+          "oklch(93.6% 0.032 17.717)"
+        ]
+      },
+      "neutral-900": {
+        "role": "neutral",
+        "displayName": "Canvas Black",
+        "canonical": "#000002",
+        "tonalRamp": [
+          "#000002",
+          "#000A0A",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#A1A1A1",
+          "#E5E5E5"
+        ]
+      },
+      "neutral-950": {
+        "role": "neutral",
+        "displayName": "Sheet Black",
+        "canonical": "#000A0A",
+        "tonalRamp": [
+          "#000002",
+          "#000A0A",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#A1A1A1",
+          "#E5E5E5"
+        ]
+      },
+      "neutral-800": {
+        "role": "neutral",
+        "displayName": "Raised Grey",
+        "canonical": "#262626",
+        "tonalRamp": [
+          "#000002",
+          "#000A0A",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#A1A1A1",
+          "#E5E5E5"
+        ]
+      },
+      "neutral-700": {
+        "role": "neutral",
+        "displayName": "Line Grey",
+        "canonical": "#404040",
+        "tonalRamp": [
+          "#000002",
+          "#000A0A",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#A1A1A1",
+          "#E5E5E5"
+        ]
+      },
+      "neutral-500": {
+        "role": "neutral",
+        "displayName": "Dimmed Text",
+        "canonical": "#737373",
+        "tonalRamp": [
+          "#000002",
+          "#000A0A",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#A1A1A1",
+          "#E5E5E5"
+        ]
+      },
+      "neutral-400": {
+        "role": "neutral",
+        "displayName": "Muted Text",
+        "canonical": "#A1A1A1",
+        "tonalRamp": [
+          "#000002",
+          "#000A0A",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#A1A1A1",
+          "#E5E5E5"
+        ]
+      },
+      "neutral-300": {
+        "role": "neutral",
+        "displayName": "Toned Text",
+        "canonical": "#D4D4D4",
+        "tonalRamp": [
+          "#000002",
+          "#000A0A",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#A1A1A1",
+          "#E5E5E5"
+        ]
+      },
+      "neutral-200": {
+        "role": "neutral",
+        "displayName": "Default Text",
+        "canonical": "#E5E5E5",
+        "tonalRamp": [
+          "#000002",
+          "#000A0A",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#A1A1A1",
+          "#E5E5E5"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#000002",
+          "#000A0A",
+          "#262626",
+          "#404040",
+          "#525252",
+          "#737373",
+          "#A1A1A1",
+          "#E5E5E5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page and modal headings, large amounts."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Counts on room cards, drawer and card titles."
+      },
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Label beside the gradient bar that opens a section; text on the largest buttons."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default reading text."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Chat messages, names, list rows; the default inside a Room."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Seat names, timestamps, gift prices, captions, small button text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Tailwind default; small chips."
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Caption plates and stat chips on room cards."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Icon tiles and flags over photos; tinted with primary at 50% as the accent glow on round Room header buttons."
+      },
+      {
+        "name": "speaking-ring",
+        "value": "0 0 0 2px var(--seat-ring-color, #f97316)",
+        "purpose": "Ring around a speaking Seat. Painted once; only scale and opacity animate."
+      },
+      {
+        "name": "vip-still-glow",
+        "value": "0 0 6px var(--vip-glint-color)",
+        "purpose": "text-shadow on VIP names when motion is off."
+      }
+    ],
+    "motion": [
+      {
+        "name": "page-slide-duration",
+        "value": "100ms",
+        "purpose": "Directional root slide on every navigation (View Transition)."
+      },
+      {
+        "name": "page-slide-easing",
+        "value": "cubic-bezier(0.33, 1, 0.68, 1)",
+        "purpose": "easeOutCubic. Shared by the page slide, room morph, loading shrink and avatar morph."
+      },
+      {
+        "name": "room-morph-enter-duration",
+        "value": "300ms",
+        "purpose": "Room card expands to the full-screen Room."
+      },
+      {
+        "name": "room-morph-leave-duration",
+        "value": "200ms",
+        "purpose": "Room shrinks back into its card."
+      },
+      {
+        "name": "room-morph-dim-easing",
+        "value": "cubic-bezier(0.7, 0, 0.9, 0.25)",
+        "purpose": "Surrounding page fades to black late in the expand."
+      },
+      {
+        "name": "room-pulse",
+        "value": "scale(0.9) over 250ms",
+        "purpose": "Tapped room card shrinks once and holds while the join is pending."
+      },
+      {
+        "name": "room-content-fade",
+        "value": "300ms cubic-bezier(0.4, 0, 0.2, 1), 350ms delay",
+        "purpose": "Room chrome fades in as one layer after the morph."
+      },
+      {
+        "name": "profile-avatar-duration",
+        "value": "260ms",
+        "purpose": "Footer avatar morphs into the profile header avatar."
+      },
+      {
+        "name": "follow-bounce",
+        "value": "300ms cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Follow button bounce; paired with a 500ms ease-out particle burst."
+      },
+      {
+        "name": "seat-pop",
+        "value": "150ms ease",
+        "purpose": "Avatar scale and fade when a user takes or leaves a Seat."
+      },
+      {
+        "name": "seat-ring-breathe",
+        "value": "1.2s ease-in-out infinite",
+        "purpose": "Speaking ring: scale 1 to 1.1, opacity 0.9 to 0.5."
+      },
+      {
+        "name": "glow-spin",
+        "value": "10s linear infinite",
+        "purpose": "Rotating conic gradient of the .glowing-border helper."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "40rem"
+      },
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "short-landscape",
+        "value": "(orientation: landscape) and (max-height: 500px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid accent button for the one main action in a view. Largest size shown.",
+      "html": "<button class=\"ds-btn-primary\">Send Gift</button>",
+      "css": ".ds-btn-primary { background: var(--ui-primary, #ff2465); color: #fff0f3; padding: 8px 12px; border: none; border-radius: 6px; font-size: 1rem; line-height: 1.5; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; transition: background-color 150ms; } .ds-btn-primary:hover, .ds-btn-primary:active { background: color-mix(in oklab, var(--ui-primary, #ff2465) 75%, transparent); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ui-primary, #ff2465); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.75; cursor: not-allowed; }"
+    },
+    {
+      "name": "Soft Button",
+      "kind": "button",
+      "refersTo": "button-primary-soft",
+      "description": "The most used button: 10% accent tint, light pink text. Subtle adds a 25% inset ring.",
+      "html": "<button class=\"ds-btn-soft\">Follow</button> <button class=\"ds-btn-soft ds-btn-soft--subtle\">Details</button>",
+      "css": ".ds-btn-soft { background: color-mix(in oklab, var(--ui-primary, #ff2465) 10%, transparent); color: #fff0f3; padding: 6px 10px; border: none; border-radius: 6px; font-size: 0.875rem; line-height: 1.429; font-weight: 500; transition: background-color 150ms; } .ds-btn-soft--subtle { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ui-primary, #ff2465) 25%, transparent); } .ds-btn-soft:hover, .ds-btn-soft:active, .ds-btn-soft:focus-visible { background: color-mix(in oklab, var(--ui-primary, #ff2465) 15%, transparent); outline: none; } .ds-btn-soft--subtle:focus-visible { box-shadow: inset 0 0 0 2px var(--ui-primary, #ff2465); }"
+    },
+    {
+      "name": "Neutral Button",
+      "kind": "button",
+      "refersTo": "button-neutral-soft",
+      "description": "Grey soft and ghost buttons for secondary and dismiss actions.",
+      "html": "<button class=\"ds-btn-neutral\">Cancel</button> <button class=\"ds-btn-neutral ds-btn-neutral--ghost\">Skip</button>",
+      "css": ".ds-btn-neutral { background: #262626; color: #E5E5E5; padding: 6px 10px; border: none; border-radius: 6px; font-size: 0.875rem; line-height: 1.429; font-weight: 500; transition: background-color 150ms; } .ds-btn-neutral:hover, .ds-btn-neutral:active, .ds-btn-neutral:focus-visible { background: color-mix(in oklab, #404040 75%, transparent); outline: none; } .ds-btn-neutral--ghost { background: transparent; } .ds-btn-neutral--ghost:hover, .ds-btn-neutral--ghost:active, .ds-btn-neutral--ghost:focus-visible { background: #262626; }"
+    },
+    {
+      "name": "Room Header Button",
+      "kind": "button",
+      "refersTo": "button-primary-soft",
+      "description": "Round icon button in the Room header (share, close): soft tint, accent ring and accent glow.",
+      "html": "<button class=\"ds-btn-room\" aria-label=\"Close\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18 6L6 18M6 6l12 12\"/></svg></button>",
+      "css": ".ds-btn-room { background: color-mix(in oklab, var(--ui-primary, #ff2465) 10%, transparent); color: var(--ui-primary, #ff2465); padding: 8px 12px; border: none; border-radius: 9999px; display: inline-flex; align-items: center; box-shadow: 0 0 0 1px var(--ui-primary, #ff2465), 0 10px 15px -3px color-mix(in oklab, var(--ui-primary, #ff2465) 50%, transparent), 0 4px 6px -4px color-mix(in oklab, var(--ui-primary, #ff2465) 50%, transparent); transition: background-color 150ms; } .ds-btn-room:hover, .ds-btn-room:active, .ds-btn-room:focus-visible { background: color-mix(in oklab, var(--ui-primary, #ff2465) 15%, transparent); outline: none; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Default field: Canvas Black fill, inset grey ring, accent ring on focus.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Type a message...\">",
+      "css": ".ds-input { width: 100%; background: #000002; color: #ffffff; border: 0; border-radius: 6px; padding: 6px 10px; font-size: 0.875rem; line-height: 1.429; box-shadow: inset 0 0 0 1px #404040; transition: box-shadow 150ms; } .ds-input::placeholder { color: #737373; } .ds-input:focus { outline: none; } .ds-input:focus-visible { box-shadow: inset 0 0 0 2px var(--ui-primary, #ff2465); } .ds-input:disabled { opacity: 0.75; cursor: not-allowed; }"
+    },
+    {
+      "name": "Home Footer Bar",
+      "kind": "nav",
+      "refersTo": "nav-footer",
+      "description": "Floating tab bar: translucent Sheet Black plate with a hairline ring; the active tab is a solid accent square and the last slot is the user avatar. The My Room slot (a custom two-colour glyph) is left out of this preview.",
+      "html": "<nav class=\"ds-footer\" aria-label=\"Primary\"><button class=\"ds-footer-tab ds-footer-tab--active\" aria-label=\"Home\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12.707 2.293a1 1 0 0 0-1.414 0l-7 7l-2 2a1 1 0 1 0 1.414 1.414L4 12.414V19a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-6.586l.293.293a1 1 0 0 0 1.414-1.414z\" clip-rule=\"evenodd\"/></svg></button><button class=\"ds-footer-tab\" aria-label=\"Discover events\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M6.504 21.52c1.633.943 3.706.387 7.853-.724s6.22-1.666 7.163-3.3s.387-3.706-.724-7.853s-1.666-6.22-3.3-7.163s-3.706-.388-7.853.724c-4.147 1.11-6.22 1.666-7.163 3.3s-.388 3.706.724 7.853c1.11 4.147 1.666 6.22 3.3 7.163\" opacity=\".5\"/><path fill=\"currentColor\" d=\"M14.898 11.224c.533-.143.792-.908.578-1.708s-.821-1.333-1.355-1.19c-.533.143-.792.907-.577 1.708c.214.8.82 1.333 1.354 1.19m-5.796 1.553c.534-.143.792-.908.578-1.708s-.82-1.333-1.354-1.19s-.792.907-.578 1.708s.82 1.333 1.354 1.19m-.917 2.974a.75.75 0 0 1 .91-.545c1.13.283 2.428.287 3.746-.066c1.318-.354 2.44-1.006 3.278-1.816a.75.75 0 1 1 1.043 1.078a8.4 8.4 0 0 1-1.15.928l.159.322a1.5 1.5 0 1 1-2.693 1.322l-.196-.4l-.053.014c-1.555.417-3.112.42-4.499.073a.75.75 0 0 1-.545-.91\"/></svg></button><button class=\"ds-footer-tab\" aria-label=\"Inbox\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092a10 10 0 1 0-4.777-4.719\"/></svg><span class=\"ds-footer-badge\">3</span></button><button class=\"ds-footer-avatar\" aria-label=\"Profile\">A</button></nav>",
+      "css": ".ds-footer { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; justify-items: center; gap: 24px; padding: 4px 8px; border-radius: 12px; background: rgb(0 10 10 / 0.5); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); } .ds-footer-tab { position: relative; display: inline-flex; padding: 8px; border: none; border-radius: 6px; background: transparent; color: #fff0f3; transition: background-color 150ms; } .ds-footer-tab:hover, .ds-footer-tab:active, .ds-footer-tab:focus-visible { background: color-mix(in oklab, var(--ui-primary, #ff2465) 10%, transparent); outline: none; } .ds-footer-tab--active, .ds-footer-tab--active:hover { background: var(--ui-primary, #ff2465); } .ds-footer-tab--active:focus-visible { outline: 2px solid var(--ui-primary, #ff2465); outline-offset: 2px; } .ds-footer-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 9999px; background: var(--ui-error, oklch(63.7% 0.237 25.331)); color: #ffffff; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; } .ds-footer-avatar { width: 52px; height: 52px; border: none; border-radius: 9999px; background: #262626; color: #ffffff; font-weight: 700; justify-self: end; } .ds-footer-avatar:focus-visible { outline: 2px solid var(--ui-primary, #ff2465); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chat Name Chip and Bubble",
+      "kind": "chip",
+      "refersTo": "chat-bubble",
+      "description": "Room chat: the sender chip (30% accent, accent ring) above the default message bubble (50% accent, accent ring).",
+      "html": "<div class=\"ds-chat\"><div class=\"ds-chat-chip\"><span class=\"ds-chat-name\">Ayesha</span><span class=\"ds-chat-time\">9:41 PM</span></div><div class=\"ds-chat-bubble\">Welcome to the Room</div></div>",
+      "css": ".ds-chat { display: flex; flex-direction: column; align-items: flex-start; color: #E5E5E5; } .ds-chat-chip { display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 6px; background: color-mix(in oklab, var(--ui-primary, #ff2465) 30%, transparent); box-shadow: 0 0 0 1px var(--ui-primary, #ff2465); } .ds-chat-name { font-size: 0.875rem; font-weight: 700; line-height: 1; padding: 4px 0; color: #ffffff; } .ds-chat-time { font-size: 0.75rem; line-height: 1.333; } .ds-chat-bubble { margin: 8px 0 8px 8px; padding: 8px; border-radius: 6px; background: color-mix(in oklab, var(--ui-primary, #ff2465) 50%, transparent); box-shadow: 0 0 0 1px var(--ui-primary, #ff2465); font-size: 0.875rem; line-height: 1.429; font-weight: 600; }"
+    },
+    {
+      "name": "Seat",
+      "kind": "custom",
+      "description": "A Speaker on a Seat: round avatar, breathing speaking ring, name on a translucent plate. Shown on a stand-in backdrop because Seats sit over the Room photo.",
+      "html": "<div class=\"ds-seat-stage\"><div class=\"ds-seat\"><div class=\"ds-seat-avatar\"><span class=\"ds-seat-ring\"></span><span class=\"ds-seat-face\">A</span><span class=\"ds-seat-mute\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M12 19v3m3-12.66V5a3 3 0 0 0-5.68-1.33m7.63 13.28A7 7 0 0 1 5 12v-2m13.89 3.23A7 7 0 0 0 19 12v-2M2 2l20 20\"/><path d=\"M9 9v3a3 3 0 0 0 5.12 2.12\"/></g></svg></span></div><div class=\"ds-seat-name\">Ayesha</div></div></div>",
+      "css": ".ds-seat-stage { padding: 16px; border-radius: 12px; background: #404040; display: inline-block; } .ds-seat { display: flex; flex-direction: column; align-items: center; width: 64px; text-align: center; } .ds-seat-avatar { position: relative; width: 100%; aspect-ratio: 1; } .ds-seat-face { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 9999px; background: #262626; color: #ffffff; font-weight: 700; } .ds-seat-ring { position: absolute; inset: 0; z-index: 1; border-radius: 9999px; box-shadow: 0 0 0 2px var(--seat-ring-color, #f97316); animation: ds-seat-ring-breathe 1.2s ease-in-out infinite; } @keyframes ds-seat-ring-breathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.1); opacity: 0.5; } } .ds-seat-mute { position: absolute; z-index: 3; bottom: 0; right: -4px; width: 18px; height: 18px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: rgb(0 10 10 / 0.8); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2); color: oklch(70.4% 0.191 22.216); } .ds-seat-name { max-width: 100%; padding: 0 8px; border-radius: 12px; background: rgb(0 10 10 / 0.5); color: #ffffff; font-size: 0.75rem; font-weight: 600; line-height: 1; padding-block: 2px; } @media (prefers-reduced-motion: reduce) { .ds-seat-ring { animation: none; } }"
+    },
+    {
+      "name": "Section Title",
+      "kind": "custom",
+      "description": "Opens every section: a short vertical gradient bar and a bold 16px label.",
+      "html": "<header class=\"ds-section-title\"><span class=\"ds-section-bar\"></span><p>Room Details</p></header>",
+      "css": ".ds-section-title { display: flex; align-items: center; gap: 6px; color: #E5E5E5; } .ds-section-bar { width: 6px; height: 20px; border-radius: 9999px; background: linear-gradient(to bottom, var(--ui-primary, #ff2465), color-mix(in oklab, var(--ui-primary, #ff2465) 10%, transparent)); } .ds-section-title p { margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Stage in the Dark",
+    "overview": "FlyLive is a near-black canvas with one loud colour on it. The page background is almost pure black, and brand pink is the only accent that appears on every screen: as filled buttons, as 10–30% tints behind controls, as rings around avatars and chips, and as a large blurred glow at the top of the home and sign-in screens.\n\nInside a Room the canvas is replaced by a full-bleed photo, the lit stage of the app, and every control floats on top of it as a translucent dark or tinted plate with bright text. The Room owner can re-colour the accent for their own Room, so the pink gives way to the Room's theme colour there and nowhere else. Catalogue art (gifts, avatar frames, badges, VIP cards, event artwork) is the rich, illustrated layer; the interface around it stays flat and plain so the art reads.\n\nDensity is high and sizes are small: most text is 14px or 12px, most gaps are 8px. Motion is short, and anything that loops or runs on many elements at once animates transform and opacity only, because the app must stay smooth on low-end Android phones. Event areas (Pretty ID, CP event, Recharge) carry their own scoped skins with their own colours and typefaces; those skins are not part of this system and are not to be reused outside their event.",
+    "keyCharacteristics": [
+      "Dark only. One near-black canvas, no light theme.",
+      "One brand accent (pink) plus two supporting accents (purple, amber) and four status colours.",
+      "Translucent flat plates over photos and art; no frosted glass.",
+      "Small type; hierarchy from weight and colour.",
+      "Pill and circle shapes for people and counts; soft rectangles for controls and panels.",
+      "Short motion; looping effects are transform and opacity only, because long sessions on cheap phones set the limit."
+    ],
+    "rules": [
+      {
+        "name": "The Tint Before Fill Rule",
+        "body": "Pink appears as a 10–30% tint with a pink ring far more often than as a solid fill. Solid pink is kept for the one main action in a view and the active footer tab.",
+        "section": "colors"
+      },
+      {
+        "name": "The Room Owns Its Accent Rule",
+        "body": "Inside a Room, and in every drawer opened from it, the accent is `var(--room-theme)` falling back to pink. Room chrome must use the `primary` token, never a literal pink, so the owner's theme colour reaches it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Role Name Rule",
+        "body": "Colour is mostly applied through role names (`primary`, `secondary`, `tertiary`, `info`, `success`, `warning`, `error`, `neutral`, and the Nuxt UI `default` / `muted` / `elevated` / `accented` surface and text aliases). Prefer them; they are what the theme, the Room accent and the button variants are wired to.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Carries It Rule",
+        "body": "Steps in importance are made with weight (400 → 600 → 700) and colour (muted grey → default → white), not with bigger type. Sizes above 24px are rare and belong to one-off celebration moments.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tight Line Rule",
+        "body": "Names and counts that sit on plates over a photo use a line-height of 1 so the plate hugs the text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Glow Is For Accents Rule",
+        "body": "Panels get their lift from tone. A shadow is a glow in the accent colour, and only accent controls carry one.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Backdrop Filter Rule",
+        "body": "Never use `backdrop-filter` or `backdrop-blur`. A panel over content is a flat translucent fill.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Paint Once Rule",
+        "body": "Anything that animates continuously (speaking rings, VIP name glints, glows) animates `transform` and `opacity` only. Shadows, backgrounds and blurs are painted once and left alone.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the interface dark only, on Canvas Black, with Sheet Black for drawers and plates.",
+      "Do reach for a 10–30% pink tint with a pink ring before a solid pink fill.",
+      "Do use the `primary` token inside Rooms and their drawers so the Room's theme colour applies.",
+      "Do put text that sits over a photo on a translucent Sheet Black plate (50–80%) and set it white, bold or semibold.",
+      "Do use `gold` for coins and winners, and lift panels with tone; keep glow shadows for accent controls.",
+      "Do build hierarchy with weight and the white → default → muted text steps.",
+      "Do keep avatars, live dots and unread badges fully round, and controls on the 6 / 8 / 12px radii.",
+      "Do keep transitions at 100–300ms, limit looping animations to `transform` and `opacity`, and honour `prefers-reduced-motion` as the global stylesheet does.",
+      "Do pad fixed chrome and drawers for the device safe areas.",
+      "Do use Lucide icons, bundled at build time, for interface icons."
+    ],
+    "donts": [
+      "Don't use `backdrop-filter` or `backdrop-blur` anywhere in the main app; use a flat translucent fill.",
+      "Don't animate `box-shadow` or blur in a looping animation, and don't transition `background-color` on the scroll-tinted home header; fade the opacity of a layer that is already painted.",
+      "Don't add a light theme or a colour-mode switch.",
+      "Don't hard-code pink in Room chrome; it breaks the Room's theme colour.",
+      "Don't reuse the Pretty ID, CP event or Recharge skins (their colours, gold foil text, or typefaces) outside those events."
+    ]
+  }
+}
