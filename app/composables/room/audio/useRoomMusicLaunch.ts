@@ -2,15 +2,10 @@ import type { Ref } from 'vue'
 import { createLogger } from '~/utils/logger'
 import type { AudioSocket } from '~/composables/room/useAudioSocket'
 
-// ========================================
-// Room Music Launch (Action composable)
-// ========================================
-//
 // Owns the Music entry point in the Room Settings hub: slot-availability
 // gating, the picker's normal vs. owner force-take mode, and starting the
 // DJ session once files are chosen. Playback/queue lifecycle stays with
 // useRoomAudioPlayer (ADR 0006).
-// ========================================
 
 export function useRoomMusicLaunch(socket: Ref<AudioSocket | null>) {
   const roomStore = useRoomStore()
@@ -35,7 +30,6 @@ export function useRoomMusicLaunch(socket: Ref<AudioSocket | null>) {
 
   const currentRoomId = computed(() => roomStore.currentRoom?.id?.toString() ?? '')
 
-  /** True when no music is playing or this user is the current DJ. */
   const canPlayMusic = computed(
     () => !isMusicPlayingInRoom.value || playerState.userId === authStore.user?.id
   )
@@ -48,7 +42,6 @@ export function useRoomMusicLaunch(socket: Ref<AudioSocket | null>) {
     () => isRoomOwner.value && isMusicPlayingInRoom.value && playerState.userId !== authStore.user?.id
   )
 
-  /** Open the file picker in normal vs. owner force-take mode. */
   function openPicker(force: boolean): void {
     forceTakeMode.value = force
     showUploader.value = true

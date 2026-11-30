@@ -1,9 +1,8 @@
 /**
- * useRoomVideoYouTube — the platform-dependent side of YouTube in the Room Video
- * (room-video-player 08).
+ * useRoomVideoYouTube — the platform-dependent side of YouTube in the Room Video.
  *
- * - `canEmbed`: may this platform embed the YouTube iframe (ticket 01 decision row:
- *   web + Android yes, iOS no). `false` → the panel shows the "Open on YouTube"
+ * - `canEmbed`: may this platform embed the YouTube iframe
+ *   (web + Android yes, iOS no). `false` → the panel shows the "Open on YouTube"
  *   card and the drawer refuses YouTube links; the room's Snapshot keeps running.
  * - `openOnYouTube(videoId, atSec)`: the card's action — the watch page at the
  *   room's current second, in the Capacitor in-app browser on native, a new tab

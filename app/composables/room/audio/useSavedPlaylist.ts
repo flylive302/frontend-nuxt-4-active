@@ -1,5 +1,5 @@
 /**
- * Saved Playlist — device persistence for the DJ's queue (room-music-playlist/01).
+ * Saved Playlist — device persistence for the DJ's queue.
  *
  * Bridges the pure {@link PlaylistQueue} (owned by `useRoomAudioPlayer`) and the
  * IndexedDB service `playlistTrackStore`. The queue stays pure and its track ids
@@ -45,10 +45,6 @@ import {
   PLAYLIST_STORAGE_QUOTA_FRACTION,
 } from '~/constants/room';
 
-// ============================================
-// Types
-// ============================================
-
 /** A queue track paired with the storage key of its saved copy. */
 export interface TrackBinding {
   trackId: string;
@@ -72,9 +68,7 @@ interface SaveBatchOutcome {
   displaced: number;
 }
 
-// ============================================
 // Module-level state (singleton across composable calls)
-// ============================================
 
 /** Live-queue track id → storage key, for every track that has (or is getting) a saved copy. */
 const keyByTrackId = new Map<string, string>();
@@ -89,10 +83,6 @@ let writeChain: Promise<void> = Promise.resolve();
 let persistRequested = false;
 
 const log = createLogger('[SavedPlaylist]');
-
-// ============================================
-// Module helpers
-// ============================================
 
 function enqueue(task: () => Promise<void>): void {
   writeChain = writeChain.then(task).catch((err) => {
@@ -118,7 +108,6 @@ function keysInOrder(orderedTrackIds: readonly string[]): string[] {
     .filter((key): key is string => key !== undefined);
 }
 
-/** Track ids currently bound to one of `keys`. */
 function trackIdsForKeys(keys: ReadonlySet<string>): string[] {
   return [...keyByTrackId].filter(([, key]) => keys.has(key)).map(([trackId]) => trackId);
 }
@@ -211,10 +200,6 @@ async function saveWithinBudget(
   else outcome.failed += 1;
   return 'unsaved';
 }
-
-// ============================================
-// Composable
-// ============================================
 
 export function useSavedPlaylist() {
   // Cache store refs at init (setup context) — REACT calls run from socket

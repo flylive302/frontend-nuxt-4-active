@@ -1,6 +1,5 @@
 /**
- * Singleton HLS↔WebRTC transport handoff (realtime-10, hoisted in
- * room-page-runtime-audit 01).
+ * Singleton HLS↔WebRTC transport handoff.
  *
  * WHY MODULE-SCOPED: `useRoomAudio()` is called from ~10 files (page, header,
  * info, seat drawer, composer, gift composables, lifecycle…). The handoff
@@ -25,7 +24,6 @@ import { selectMediaTransport, planTransportHandoff, type MediaTransport } from 
 export interface TransportHandoffDeps {
   /** Current Room's mode (interactive/broadcast), or null when not in a room. */
   getMode: () => 'interactive' | 'broadcast' | null | undefined;
-  /** Current Room's published HLS playback URL, if any. */
   getHlsPlaybackUrl: () => string | null | undefined;
   /** Whether the local user is producing (a Speaker). Read from the store. */
   isSpeaker: () => boolean;

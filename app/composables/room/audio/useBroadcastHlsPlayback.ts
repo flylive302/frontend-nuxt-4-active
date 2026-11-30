@@ -1,6 +1,5 @@
 /**
- * useBroadcastHlsPlayback — passive-Listener HLS playback for broadcast mode
- * (realtime-09 infrastructure).
+ * useBroadcastHlsPlayback — passive-Listener HLS playback for broadcast mode.
  *
  * Owns a single hidden `<audio>` element + an hls.js instance. `start(url)`
  * attaches the CDN HLS stream and plays; `stop()` tears it down. The orchestrator
@@ -8,7 +7,7 @@
  * hlsPlaybackUrl)` and mutes the WebRTC consumers while HLS is active so the
  * Listener never hears both tiers at once.
  *
- * The player is a **module-level singleton** (realtime-21): `useRoomAudio()` is
+ * The player is a **module-level singleton**: `useRoomAudio()` is
  * called at many mounted sites, so the HLS tier — like `useAudioSocket`'s socket —
  * must be shared, or a broadcast flip would start one `<audio>` element per caller
  * on the same stream and echo. The accessor returns references to the one player.
@@ -26,7 +25,7 @@
  * enters the SSR bundle; on Safari we fall back to native HLS (`canPlayType`).
  */
 // `ref`/`readonly`/`Ref` are Nuxt auto-imports, but this module now uses them at
-// MODULE scope (the realtime-21 singleton state) — evaluated at import time — and
+// MODULE scope (the singleton state) — evaluated at import time — and
 // the file is imported directly by unit tests outside the Nuxt runtime, where the
 // auto-import isn't wired. Import them explicitly so module evaluation never hits
 // a `ref is not defined` ReferenceError.
@@ -69,24 +68,20 @@ export function withColdStartRetry<P extends { default: Record<string, unknown> 
 export interface UseBroadcastHlsPlaybackReturn {
   /** Attach + play the given HLS playback URL (idempotent for the same URL). */
   start: (playbackUrl: string) => Promise<void>;
-  /** Detach hls.js and stop the audio element. */
   stop: () => void;
   /** Set playback volume (0–1). */
   setVolume: (volume: number) => void;
-  /** True while an HLS stream is attached. */
   isActive: Readonly<Ref<boolean>>;
   /** Re-issue play() after a mobile/PWA resume (autoplay may have been blocked). */
   resume: () => Promise<void>;
 }
 
-// ============================================
-// Module-level singleton state (realtime-21)
-// ============================================
+// Module-level singleton state
 // CRITICAL — like `useAudioSocket`'s socket, the broadcast-HLS tier MUST be a
 // single shared player. `useRoomAudio()` is instantiated at ~8 mounted sites and
 // each call used to mint its OWN player, so a broadcast flip started N `<audio>`
-// elements on the same CDN stream → echo/phasing for passive Listeners
-// (realtime-21). Hoisting the state to module scope makes every caller drive the
+// elements on the same CDN stream → echo/phasing for passive Listeners.
+// Hoisting the state to module scope makes every caller drive the
 // same element: concurrent `start(sameUrl)` calls collapse to the idempotent
 // no-op below, and there is exactly one decoder regardless of caller count.
 const isActive = ref(false);
@@ -105,7 +100,7 @@ let volume = 1;
 // Backoff timer for the last-resort fatal reload (cleared on stop/teardown).
 let fatalReloadTimer: ReturnType<typeof setTimeout> | null = null;
 
-// room-page-runtime-audit 01: coalesce concurrent `start(url)` calls for the
+// coalesce concurrent `start(url)` calls for the
 // SAME url into one run. Before this, N callers landing in one flush (e.g. N
 // watchers on a tier flip) each passed the `isActive` guard — which only flips
 // true AFTER the `await import('hls.js')` — and each built its own `Hls`
@@ -114,7 +109,7 @@ const startFlight = createKeyedSingleFlight<string>(startUncoalesced);
 
 function start(playbackUrl: string): Promise<void> {
   if (!import.meta.client) return Promise.resolve();
-  if (isActive.value && currentUrl === playbackUrl) return Promise.resolve(); // idempotent
+  if (isActive.value && currentUrl === playbackUrl) return Promise.resolve();
   return startFlight.start(playbackUrl);
 }
 
@@ -129,7 +124,7 @@ async function startUncoalesced(playbackUrl: string): Promise<void> {
 
   const { default: Hls } = await import('hls.js');
 
-  // realtime-10: a stop() (transport handoff back to WebRTC) may have run while
+  // a stop() (transport handoff back to WebRTC) may have run while
   // the dynamic import was in flight — it nulls `currentUrl` + `audio`. Bail on
   // the now-stale start so we don't attachMedia to a null element or set
   // isActive true for a stream nobody wants. The next transition re-issues start.
@@ -250,7 +245,7 @@ async function resume(): Promise<void> {
 const readonlyIsActive = readonly(isActive);
 
 /**
- * Accessor for the singleton broadcast-HLS player (realtime-21). Returns shared
+ * Accessor for the singleton broadcast-HLS player. Returns shared
  * references — calling this from multiple components/composables does NOT create
  * additional players; they all drive the one module-level `<audio>` element.
  */

@@ -6,19 +6,19 @@
  *  - {@link createAudioPlaybackEngine} — the Web Audio graph + decode/swap.
  *  - {@link useMediasoupStreaming}     — the stable music producer lifecycle.
  *  - {@link useSavedPlaylist}          — the device (IndexedDB) copy of the
- *    Playlist, so it survives the app process dying (room-music-playlist/01).
+ *    Playlist, so it survives the app process dying.
  *
  * It contains **no raw Web Audio graph code** (that lives in the engine) and no
  * queue arithmetic (that lives in the model). Its only job is the
  * INTENT → GATE → EXECUTE → REACT pipeline that wires a DJ action to those
  * modules plus the MSAB mutex/metadata socket coordination.
  *
- * Headline feature (PRD): a DJ picks multiple files and they **auto-advance** —
+ * Headline feature: a DJ picks multiple files and they **auto-advance** —
  * the engine's natural-end callback drives `queue.next()` and the engine swaps
  * the next decoded source onto the **stable output track**, so the mediasoup
  * `musicProducer` is produced exactly once and listeners never re-consume
  * (gapless boundary). See ADR 0006 (single-DJ, client-local; device-persistent
- * since room-music-playlist/01 — never uploaded).
+ * — never uploaded).
  */
 import type { Ref } from 'vue';
 import type { AudioSocket } from '../useAudioSocket';
@@ -54,9 +54,7 @@ import {
   ROOM_VIDEO_ERROR,
 } from '~/constants/room';
 
-// ============================================
 // Module-level state (singleton across composable calls)
-// ============================================
 const playerState = reactive<AudioPlayerState>({
   status: 'idle',
   userId: null,
@@ -77,7 +75,7 @@ const currentTrackId = ref<string | null>(null);
 const isPlayerOpen = ref(false);
 
 /**
- * music-dj-queue/04: waiting-queue state. Set when a play against a live DJ is
+ * waiting-queue state. Set when a play against a live DJ is
  * denied-but-enqueued; cleared on grant (auto-start), leave/cleanup, close, or
  * revoke. Module-level like {@link isPlayerOpen} — one DJ session per tab. The
  * server-side dequeue on cancel/leave is ticket 05; here the client only tracks
@@ -94,12 +92,11 @@ const queuePosition = ref<number | null>(null);
  */
 const isDucking = ref(false);
 
-// Composed modules (not reactive — internal only).
 const queue = new PlaylistQueue();
 let engine: AudioPlaybackEngine | null = null;
 
 /**
- * room-music-playlist/01: which account the in-memory queue belongs to
+ * which account the in-memory queue belongs to
  * (reactive — the deck hides the moment a different account is signed in), and
  * which account's saved Playlist has already been restored this session. A
  * different account signing in on the same tab gets an empty queue plus its
@@ -108,8 +105,7 @@ let engine: AudioPlaybackEngine | null = null;
 const queueOwnerKey = ref<string | null>(null);
 /**
  * The music socket handlers currently registered, shared across every
- * `useRoomAudioPlayer()` instance so any instance's cleanup removes them
- * (room-music-playlist/06).
+ * `useRoomAudioPlayer()` instance so any instance's cleanup removes them.
  */
 type MusicSocketHandlers = Record<string, (event: never) => void>;
 let registeredHandlers: MusicSocketHandlers | null = null;
@@ -118,13 +114,7 @@ let restoredForUserKey: string | null = null;
 let positionInterval: ReturnType<typeof setInterval> | null = null;
 let stateUpdateInterval: ReturnType<typeof setInterval> | null = null;
 
-// ============================================
-// Composable
-// ============================================
-
 /**
- * Room Audio Player — DJ-session orchestrator.
- *
  * @param socket - Ref to the audio socket connection
  */
 export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
@@ -142,9 +132,6 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
   // Stable music producer lifecycle (shared via the session store).
   const { produceTrack, stopMusicProducer } = useMediasoupStreaming(socket);
 
-  // ========================================
-  // Computed
-  // ========================================
   const isPlaying = computed(() => playerState.status === 'playing');
   const isPaused = computed(() => playerState.status === 'paused');
   const isActive = computed(() => playerState.status === 'playing' || playerState.status === 'paused');
@@ -168,7 +155,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
    * end-of-queue keep it visible; a force-take by the owner hides the displaced
    * DJ's panel because the active player becomes someone else.
    *
-   * room-music-playlist/01 (cause 1): `cleanup()` leaves the panel open when a
+   * `cleanup()` leaves the panel open when a
    * Playlist is retained, so the role gate decides whether it shows in the
    * Room being (re)joined — a DJ who walks into a Room where they are only a
    * member does not get a deck they cannot use. A live session (`isActive`)
@@ -184,16 +171,12 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     !(isMusicPlayingInRoom.value && playerState.userId !== authStore.user?.id),
   );
 
-  // music-dj-queue/04: this DJ is enqueued behind a live DJ, awaiting a grant.
+  // this DJ is enqueued behind a live DJ, awaiting a grant.
   const isWaiting = computed(() => isWaitingForSlot.value);
 
   const currentIndex = computed(() => queueTracks.value.findIndex((t) => t.id === currentTrackId.value));
   const hasNext = computed(() => currentIndex.value >= 0 && currentIndex.value < queueTracks.value.length - 1);
   const hasPrev = computed(() => currentIndex.value > 0);
-
-  // ========================================
-  // Internal: queue mirror + engine lifecycle
-  // ========================================
 
   /** Push the queue model's state into the reactive mirror after a mutation. */
   function syncQueue(): void {
@@ -201,7 +184,6 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     currentTrackId.value = queue.current?.id ?? null;
   }
 
-  /** Lazily build the per-session engine and wire its natural-end callback. */
   function ensureEngine(): AudioPlaybackEngine {
     if (engine) return engine;
     engine = createAudioPlaybackEngine();
@@ -216,9 +198,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     if (next) engine.prefetch(next.id, next.file);
   }
 
-  // ========================================
   // Internal: position + state relays (REACT)
-  // ========================================
 
   function startPositionTracking(): void {
     stopPositionTracking();
@@ -253,9 +233,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     }
   }
 
-  // ========================================
   // Internal: per-track start (EXECUTE) + error (REACT)
-  // ========================================
 
   /**
    * Decode + play `track` on the engine, broadcast its metadata to the room,
@@ -285,9 +263,9 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
 
     // MSAB mutex (first track) / now-playing metadata broadcast (every track).
     // Owner force-take overwrites the slot; a plain play is denied when another
-    // admin already holds it (story 20: the admin retries, no auto-grab).
+    // admin already holds it (the admin retries, no auto-grab).
     const event = force ? 'audioPlayer:takeover' : 'audioPlayer:play';
-    // music-dj-queue/04: opt into the waiting queue only for the non-force first
+    // opt into the waiting queue only for the non-force first
     // acquire. Track changes (isFirst=false) and takeover must never enqueue.
     const wantsQueue = event === 'audioPlayer:play' && isFirst;
     let res: AudioPlayerResponse;
@@ -316,7 +294,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
       engine?.stop();
       playerState.status = 'idle';
 
-      // music-dj-queue/04: denied-but-enqueued → show the waiting state (no error
+      // denied-but-enqueued → show the waiting state (no error
       // toast). The waiting flag is set here and deliberately survives the
       // producer teardown in startSession's failure path (stopStreaming does NOT
       // clear it — only close/leave/revoke/grant do); the grant later re-runs
@@ -352,7 +330,6 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     return true;
   }
 
-  /** Auto-advance: engine reports natural end → advance the queue or stop. */
   async function advance(): Promise<void> {
     const roomId = roomStore.currentRoom?.id?.toString();
     if (!roomId) return;
@@ -372,7 +349,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * room-music-playlist/01: a song restored from the device store whose bytes
+   * a song restored from the device store whose bytes
    * are gone (the OS evicted storage — `persist()` is best-effort) is not a
    * codec problem: mark the row and tell the DJ to remove it instead of
    * suggesting a re-export.
@@ -388,10 +365,6 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
       : `Could not play "${track.title}" — the file's encoding may be unsupported or corrupt. Try re-exporting as MP3 or AAC.`;
   }
 
-  // ========================================
-  // Public: Playlist mutations
-  // ========================================
-
   /**
    * Append the picked files to the Playlist (capped by the model). When a
    * session is already live the new tracks join without interrupting playback;
@@ -401,10 +374,10 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
   function addTracks(files: File[]): Track[] {
     const created = queue.add(files);
     syncQueue();
-    if (created.length > 0) isPlayerOpen.value = true; // reveal the DJ panel
+    if (created.length > 0) isPlayerOpen.value = true;
     if (isActive.value) primeNext();
 
-    // REACT (room-music-playlist/01): copy the songs to the device store so the
+    // REACT: copy the songs to the device store so the
     // Playlist survives an app kill. Fire-and-forget — the DJ never waits.
     if (created.length > 0) {
       queueOwnerKey.value = savedPlaylist.currentUserKey();
@@ -413,7 +386,6 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     return created;
   }
 
-  /** Current queue order as track ids (input to the saved-order writes). */
   function queueTrackIds(): string[] {
     return queue.tracks.map((t) => t.id);
   }
@@ -443,7 +415,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     const wasCurrent = queue.current?.id === id;
     queue.remove(id);
     syncQueue();
-    savedPlaylist.forget(id); // REACT: drop the saved copy
+    savedPlaylist.forget(id); // REACT
     persistOrder();
 
     if (!wasCurrent) {
@@ -459,10 +431,6 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     }
   }
 
-  // ========================================
-  // Public: Playback controls
-  // ========================================
-
   /**
    * Start the DJ session: produce the engine's stable output track once, then
    * play the current queue track. Shared by the normal acquire (`play`) and the
@@ -473,7 +441,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
   async function startSession(roomId: string, force: boolean): Promise<boolean> {
     if (!queue.current) return false;
 
-    // music-dj-queue/05 GATE: re-pressing play while already enqueued must not
+    // GATE: re-pressing play while already enqueued must not
     // re-produce or re-toast the denial — nudge once and bail. handleGranted
     // clears the waiting flag BEFORE it calls startSession, so the grant path is
     // never gated here (regression-guarded in the spec).
@@ -546,7 +514,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
 
   /**
    * Drawer tap-to-play: jump the queue to `id` and play it, re-opening the
-   * floating deck if the DJ had dismissed it with ✕ (slice 05 — a queued track
+   * floating deck if the DJ had dismissed it with ✕ (a queued track
    * must always be playable, not just a freshly-uploaded one). Starts a new
    * session when nothing is live (mirrors `play`); switches in place when a
    * session is already active (mirrors manual `next` / `prev`). A stale or
@@ -575,7 +543,6 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     stopPositionTracking();
   }
 
-  /** Resume from the paused position. */
   async function resume(): Promise<void> {
     if (!engine || playerState.status !== 'paused') return;
     await engine.resume();
@@ -633,7 +600,6 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
    * music producer, tear down the engine, release the MSAB mutex. Also the
    * clean end-of-queue / remove-last path. The queue clears only on leave.
    *
-   * music-dj-queue/04 (deviation from the literal contract, advisor-confirmed):
    * this does NOT clear the waiting state, because startSession's failure path
    * calls it right after a denied-but-enqueued play to tear down the producer —
    * clearing here would wipe the waiting flag we just set. The waiting cancel
@@ -666,7 +632,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
    */
   function closePlayer(roomId: string): void {
     if (isActive.value) stopStreaming(roomId);
-    // music-dj-queue/05: closing while enqueued cancels the spot server-side too
+    // closing while enqueued cancels the spot server-side too
     // (dequeue), then clears the local waiting flag. Fire-and-forget REACT — the
     // ack is irrelevant; do it BEFORE clearWaiting so the emit still fires.
     cancelWaitingSpot(roomId);
@@ -674,14 +640,13 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     isPlayerOpen.value = false;
   }
 
-  /** music-dj-queue/04: reset the local waiting flag. */
   function clearWaiting(): void {
     isWaitingForSlot.value = false;
     queuePosition.value = null;
   }
 
   /**
-   * music-dj-queue/05: tell MSAB to drop our waiting-queue spot (LREM). Only when
+   * tell MSAB to drop our waiting-queue spot (LREM). Only when
    * we are actually enqueued and the socket is alive — a fire-and-forget REACT
    * emit (the ack is irrelevant). Callers invoke this BEFORE clearWaiting so the
    * guard still sees the waiting flag. A revoke does NOT use this: a revoked user
@@ -694,7 +659,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * music-dj-queue/04: the slot freed and MSAB granted it to us (targeted
+   * the slot freed and MSAB granted it to us (targeted
    * `audioPlayer:granted`). Auto-start our first queued track via the normal play
    * flow — the play inside `startSession` succeeds via reuse-if-mine against the
    * provisional mutex the server already SET to us.
@@ -722,7 +687,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
 
   /**
    * The slot was taken from this DJ (targeted `audioPlayer:revoked`): the room
-   * owner force-took the music, or (`reason: 'video'`, room-video-player/03) a
+   * owner force-took the music, or (`reason: 'video'`) a
    * Room Video took the media slot. Tear down local production so this DJ is no
    * longer audible — the Room never hears two tracks — but **preserve the queue**
    * for resume when the slot frees. We do NOT emit `audioPlayer:stop`: the server
@@ -735,7 +700,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     engine?.dispose();
     engine = null;
 
-    clearWaiting(); // music-dj-queue/04: a revoke also cancels any waiting state
+    clearWaiting(); // a revoke also cancels any waiting state
     isPlayerOpen.value = false; // hide the displaced DJ's panel (queue is kept)
 
     playerState.title = null;
@@ -769,7 +734,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * room-music-playlist/04: a Room Video took the media slot and MSAB cleared the
+   * a Room Video took the media slot and MSAB cleared the
    * music waiting line (broadcast `audioPlayer:queueCleared`). GATE: only a client
    * actually waiting in THIS room reacts — the server already dropped our spot, so
    * no `leaveQueue` emit. The Playlist is kept; the DJ presses play again later.
@@ -813,16 +778,11 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     }
   }
 
-  // ========================================
-  // Socket Event Listeners
-  // ========================================
-
   /**
    * Listen for other DJs' state broadcasts (passive listeners). Runs on every
    * (re)join — including the socket auto-reconnect re-join, which never passes
    * through `cleanup()` — so drop our previous registrations first; Socket.IO
-   * keeps listeners across reconnects and does not dedupe them
-   * (room-music-playlist/06).
+   * keeps listeners across reconnects and does not dedupe them.
    */
   function setupListeners(): void {
     if (!socket.value) return;
@@ -831,8 +791,8 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     const handlers: MusicSocketHandlers = {
       'audioPlayer:stateChanged': handleStateChanged,
       'audioPlayer:revoked': handleRevoked,
-      'audioPlayer:granted': handleGranted, // music-dj-queue/04
-      'audioPlayer:queueCleared': handleQueueCleared, // room-music-playlist/04
+      'audioPlayer:granted': handleGranted,
+      'audioPlayer:queueCleared': handleQueueCleared,
     };
     for (const [event, handler] of Object.entries(handlers)) {
       socket.value.on(event, handler as (...args: unknown[]) => void);
@@ -865,7 +825,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * room-music-playlist/01: rebuild the Playlist from the device store after a
+   * rebuild the Playlist from the device store after a
    * reload / app kill. Called (fire-and-forget) on every room join; runs at most
    * once per account per JS session, so reconnect re-joins are a no-op. A
    * failed read is retried on the next join.
@@ -938,7 +898,7 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
    * MSAB mutex (via `stopStreaming`'s `audioPlayer:stop`) when a session was
    * live, drop socket listeners, reset playback state.
    *
-   * Panel: room-music-playlist/01 (cause 1) — this used to hide the panel
+   * Panel: this used to hide the panel
    * unconditionally, and nothing re-opened it on rejoin, so a retained Playlist
    * looked "lost". Now the panel stays open iff a Playlist is retained; the
    * role gate in `isPlayerVisible` decides whether it shows in the next Room.
@@ -946,10 +906,10 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
    * dismissed with ✕ stays dismissed across network blips.
    *
    * The in-memory Playlist (`queue`) is deliberately **not** cleared here —
-   * PRD "Playlist retention" (stories 18–21): a DJ's queue survives room
+   * a DJ's queue survives room
    * switches, kicks, and owner takeover within the same browser session.
    * `handleRevoked` already preserves it the same way. A reload or app kill
-   * resets this module's singleton state; since room-music-playlist/01 the
+   * resets this module's singleton state; the
    * queue is then rebuilt from the device store by `restoreSavedPlaylist` on
    * the next join. An account switch clears it there too (per-user Playlist).
    * Logout also flows through this same `cleanup()` via the `currentRoom`
@@ -966,12 +926,12 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     }
     cleanupListeners();
 
-    // music-dj-queue/05: leaving while enqueued cancels the spot server-side too.
+    // leaving while enqueued cancels the spot server-side too.
     // `roomId` is undefined on some leave paths — fall back to the current room;
     // skip the emit (but still clear locally) if none is resolvable.
     const queueRoomId = roomId ?? roomStore.currentRoom?.id?.toString();
     if (queueRoomId) cancelWaitingSpot(queueRoomId);
-    clearWaiting(); // music-dj-queue/04: leaving cancels any local waiting state
+    clearWaiting(); // leaving cancels any local waiting state
     isPlayerOpen.value = queue.tracks.length > 0; // re-reveal a retained Playlist on rejoin
 
     playerState.status = 'idle';
@@ -981,17 +941,12 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     playerState.position = 0;
   }
 
-  // ========================================
-  // Return
-  // ========================================
   return {
-    // State (reactive)
     playerState: readonly(playerState),
     queueTracks: readonly(queueTracks),
     currentTrackId: readonly(currentTrackId),
     queuePosition: readonly(queuePosition),
 
-    // Computed
     isPlaying,
     isPaused,
     isActive,
@@ -1001,12 +956,10 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     hasNext,
     hasPrev,
 
-    // Playlist mutations
     addTracks,
     removeTrack,
     reorderTracks,
 
-    // Playback controls
     play,
     takeover,
     next,
@@ -1024,7 +977,6 @@ export function useRoomAudioPlayer(socket: Ref<AudioSocket | null>) {
     releasePreview,
     isDucking: readonly(isDucking),
 
-    // Socket integration
     setupListeners,
     cleanupListeners,
     initFromJoinState,
@@ -1045,7 +997,7 @@ function isUnreadableBlobError(err: unknown): boolean {
 }
 
 /**
- * Toast copy for a refused first play. room-video-player/03: a live Room Video
+ * Toast copy for a refused first play. a live Room Video
  * holds the media slot (`media_slot_busy`, never queued) — the owner's takeover
  * would have ended it, so this is only reached by a plain play.
  */

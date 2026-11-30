@@ -20,10 +20,6 @@ import type {
 import { useRoomVideoStore } from '~/stores/roomVideo';
 import { createLogger } from '~/utils/logger';
 
-// ============================================
-// Constants
-// ============================================
-
 const STATE_CHANGED_EVENT = 'videoPlayer:stateChanged';
 const REVOKED_EVENT = 'videoPlayer:revoked';
 
@@ -33,9 +29,7 @@ const REVOKED_BY_TAKEOVER_COPY = 'The room owner took over the video.';
 
 const log = createLogger('[RoomVideo]');
 
-// ============================================
 // Module-level state (singleton across composable calls)
-// ============================================
 
 /**
  * Cached in the composable body (Vue setup context): the handlers below run from
@@ -44,12 +38,9 @@ const log = createLogger('[RoomVideo]');
 let store: ReturnType<typeof useRoomVideoStore> | null = null;
 let toast: ReturnType<typeof useToast> | null = null;
 
-/** The socket the handlers are currently attached to, or null. */
 let boundSocket: AudioSocket | null = null;
 
-// ============================================
 // Handlers (REACT) — stable references
-// ============================================
 
 function onStateChanged(event: VideoPlayerStateChangedEvent): void {
   if (!store || event.roomId !== store.roomId) return;
@@ -73,20 +64,12 @@ function onRevoked(event: VideoPlayerRevokedEvent): void {
   });
 }
 
-// ============================================
-// Attach / detach
-// ============================================
-
 /** Idempotent. Removes the exact handlers from the socket they were attached to. */
 function cleanupListeners(): void {
   boundSocket?.off(STATE_CHANGED_EVENT, onStateChanged);
   boundSocket?.off(REVOKED_EVENT, onRevoked);
   boundSocket = null;
 }
-
-// ============================================
-// Composable
-// ============================================
 
 export function useRoomVideoListeners(socket: Ref<AudioSocket | null>) {
   const videoStore = useRoomVideoStore();

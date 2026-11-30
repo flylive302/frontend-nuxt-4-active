@@ -1,6 +1,6 @@
 /**
  * useRoomVideoSync — infrastructure: owns the ONE playback adapter of the Room
- * Video and keeps it on the server Snapshot (room-video-player 06).
+ * Video and keeps it on the server Snapshot.
  *
  * Lifecycle: the panel calls `attach(slotEl)` when it mounts and `detach()` when it
  * unmounts. Everything below — the Snapshot watcher, the 1 s drift tick, the Controller
@@ -14,19 +14,19 @@
  * drift threshold); the drift tick corrects with ONE seek, then stays quiet for a
  * cooldown so a multi-second gift-burst stall never stacks seeks.
  *
- * Controller duties (ticket 07): every `ROOM_VIDEO_HEARTBEAT_MS` push the local
+ * Controller duties: every `ROOM_VIDEO_HEARTBEAT_MS` push the local
  * position through the injected `RoomVideoTransport` (never while away / blocked /
  * failed / not yet really playing, so a stale position never reaches the server
  * Snapshot), emit `ended` once per loaded Source, and mirror position + duration into
  * the store for the seek bar.
  *
- * Away (ticket 09): backgrounded / hidden = a LOCAL pause only (the store Snapshot is
+ * Away: backgrounded / hidden = a LOCAL pause only (the store Snapshot is
  * never touched, nothing is emitted); coming back does one resync seek, then plays.
- * Tier default (ticket 09): a weak phone, or the "Always start video collapsed"
+ * Tier default: a weak phone, or the "Always start video collapsed"
  * switch, opens the panel collapsed and holds playback until the user expands; the
  * user's own collapse / expand always wins afterwards.
  *
- * YouTube (ticket 08): one more factory. Two platform rules (`shouldMountVideoPlayer`):
+ * YouTube: one more factory. Two platform rules (`shouldMountVideoPlayer`):
  * a platform that cannot embed YouTube (iOS) gets no player — the panel shows the
  * "Open on YouTube" card and the Snapshot keeps running, which is NOT a playback
  * failure; on Capacitor a Watcher's collapsed YouTube iframe is destroyed (not
@@ -148,10 +148,6 @@ export function useRoomVideoSync(
   // composables can no longer resolve the app instance.
   const toast = useToast()
 
-  // ========================================
-  // Lifecycle (panel mount / unmount)
-  // ========================================
-
   /** Bind to the panel's player slot and start following the Snapshot. */
   function attach(container: HTMLElement): void {
     if (state.container === container) return
@@ -195,9 +191,7 @@ export function useRoomVideoSync(
     state.failureToastKey = null
   }
 
-  // ========================================
   // Watcher-local view controls (never sent to the server)
-  // ========================================
 
   /** The one "Tap to watch" gesture after an autoplay refusal: play from the expected second. */
   async function tapToWatch(): Promise<void> {
@@ -218,10 +212,6 @@ export function useRoomVideoSync(
   function toggleMuted(): void {
     store.setMuted(!store.muted)
   }
-
-  // ========================================
-  // Snapshot → adapter
-  // ========================================
 
   function applySnapshot(snapshot: RoomVideoSnapshot | null): void {
     if (snapshot === null || state.container === null) {
@@ -320,10 +310,6 @@ export function useRoomVideoSync(
     if (!snapshot.paused && !store.needsTap && !store.playbackFailed) void adapter.play()
   }
 
-  // ========================================
-  // Adapter ownership
-  // ========================================
-
   function ensureAdapter(kind: AdapterKind): VideoPlayerAdapter | null {
     if (state.adapter !== null && state.adapterKind === kind) return state.adapter
     destroyAdapter()
@@ -390,10 +376,6 @@ export function useRoomVideoSync(
     }
   }
 
-  // ========================================
-  // Start state (tier / preference default — room-video-player 09)
-  // ========================================
-
   /**
    * On panel mount: unless the Watcher already chose this session, collapse (and hold
    * playback behind `needsTap`) when the tier / preference says so, else make sure the
@@ -414,9 +396,7 @@ export function useRoomVideoSync(
     return store.collapsed && !store.collapsedByUser && !store.isController
   }
 
-  // ========================================
   // Seats cover (pause seat SVGA/VAP loops while the video is in front)
-  // ========================================
 
   function shouldCoverSeats(): boolean {
     const snapshot = store.snapshot
@@ -439,10 +419,6 @@ export function useRoomVideoSync(
       state.coverToken = null
     }
   }
-
-  // ========================================
-  // Helpers
-  // ========================================
 
   function expected(snapshot: RoomVideoSnapshot): number {
     return expectedPosition(snapshot, Date.now() + store.clockOffsetMs)

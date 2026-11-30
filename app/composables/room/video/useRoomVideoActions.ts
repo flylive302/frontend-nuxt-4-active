@@ -26,10 +26,6 @@ import { createEmitAsync } from '~/utils/socket';
 import { createLogger } from '~/utils/logger';
 import { parseVideoSource } from '~/utils/video-source';
 
-// ============================================
-// Constants
-// ============================================
-
 const PLAY_EVENT = 'videoPlayer:play';
 const TAKEOVER_EVENT = 'videoPlayer:takeover';
 const STOP_EVENT = 'videoPlayer:stop';
@@ -79,10 +75,6 @@ const PARSE_ERROR_COPY: Record<VideoSourceError, string> = {
   not_media: 'Use a YouTube link, or a direct .mp4 or .m3u8 link.',
 };
 
-// ============================================
-// Types
-// ============================================
-
 /**
  * Outcome of `start`. On `ok: false`, `canTakeOver` is true only when the
  * media slot was busy AND the caller is the room owner: nothing was toasted and
@@ -128,10 +120,6 @@ type RoomGate = ({ ok: true } & RoomPayload) | GateRefusal;
 
 type FailedAck = Extract<VideoPlayerAck, { success: false }>;
 
-// ============================================
-// Helpers (pure)
-// ============================================
-
 function isSlotBusy(ack: FailedAck): boolean {
   return ack.error === ROOM_VIDEO_ERROR.MEDIA_SLOT_BUSY;
 }
@@ -154,10 +142,6 @@ function describeTakeoverFailure(ack: FailedAck): { message: string; color: Toas
   return { message: COPY.takeoverFailed, color: 'error' };
 }
 
-// ============================================
-// Composable
-// ============================================
-
 export function useRoomVideoActions(): UseRoomVideoActionsReturn {
   const log = createLogger('[RoomVideo]');
   // Resolved once in setup context: `useRoomHierarchy` owns a watchEffect, so it
@@ -168,17 +152,11 @@ export function useRoomVideoActions(): UseRoomVideoActionsReturn {
   const { socket } = useAudioSocket();
   const emitAsync = createEmitAsync(socket);
 
-  // ========================================
-  // Feedback
-  // ========================================
-
   function notify(description: string, color: ToastColor): void {
     toast.add({ title: TOAST_TITLE, description, color });
   }
 
-  // ========================================
   // GATE
-  // ========================================
 
   function gateStart(input: string): StartGate {
     const roomId = store.roomId;
@@ -229,9 +207,7 @@ export function useRoomVideoActions(): UseRoomVideoActionsReturn {
     return isSlotBusy(ack) && myRank.value === 'owner';
   }
 
-  // ========================================
   // EXECUTE (throws on timeout / disconnect, except emitSilent)
-  // ========================================
 
   function emitPlay(payload: PlayPayload): Promise<VideoPlayerAck> {
     return emitAsync<PlayPayload, VideoPlayerAck>(PLAY_EVENT, payload);
@@ -259,9 +235,7 @@ export function useRoomVideoActions(): UseRoomVideoActionsReturn {
     }
   }
 
-  // ========================================
   // REACT
-  // ========================================
 
   function reactToPlayFailure(ack: FailedAck): void {
     const { message, color } = describePlayFailure(ack);
@@ -273,9 +247,7 @@ export function useRoomVideoActions(): UseRoomVideoActionsReturn {
     notify(message, color);
   }
 
-  // ========================================
   // INTENT
-  // ========================================
 
   async function start(input: string): Promise<StartResult> {
     const gate = gateStart(input);
