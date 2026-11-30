@@ -27,10 +27,6 @@ interface FormInstance {
 }
 
 export interface UseAuthFormOptions {
-  /** 
-   * Reference to the Nuxt UI Form component instance.
-   * Uses loose typing due to Nuxt UI Form's complex generic types.
-   */
   formRef: Ref<FormInstance | null>
   onSuccess?: (data: unknown) => Promise<void> | void
   successMessage?: string
@@ -44,9 +40,6 @@ export function useAuthForm(options: UseAuthFormOptions) {
   const generalError = ref('')
 
   /**
-   * Generic helper to extract field-specific errors from the form.
-   * This centralizes error retrieval logic while maintaining composable genericity.
-   * 
    * @param fieldName - The name/path/id of the field to get the error for
    * @returns The error message for the field, or undefined if no error exists
    */
@@ -68,7 +61,6 @@ export function useAuthForm(options: UseAuthFormOptions) {
   }
 
   /**
-   * Handles form submission with standardized error handling and state management.
    * @param action - The async action to perform (e.g., login, register).
    */
   async function handleSubmit(action: () => Promise<unknown>) {
@@ -88,7 +80,6 @@ export function useAuthForm(options: UseAuthFormOptions) {
 
       const normalizedError = normalizeError(error)
 
-      // Handle validation errors (422)
       if (normalizedError.status === 422 && normalizedError.fieldErrors) {
         const formErrors: FormFieldError[] = Object.entries(normalizedError.fieldErrors).map(
           ([path, messages]) => ({
@@ -100,11 +91,10 @@ export function useAuthForm(options: UseAuthFormOptions) {
         options.formRef.value?.setErrors(formErrors)
       }
 
-      // Set general error message
       generalError.value = normalizedError.message
 
       // Show toast for non-validation errors or general fallback. Not for a
-      // blocked reply (account-bans 03): useApi has already sent the user to
+      // blocked reply: useApi has already sent the user to
       // /blocked, which says it in full.
       const response = (error as { response?: { status?: number; _data?: unknown } } | undefined)?.response
       const isBlockedReply = parseBlockReply(response?.status, response?._data) !== null

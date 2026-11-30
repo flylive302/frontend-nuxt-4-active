@@ -1,6 +1,4 @@
 /**
- * Data composable for the CP Event page (leaderboard + viewer's pair + week clock).
- *
  * - Fetches cp/list + cp/me on mount, then polls every `cpConfig.poll_seconds`
  *   (recursive setTimeout; ticks are skipped while the tab is hidden).
  * - `loadMore()` pages ranks 4+ via cp/list/page, honouring the offset cap.
@@ -49,9 +47,7 @@ export function useCpEventData() {
   // Infinite scroll pauses after a failure; the inline retry calls loadMore() directly.
   const canLoadMore = computed(() => hasMorePages.value && loadMoreError.value === null)
 
-  // ========================================
   // EXECUTE — fetches
-  // ========================================
 
   let inflight: Promise<void> | null = null
   let trailing: Promise<void> | null = null
@@ -83,7 +79,6 @@ export function useCpEventData() {
   }
 
   /**
-   * Fetches page 1 + podium + week, and the viewer's pair, in parallel.
    * A request made while one is in flight never reuses it (it may predate the
    * server-side change): N requests during a flight coalesce into exactly one
    * trailing fetch that starts after the in-flight one settles.
@@ -122,10 +117,6 @@ export function useCpEventData() {
     }
   }
 
-  // ========================================
-  // Polling (recursive setTimeout, paused while hidden)
-  // ========================================
-
   let pollId: ReturnType<typeof setTimeout> | null = null
   let stopped = false
 
@@ -143,10 +134,6 @@ export function useCpEventData() {
       schedulePoll()
     }, pollMs())
   }
-
-  // ========================================
-  // Week roll (countdown zero → jittered refetch until week_key changes)
-  // ========================================
 
   let rollTimerId: ReturnType<typeof setTimeout> | null = null
   let retryId: ReturnType<typeof setTimeout> | null = null
@@ -209,10 +196,6 @@ export function useCpEventData() {
     },
     { debounce: CP_SIGNAL_DEBOUNCE_MS },
   )
-
-  // ========================================
-  // Lifecycle
-  // ========================================
 
   function stop(): void {
     stopped = true

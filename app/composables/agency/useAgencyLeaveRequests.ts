@@ -1,7 +1,3 @@
-// ========================================
-// Agency Leave Requests Composable
-// ========================================
-//
 // Handles both the member's own leave request (submit/check status) and
 // the owner/admin's incoming leave requests (list/approve/reject) —
 // mirrors the split in useAgencyJoinRequests.ts.
@@ -11,25 +7,13 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useAgencyLeaveRequests]')
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for managing agency leave requests.
- * Handles both the member's own request and admin-received requests.
- */
 export function useAgencyLeaveRequests() {
   const store = useAgencyStore()
   const { api, normalizeError } = useApi()
   const toast = useToast()
 
-  // ========================================
-  // User Actions
-  // ========================================
-
   /**
-   * Submit a leave request. The existing leave endpoint now creates a
+   * The existing leave endpoint now creates a
    * pending request instead of leaving immediately — the owner must
    * approve it before the membership actually ends.
    */
@@ -94,10 +78,6 @@ export function useAgencyLeaveRequests() {
     }
   }
 
-  // ========================================
-  // Admin Actions
-  // ========================================
-
   /**
    * Fetch incoming leave requests (owner/admin).
    * @param reset - Whether to reset pagination
@@ -144,7 +124,6 @@ export function useAgencyLeaveRequests() {
     try {
       await api(`/user/agency/leave-requests/${requestId}/approve`, { method: 'POST' })
 
-      // Remove from list
       store.leaveRequests.items = store.leaveRequests.items.filter(r => r.id !== requestId)
 
       toast.add({ title: 'Approved', description: 'Leave request approved.', color: 'success' })
@@ -164,7 +143,6 @@ export function useAgencyLeaveRequests() {
     try {
       await api(`/user/agency/leave-requests/${requestId}/reject`, { method: 'POST' })
 
-      // Remove from list
       store.leaveRequests.items = store.leaveRequests.items.filter(r => r.id !== requestId)
 
       toast.add({ title: 'Rejected', description: 'Leave request rejected.', color: 'success' })
@@ -176,16 +154,10 @@ export function useAgencyLeaveRequests() {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // User actions
     requestLeave,
     fetchMyLeaveRequest,
 
-    // Admin actions
     fetchLeaveRequests,
     approveLeaveRequest,
     rejectLeaveRequest,

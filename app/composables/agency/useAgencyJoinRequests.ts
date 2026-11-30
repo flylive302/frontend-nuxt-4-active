@@ -1,31 +1,14 @@
-// ========================================
-// Agency Join Requests Composable
-// ========================================
-
 import type { AgencyJoinRequest, JoinAgencyRequest } from '~/types/agency/agency'
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useAgencyJoinRequests]')
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for managing agency join requests.
- * Handles both user-sent requests and admin-received requests.
- */
 export function useAgencyJoinRequests() {
   const store = useAgencyStore()
   const { api, normalizeError } = useApi()
   const toast = useToast()
 
-  // ========================================
-  // User Actions
-  // ========================================
-
   /**
-   * Request to join an agency.
    * @param agencyId - Target agency ID
    * @param request - Optional request body with message
    */
@@ -36,7 +19,6 @@ export function useAgencyJoinRequests() {
         body: request,
       })
 
-      // Add to my join requests
       store.myJoinRequests.items.unshift(response.data)
 
       toast.add({ title: 'Request Sent', description: 'Your join request has been submitted.', color: 'success' })
@@ -49,14 +31,12 @@ export function useAgencyJoinRequests() {
   }
 
   /**
-   * Cancel join request.
    * @param agencyId - Agency ID to cancel request for
    */
   async function cancelJoinRequest(agencyId: number): Promise<boolean> {
     try {
       await api(`/agencies/${agencyId}/join`, { method: 'DELETE' })
 
-      // Remove from my join requests
       store.myJoinRequests.items = store.myJoinRequests.items.filter(
         r => r.agency?.id !== agencyId
       )
@@ -71,7 +51,6 @@ export function useAgencyJoinRequests() {
   }
 
   /**
-   * Fetch user's own join requests.
    * @param reset - Whether to reset pagination
    */
   async function fetchMyJoinRequests(reset = false): Promise<void> {
@@ -107,10 +86,6 @@ export function useAgencyJoinRequests() {
       store.myJoinRequests.loading = false
     }
   }
-
-  // ========================================
-  // Admin Actions
-  // ========================================
 
   /**
    * Fetch incoming join requests (owner/admin).
@@ -158,7 +133,6 @@ export function useAgencyJoinRequests() {
     try {
       await api(`/user/agency/join-requests/${requestId}/approve`, { method: 'POST' })
 
-      // Remove from list
       store.joinRequests.items = store.joinRequests.items.filter(r => r.id !== requestId)
 
       toast.add({ title: 'Approved', description: 'Join request approved.', color: 'success' })
@@ -178,7 +152,6 @@ export function useAgencyJoinRequests() {
     try {
       await api(`/user/agency/join-requests/${requestId}/reject`, { method: 'POST' })
 
-      // Remove from list
       store.joinRequests.items = store.joinRequests.items.filter(r => r.id !== requestId)
 
       toast.add({ title: 'Rejected', description: 'Join request rejected.', color: 'success' })
@@ -190,17 +163,11 @@ export function useAgencyJoinRequests() {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // User actions
     requestToJoin,
     cancelJoinRequest,
     fetchMyJoinRequests,
     
-    // Admin actions
     fetchJoinRequests,
     approveJoinRequest,
     rejectJoinRequest,

@@ -1,29 +1,10 @@
-// ========================================
-// Imports & Types
-// ========================================
 import type { ApiResponse, ResellerApiRow, UpdateDefaultResellerRequest } from '~/types/economy/reseller'
 import { useApi } from '../shared/useApi'
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for managing reviewer-related API operations.
- * Provides methods to fetch reviewers, get/update user's default reviewer.
- */
 export function useResellers() {
-  // ========================================
-  // Composables / Dependencies
-  // ========================================
   const { api, normalizeError } = useApi()
 
-  // ========================================
-  // API Methods
-  // ========================================
-
   /**
-   * Fetch all available reviewers with optional signature filter.
    * @param signature - Optional partial match filter for signature field
    * @returns Promise resolving to array of reviewers
    */
@@ -33,7 +14,6 @@ export function useResellers() {
   }
 
   /**
-   * Get the current user's default reviewer.
    * Returns null in data field if no default is set.
    * @returns Promise resolving to current default reviewer or null
    */
@@ -42,7 +22,6 @@ export function useResellers() {
   }
 
   /**
-   * Update the current user's default reviewer.
    * @param reviewerId - ID of the reviewer to set as default
    * @returns Promise resolving to the newly set default reviewer
    */
@@ -54,9 +33,6 @@ export function useResellers() {
     })
   }
 
-  // ========================================
-  // Return
-  // ========================================
   return {
     fetchResellers,
     getDefaultReseller,

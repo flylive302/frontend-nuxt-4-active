@@ -1,7 +1,3 @@
-// ========================================
-// OAuth Callback Composable
-// ========================================
-// Handles the redirect back from social auth providers.
 // The backend redirects here with token and msab_token
 // as query parameters after successful OAuth flow.
 
@@ -24,20 +20,11 @@ export interface OAuthCallbackResult {
 }
 
 export function useOAuthCallback() {
-  // ========================================
-  // Dependencies
-  // ========================================
-
   const authStore = useAuthStore()
   const toast = useToast()
   const { api } = useApi()
 
-  // ========================================
-  // Shared Helpers
-  // ========================================
-
   /**
-   * Store tokens, fetch user data, seed stores, show toast.
    * Shared by both redirect-flow (handleCallback) and popup-flow (handlePopupResult).
    */
   async function storeTokensAndFetchUser(
@@ -68,7 +55,7 @@ export function useOAuthCallback() {
       authStore.setUser(userData)
     }
 
-    // REACT — success toast
+    // REACT
     toast.add({
       title: isNew ? 'Account created!' : 'Welcome back!',
       color: 'success',
@@ -86,13 +73,7 @@ export function useOAuthCallback() {
     }
   }
 
-  // ========================================
-  // Actions
-  // ========================================
-
   /**
-   * Process the OAuth callback parameters (redirect-flow).
-   *
    * GATE: Validate callback params (error, token presence)
    * EXECUTE: Store tokens and fetch user data via api()
    * REACT: Show success toast
@@ -100,7 +81,7 @@ export function useOAuthCallback() {
    * Returns a result object — the caller (page) decides navigation.
    */
   async function handleCallback(params: OAuthCallbackParams): Promise<OAuthCallbackResult> {
-    // GATE — validate callback params
+    // GATE
     if (params.error) {
       return { success: false, error: params.error, redirectTo: '/log-in' }
     }
@@ -116,8 +97,6 @@ export function useOAuthCallback() {
   }
 
   /**
-   * Process the OAuth result from a popup postMessage (popup-flow).
-   *
    * Called from the main app window after receiving credentials
    * from the popup — the main app never unloaded, so bootstrap
    * and asset downloads continue uninterrupted.
@@ -127,7 +106,7 @@ export function useOAuthCallback() {
    * REACT:   Show success toast
    */
   async function handlePopupResult(result: OAuthPopupResult): Promise<OAuthCallbackResult> {
-    // GATE — validate popup result
+    // GATE
     if (result.error) {
       return { success: false, error: result.error, redirectTo: '/log-in' }
     }
@@ -143,9 +122,6 @@ export function useOAuthCallback() {
   }
 
   /**
-   * Exchange a single-use native callback code for the session credentials,
-   * then reuse the validated redirect-flow path (native-flow).
-   *
    * The session token never travels in the deep-link URL on native — only an
    * opaque, single-use `code`. We POST it to /auth/social/exchange for the real
    * credentials, then feed them through `handleCallback` so the credential layer
@@ -174,10 +150,6 @@ export function useOAuthCallback() {
       isNew: data.is_new,
     })
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return { handleCallback, handlePopupResult, handleExchangeCode }
 }

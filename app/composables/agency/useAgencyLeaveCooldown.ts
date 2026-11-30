@@ -12,20 +12,12 @@
 
 import type { Ref } from 'vue'
 
-// ========================================
-// Types
-// ========================================
-
 interface UseAgencyLeaveCooldownReturn {
   hours: Readonly<Ref<number>>
   minutes: Readonly<Ref<number>>
   seconds: Readonly<Ref<number>>
   isExpired: Readonly<Ref<boolean>>
 }
-
-// ========================================
-// Composable
-// ========================================
 
 export function useAgencyLeaveCooldown(cooldownEndsAt: Ref<string | null | undefined>): UseAgencyLeaveCooldownReturn {
   const hours = ref(0)

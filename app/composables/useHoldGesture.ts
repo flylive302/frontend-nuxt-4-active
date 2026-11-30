@@ -1,6 +1,4 @@
 /**
- * Hold Gesture — pure, UI-agnostic pointer state machine.
- *
  * Disambiguates a short tap from a deliberate press-and-hold, driven entirely
  * by pointer events. Used by the DJ talk-over duck (ADR 0018): holding the
  * player vinyl ducks the music; a quick tap on the minimized widget expands
@@ -17,10 +15,6 @@
  */
 import { HOLD_GESTURE_THRESHOLD_MS } from '~/constants/room';
 
-// ========================================
-// Types
-// ========================================
-
 export interface UseHoldGestureOptions {
   /** Fires when the pointer releases before the hold threshold elapses. */
   onTap?: () => void;
@@ -33,21 +27,13 @@ export interface UseHoldGestureOptions {
 }
 
 export interface UseHoldGesture {
-  /** Bind to `pointerdown`. */
   onPointerDown: (event: PointerEvent) => void;
-  /** Bind to `pointerup`. */
   onPointerUp: (event: PointerEvent) => void;
-  /** Bind to `pointercancel`. */
   onPointerCancel: (event: PointerEvent) => void;
-  /** Bind to `pointerleave`. */
   onPointerLeave: (event: PointerEvent) => void;
 }
 
 type GestureState = 'idle' | 'pressed' | 'held';
-
-// ========================================
-// Composable
-// ========================================
 
 export function useHoldGesture(options: UseHoldGestureOptions = {}): UseHoldGesture {
   const threshold = options.thresholdMs ?? HOLD_GESTURE_THRESHOLD_MS;
@@ -62,7 +48,6 @@ export function useHoldGesture(options: UseHoldGestureOptions = {}): UseHoldGest
     }
   }
 
-  /** Held threshold elapsed while the pointer is still down. */
   function onThresholdElapsed(): void {
     timer = null;
     if (state !== 'pressed') return; // already released — the tap already fired
@@ -70,7 +55,6 @@ export function useHoldGesture(options: UseHoldGestureOptions = {}): UseHoldGest
     options.onHoldStart?.();
   }
 
-  /** Shared release path for pointerup/cancel/leave/blur. */
   function endGesture(): void {
     const wasHeld = state === 'held';
     clearTimer();

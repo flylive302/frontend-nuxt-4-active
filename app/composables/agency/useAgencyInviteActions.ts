@@ -1,12 +1,4 @@
-// ========================================
-// Agency Invite Actions Composable
-// ========================================
-
 import type { MaybeRefOrGetter } from 'vue'
-
-// ========================================
-// Module State
-// ========================================
 
 /**
  * Which auth user the agency context was last fetched for.
@@ -20,13 +12,7 @@ import type { MaybeRefOrGetter } from 'vue'
  */
 const loadedForUserId = ref<number | null>(null)
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Invite another user into the agency the current user owns.
- *
  * GATE (`canInvite`) → EXECUTE (`invite` → useAgencyInvitations.sendInvitation)
  * → REACT (toasts, raised inside sendInvitation).
  *
@@ -46,10 +32,6 @@ export function useAgencyInviteActions(
   const { sendInvitation } = useAgencyInvitations()
   const { fetchUserAgency } = useAgencyMembership()
 
-  // ========================================
-  // State
-  // ========================================
-
   const isSending = ref(false)
   const hasInvited = ref(false)
 
@@ -59,9 +41,7 @@ export function useAgencyInviteActions(
     hasInvited.value = false
   })
 
-  // ========================================
   // GATE
-  // ========================================
 
   /**
    * Every condition here mirrors one the API enforces, so a visible button is
@@ -89,9 +69,7 @@ export function useAgencyInviteActions(
     return toValue(targetAgencyId) !== store.userAgency.agency.id
   })
 
-  // ========================================
   // EXECUTE
-  // ========================================
 
   /**
    * Load the agency context if this session has not yet resolved it.
@@ -114,7 +92,7 @@ export function useAgencyInviteActions(
   }
 
   /**
-   * Send the invitation. Errors (already invited, blocked, already a member)
+   * Errors (already invited, blocked, already a member)
    * surface as toasts from sendInvitation and resolve to `false` here.
    */
   async function invite(): Promise<boolean> {
@@ -136,10 +114,6 @@ export function useAgencyInviteActions(
       isSending.value = false
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     canInvite,

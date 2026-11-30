@@ -1,7 +1,3 @@
-// ========================================
-// Agency Membership Composable
-// ========================================
-
 import type { 
   Agency,
   UserAgencyResponse,
@@ -12,25 +8,12 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useAgencyMembership]')
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for managing user's agency membership.
- * Handles fetching user agency, leaving, dissolving, and settings.
- */
 export function useAgencyMembership() {
   const store = useAgencyStore()
   const { api, normalizeError } = useApi()
   const toast = useToast()
 
-  // ========================================
-  // User Agency Context
-  // ========================================
-
   /**
-   * Fetch user's agency context.
    * Should be called on app init for authenticated users.
    */
   async function fetchUserAgency(): Promise<void> {
@@ -57,10 +40,6 @@ export function useAgencyMembership() {
     }
   }
 
-  // ========================================
-  // Member Actions
-  // ========================================
-
   /**
    * Leave current agency (for members, not owners).
    * @param request - Optional leave reason
@@ -77,7 +56,6 @@ export function useAgencyMembership() {
         body: request,
       })
 
-      // Clear user agency state
       store.userAgency.agency = null
       store.userAgency.membership = null
       store.userAgency.isOwner = false
@@ -91,13 +69,6 @@ export function useAgencyMembership() {
     }
   }
 
-  // ========================================
-  // Owner Actions
-  // ========================================
-
-  /**
-   * Dissolve agency (owner only).
-   */
   async function dissolveAgency(): Promise<boolean> {
     if (!store.isAgencyOwner) {
       toast.add({ title: 'Unauthorized', description: 'Only the owner can dissolve the agency.', color: 'error' })
@@ -107,7 +78,6 @@ export function useAgencyMembership() {
     try {
       await api('/user/agency', { method: 'DELETE' })
 
-      // Clear user agency state
       store.userAgency.agency = null
       store.userAgency.membership = null
       store.userAgency.isOwner = false
@@ -122,7 +92,6 @@ export function useAgencyMembership() {
   }
 
   /**
-   * Change coin reseller (owner only).
    * @param request - New coin reseller ID
    */
   async function changeCoinReseller(request: ChangeCoinResellerRequest): Promise<boolean> {
@@ -149,10 +118,6 @@ export function useAgencyMembership() {
       return false
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     fetchUserAgency,

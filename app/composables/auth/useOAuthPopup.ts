@@ -1,16 +1,3 @@
-// ========================================
-// OAuth Popup Composable
-// ========================================
-// Role: Infrastructure composable — owns popup OAuth window lifecycle.
-// Opens a centered popup for social auth, listens for postMessage
-// result from the callback page, and handles cleanup.
-
-
-
-// ========================================
-// Types
-// ========================================
-
 export interface OAuthPopupResult {
   token?: string
   msabToken?: string
@@ -26,35 +13,17 @@ interface PopupMessagePayload {
   is_new?: string
 }
 
-// ========================================
-// Constants
-// ========================================
-
 const POPUP_WIDTH = 500
 const POPUP_HEIGHT = 600
 const POPUP_POLL_INTERVAL_MS = 500
 const MESSAGE_TYPE = 'oauth-callback'
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Manages the popup-based OAuth window lifecycle.
- *
- * Opens a centered popup → listens for postMessage from the callback page
- * → validates origin → returns credentials → auto-cleans up.
- *
  * Falls back to null if popup is blocked (caller should redirect instead).
  */
 export function useOAuthPopup() {
 
-  // ========================================
-  // Popup Window Management
-  // ========================================
-
   /**
-   * Open a centered popup window for OAuth.
    * Returns null if the popup was blocked by the browser.
    */
   function openPopup(url: string): Window | null {
@@ -83,12 +52,7 @@ export function useOAuthPopup() {
     return popup
   }
 
-  // ========================================
-  // Message Listener
-  // ========================================
-
   /**
-   * Listen for OAuth result from the popup via postMessage.
    * Also polls for popup close (user manually closed = cancelled).
    *
    * Returns a cleanup function. The callback is invoked exactly once.
@@ -100,14 +64,13 @@ export function useOAuthPopup() {
   ): () => void {
     let settled = false
 
-    // --- Message handler ---
     function handleMessage(event: MessageEvent<PopupMessagePayload>) {
       // GATE — validate origin (security)
       if (event.origin !== window.location.origin) {
         return
       }
 
-      // GATE — validate message type
+      // GATE
       if (event.data?.type !== MESSAGE_TYPE) {
         return
       }
@@ -127,7 +90,6 @@ export function useOAuthPopup() {
       cleanup()
     }
 
-    // --- Poll for popup close (user cancelled) ---
     const pollTimer = window.setInterval(() => {
       try {
         if (popup.closed && !settled) {
@@ -140,15 +102,12 @@ export function useOAuthPopup() {
       }
     }, POPUP_POLL_INTERVAL_MS)
 
-    // --- Register listener ---
     window.addEventListener('message', handleMessage)
 
-    // --- Cleanup ---
     function cleanup() {
       window.removeEventListener('message', handleMessage)
       clearInterval(pollTimer)
 
-      // Ensure popup is closed
       try {
         if (!popup.closed) popup.close()
       } catch {
@@ -158,10 +117,6 @@ export function useOAuthPopup() {
 
     return cleanup
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return { openPopup, listenForResult }
 }

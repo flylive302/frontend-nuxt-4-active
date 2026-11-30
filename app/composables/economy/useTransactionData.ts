@@ -1,11 +1,3 @@
-// ========================================
-// Transaction Data Composable (Data/Query Role)
-// ========================================
-// Owns all API calls for transaction data. The store holds
-// reactive state only; this composable fetches, transforms,
-// and pushes data into the store.
-// ========================================
-
 import type {
   GetTransactionsParams,
   TransactionsByDate,
@@ -21,13 +13,6 @@ export function useTransactionData() {
   const { api, normalizeError } = useApi()
   const log = createLogger('[useTransactionData]')
 
-  // ========================================
-  // Helpers
-  // ========================================
-
-  /**
-   * Merge new transaction pages into store, de-duping by date + id.
-   */
   function mergeTransactions(newData: TransactionsByDate[]): void {
     const existing = store.transactions.transactionsByDate
 
@@ -44,12 +29,7 @@ export function useTransactionData() {
     }
   }
 
-  // ========================================
-  // Data Fetching
-  // ========================================
-
   /**
-   * Fetch transactions from API.
    * @param params - Query parameters for filtering
    * @param reset - If true, clears existing data before fetching
    */
@@ -108,9 +88,6 @@ export function useTransactionData() {
     }
   }
 
-  /**
-   * Load next page of transactions.
-   */
   async function loadMore(): Promise<void> {
     if (!store.transactions.hasMore || store.transactions.loading) return
 
@@ -121,9 +98,6 @@ export function useTransactionData() {
     })
   }
 
-  /**
-   * Fetch transaction summary statistics.
-   */
   async function fetchSummary(): Promise<void> {
     store.setSummaryLoading(true)
 
@@ -141,9 +115,6 @@ export function useTransactionData() {
     }
   }
 
-  /**
-   * Change filter and refetch.
-   */
   async function changeFilter(filter: TransactionTypeFilter): Promise<void> {
     store.setFilter(filter)
     await fetchTransactions({ type: filter }, true)

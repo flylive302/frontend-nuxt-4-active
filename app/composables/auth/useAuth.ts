@@ -1,7 +1,3 @@
-// ========================================
-// Auth Actions Composable
-// ========================================
-// Handles authentication actions: login, register, logout, social redirect, MSAB token refresh.
 // Profile management is in useProfileActions.ts.
 
 import type {
@@ -23,17 +19,11 @@ const log = createLogger('[Auth]')
  *  this ensures only one HTTP request is in-flight at a time. */
 let _refreshPromise: Promise<boolean> | null = null
 
-// ============================================
-// Cached Dependencies (Module-level)
-// ============================================
 let _authStore: ReturnType<typeof useAuthStore> | null = null
 let _api: ReturnType<typeof useApi> | null = null
 let _toast: ReturnType<typeof useToast> | null = null
 
 export function useAuthActions() {
-  // ========================================
-  // Dependencies
-  // ========================================
   if (!_authStore) _authStore = useAuthStore()
   if (!_api) _api = useApi()
   try {
@@ -47,13 +37,7 @@ export function useAuthActions() {
   const toast = _toast
   const { handlePopupResult } = useOAuthCallback()
 
-  // ========================================
-  // Actions
-  // ========================================
-
   /**
-   * Authenticates a user with the provided credentials.
-   *
    * SETUP:   Fetch CSRF token
    * EXECUTE: POST /auth/login → update store
    * REACT:   Show success toast, navigate if redirectTo provided
@@ -95,8 +79,8 @@ export function useAuthActions() {
   }
 
   /**
-   * Registers a new user. No token is issued yet — the account is created
-   * unverified and an email OTP is sent. Routes to the verification screen.
+   * No token is issued yet — the account is created
+   * unverified and an email OTP is sent.
    *
    * SETUP:   Fetch CSRF token
    * EXECUTE: POST /auth/register
@@ -145,7 +129,7 @@ export function useAuthActions() {
   }
 
   /**
-   * Resends the email verification OTP. Always resolves — the backend never
+   * Always resolves — the backend never
    * reveals whether the email exists.
    *
    * EXECUTE: POST /auth/email/resend
@@ -156,8 +140,6 @@ export function useAuthActions() {
   }
 
   /**
-   * Requests a password-reset OTP for the given email.
-   *
    * EXECUTE: POST /auth/password/forgot
    */
   async function requestPasswordReset(payload: ForgotPasswordPayload): Promise<void> {
@@ -166,8 +148,6 @@ export function useAuthActions() {
   }
 
   /**
-   * Resets the password using a valid OTP code.
-   *
    * EXECUTE: POST /auth/password/reset
    */
   async function resetPassword(payload: ResetPasswordPayload): Promise<void> {
@@ -176,8 +156,6 @@ export function useAuthActions() {
   }
 
   /**
-   * Logs out the current user.
-   * Calls the logout API, clears the store, and redirects to log in.
    * Ignores API errors during logout to ensure local cleanup always happens.
    *
    * EXECUTE: POST /auth/logout → clear store
@@ -200,7 +178,7 @@ export function useAuthActions() {
       // None of these stores is keyed by user, so without this the next account on
       // the same device sees the previous user's agency rows / equipped
       // badges until its own fetches land — and the agency lists never
-      // re-fetch at all once `hasMore` is false (profile-page-audit step 1).
+      // re-fetch at all once `hasMore` is false.
       useAgencyStore().$reset()
       useBadgesStore().reset()
       // CP store holds viewer-specific data (myPair, partner-only can_break/points).
@@ -217,14 +195,12 @@ export function useAuthActions() {
    * Refresh the MSAB JWT to ensure the audio server gets fresh user data.
    * Called before socket pre-connect so the JWT payload matches current DB state.
    *
-   * Returns true on success, false on failure.
    * Deduplicated: concurrent calls share the same in-flight promise.
    * Silent failure — falls back to existing (potentially stale) token.
    *
    * EXECUTE: POST /auth/msab-token/refresh → update store
    */
   async function refreshMsabToken(): Promise<boolean> {
-    // Dedup: if a refresh is already in-flight, piggyback on it
     if (_refreshPromise) return _refreshPromise
 
     _refreshPromise = (async () => {
@@ -246,9 +222,6 @@ export function useAuthActions() {
   }
 
   /**
-   * Starts the social login flow by fetching the OAuth redirect URL
-   * and opening the auth provider in a popup window.
-   *
    * Desktop: Popup keeps the main app alive (bootstrap + assets continue).
    * Mobile/blocked: Falls back to window.location.href redirect.
    *
@@ -267,7 +240,6 @@ export function useAuthActions() {
     try {
       const { data } = await api<{ data: { redirect_url: string } }>(`/auth/social/${provider}/redirect`)
 
-      // Try popup first (keeps main app alive)
       const { openPopup, listenForResult } = useOAuthPopup()
       const popup = openPopup(data.redirect_url)
 
@@ -279,7 +251,6 @@ export function useAuthActions() {
 
       listenForResult(
         popup,
-        // onResult — popup sent credentials
         async (popupResult) => {
 
           const callbackResult = await handlePopupResult(popupResult)
@@ -289,10 +260,8 @@ export function useAuthActions() {
             return
           }
 
-          // Navigate to home or profile completion
           await navigateTo(callbackResult.redirectTo, { replace: true })
         },
-        // onCancel — user closed the popup
         () => {
           // Silent — user intentionally closed the popup
         },
@@ -301,10 +270,6 @@ export function useAuthActions() {
       if (toast) toast.add({ title: `Failed to connect with ${provider}`, color: 'error' })
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     login,

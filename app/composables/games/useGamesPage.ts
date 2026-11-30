@@ -1,8 +1,8 @@
 /**
- * Games page — the Fly games grid on the Discover page (fly-games-ludo 05).
+ * Games page — the Fly games grid on the Discover page.
  *
  * Orchestrator for `GamesDiscoverSection`. The catalogue, the postMessage
- * protocol and the full-screen shell already exist (Room lobby, 04); this file
+ * protocol and the full-screen shell already exist (Room lobby); this file
  * only wires them for a surface that has NO Room.
  *
  * GATE     section visible only when the catalogue is `ready` AND has a launchable game;
@@ -34,14 +34,12 @@ export interface UseGamesPageReturn {
   games: ComputedRef<readonly GameCatalogEntry[]>;
   /** Whether the section renders at all. False while loading, on error and when empty. */
   isSectionVisible: ComputedRef<boolean>;
-  /** Whether the full-screen game layer is up. */
   isOverlayOpen: ComputedRef<boolean>;
   gameTitle: ComputedRef<string>;
   status: Readonly<Ref<GamePanelStatus>>;
   gameUrl: Readonly<Ref<string | null>>;
   errorMessage: Readonly<Ref<string | null>>;
   frame: Ref<HTMLIFrameElement | null>;
-  /** A tile was tapped. */
   selectGame: (game: GameCatalogEntry) => void;
   /** ← / ✕ / Android back: end the game and stay on the page. */
   closeGame: () => void;
@@ -83,9 +81,7 @@ export function useGamesPage(): UseGamesPageReturn {
   const isOverlayOpen = computed(() => currentGame.value !== null);
   const gameTitle = computed(() => currentGame.value?.name ?? GAME_PANEL_TITLE);
 
-  // ============================================
   // GATE → EXECUTE
-  // ============================================
 
   function selectGame(game: GameCatalogEntry): void {
     if (gameProviderOf(game) !== 'fly') {
@@ -96,9 +92,7 @@ export function useGamesPage(): UseGamesPageReturn {
     open(game);
   }
 
-  // ============================================
   // EXECUTE
-  // ============================================
 
   function closeGame(): void {
     close();

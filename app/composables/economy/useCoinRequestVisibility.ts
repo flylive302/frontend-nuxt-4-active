@@ -1,6 +1,3 @@
-// ========================================
-// Coins page visibility gates
-// ========================================
 // GATE-only decisions for `pages/coins/request.vue`:
 //
 // - `showCoinRequests` — the reseller "claim coins" flow. Android native ONLY,
@@ -11,7 +8,6 @@
 // - `showRechargePortal` — the link out to the web coin shop. Web ONLY: an
 //   outside-purchase link is the same store-review risk on iOS and Android,
 //   including an Android shell whose Google catalog is off.
-// ========================================
 
 import { isIosNative, storeFor } from '~/utils/native-platform'
 

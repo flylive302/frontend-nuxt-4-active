@@ -1,5 +1,4 @@
 /**
- * Data composable for the CP layout hero (ferris wheel + countdown).
  * - cp/history → last ≤6 rank-1 winners; refetched on `weekClosedSignal`.
  * - If the store has no week yet (deep link to square/reward), fetches cp/me
  *   once and fills the week so the countdown works on every tab.

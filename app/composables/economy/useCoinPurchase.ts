@@ -1,15 +1,11 @@
-// ========================================
-// Coin Purchase Composable
-// ========================================
 // GATE → EXECUTE → REACT pipeline for the native "Buy Coins" flow.
 // Each function below is ONE stage — see CLAUDE.md's INTENT/GATE/EXECUTE/REACT rule.
 //
-// Paid-but-uncredited safety (in-app-purchase/09): every store transaction is
+// Paid-but-uncredited safety: every store transaction is
 // written to the device's purchase journal before it is sent to the backend,
 // and leaves it only when the backend answers `finish: true`. Restore
 // re-submits the journal plus the store's own list, so a failed verify is
 // retried even after the billing plugin has finished the store transaction.
-// ========================================
 
 import { createNativePurchasesAdapter } from '~/services/iap/native-purchases-adapter'
 import type { StoreBillingAdapter } from '~/services/iap/store-billing-adapter'
@@ -92,9 +88,7 @@ export function useCoinPurchase(
   const { api, normalizeError } = useApi()
   const toast = useToast()
 
-  // ========================================
   // GATE + EXECUTE — load packs and store products
-  // ========================================
 
   async function load(): Promise<void> {
     const iapStore = storeFor()
@@ -114,7 +108,7 @@ export function useCoinPurchase(
       // An older native shell without the billing plugin (OTA'd web bundle)
       // rejects here — that is "unavailable", never an error to show. It is
       // also definitive: this device can never buy in-store, so the reseller
-      // path must stay reachable (Android builds shipped before ticket 08).
+      // path must stay reachable (Android builds).
       const supported = await adapter.isSupported().catch(() => false)
       if (!supported) {
         store.setStatus('unavailable')
@@ -149,10 +143,6 @@ export function useCoinPurchase(
     }
   }
 
-  // ========================================
-  // Helpers
-  // ========================================
-
   /** Journal a store transaction for the signed-in buyer — before any network call can fail. */
   function remember(tx: StoreTransaction): void {
     const iapStore = storeFor()
@@ -178,9 +168,7 @@ export function useCoinPurchase(
     await finishQuietly(tx)
   }
 
-  // ========================================
   // EXECUTE — verify a store transaction against the backend
-  // ========================================
 
   async function verify(tx: StoreTransaction): Promise<void> {
     const iapStore = storeFor()
@@ -264,9 +252,7 @@ export function useCoinPurchase(
     }
   }
 
-  // ========================================
   // GATE + EXECUTE — buy a pack
-  // ========================================
 
   async function buy(productId: string): Promise<void> {
     if (store.status !== 'ready' && store.status !== 'failed' && store.status !== 'success') return
@@ -323,9 +309,7 @@ export function useCoinPurchase(
     restorePending('auto').catch(error => log.warn('Restore after not-completed purchase failed', error))
   }
 
-  // ========================================
   // GATE + EXECUTE — batch-restore unfinished/undelivered transactions
-  // ========================================
 
   /**
    * Re-submits every transaction the backend has not settled — this user's
@@ -435,9 +419,7 @@ export function useCoinPurchase(
     }
   }
 
-  // ========================================
   // REACT — subscribe to native transaction updates
-  // ========================================
 
   /**
    * App-wide listener (registered once by `plugins/iap-restore.client.ts`) for

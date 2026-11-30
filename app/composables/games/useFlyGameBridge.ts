@@ -2,7 +2,7 @@
  * Fly Game Bridge — the postMessage protocol for ONE open Fly game (Ludo first).
  *
  * Action role, not tied to a Room: the Room games lobby passes a `roomId`, the
- * Games page (fly-games-ludo 05) passes none.
+ * Games page passes none.
  *
  *   open(game)   GATE  Fly provider + usable target (`resolveFlyGameTarget`)
  *                EXECUTE load the game's launch URL in the frame — the bare origin,
@@ -108,9 +108,7 @@ export function useFlyGameBridge(options: UseFlyGameBridgeOptions = {}): UseFlyG
 
   const isFullScreen = computed<boolean>(() => container.value?.mode === 'overlay');
 
-  // ============================================
   // GATE
-  // ============================================
 
   /**
    * Every inbound message passes all three or is dropped silently:
@@ -140,9 +138,7 @@ export function useFlyGameBridge(options: UseFlyGameBridgeOptions = {}): UseFlyG
     return message as FlyGameInboundMessage;
   }
 
-  // ============================================
   // EXECUTE
-  // ============================================
 
   function open(game: GameCatalogEntry): void {
     if (gameProviderOf(game) !== 'fly') {
@@ -202,7 +198,6 @@ export function useFlyGameBridge(options: UseFlyGameBridgeOptions = {}): UseFlyG
     status.value = 'idle';
   }
 
-  /** Mint a fresh token for the open game and hand it over. */
   async function mintAndLaunch(): Promise<void> {
     const game = currentGame.value;
     const target = origin;
@@ -254,9 +249,7 @@ export function useFlyGameBridge(options: UseFlyGameBridgeOptions = {}): UseFlyG
     }
   }
 
-  // ============================================
   // REACT
-  // ============================================
 
   function handleMessage(event: MessageEvent): void {
     const message = acceptMessage(event);
@@ -326,10 +319,6 @@ export function useFlyGameBridge(options: UseFlyGameBridgeOptions = {}): UseFlyG
     status.value = 'error';
     errorMessage.value = message;
   }
-
-  // ============================================
-  // Helpers
-  // ============================================
 
   /** Always the exact game origin as targetOrigin — never `*`. */
   function postToGame(message: FlyGameOutboundMessage, target: string): void {

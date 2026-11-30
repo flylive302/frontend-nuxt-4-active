@@ -1,7 +1,3 @@
-// ========================================
-// Agency Composables - Barrel Export
-// ========================================
-
 export * from './types'
 export * from './useAgencyBrowsing'
 export * from './useAgencyMembership'

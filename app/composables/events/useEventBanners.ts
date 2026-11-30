@@ -36,7 +36,7 @@ export function useEventBanners() {
       return { res, fetchedAt: Date.now() }
     },
     {
-      // home-page-runtime-audit/2. Nuxt's default `getCachedData` returns
+      // Nuxt's default `getCachedData` returns
       // nothing after hydration in an `ssr: false` app, and with no custom one
       // it purges `payload.data[key]` when the last consumer unmounts. So every
       // return to home used to refetch and paint the strip from empty — two

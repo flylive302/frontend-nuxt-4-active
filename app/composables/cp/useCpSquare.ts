@@ -42,10 +42,6 @@ export function useCpSquare() {
     }
   }
 
-  // ========================================
-  // Polling (recursive setTimeout, paused while hidden)
-  // ========================================
-
   let pollId: ReturnType<typeof setTimeout> | null = null
   let stopped = false
 

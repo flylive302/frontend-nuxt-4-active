@@ -1,6 +1,3 @@
-// ========================================
-// Native Social Auth Composable (Capacitor)
-// ========================================
 // Role: Action/Orchestrator — the APP SIDE of native social auth (ADR 0011).
 //
 // Transport only: how the provider URL opens (system browser / Chrome Custom
@@ -28,10 +25,6 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[NativeSocialAuth]')
 
-// ========================================
-// Module-level state (shared across calls)
-// ========================================
-
 let _inFlight = false
 let _listenersRegistered = false
 let _graceTimer: ReturnType<typeof setTimeout> | null = null
@@ -43,9 +36,7 @@ let _timeoutTimer: ReturnType<typeof setTimeout> | null = null
 const _handledUrls = new Set<string>()
 
 export function useNativeSocialAuth() {
-  // ========================================
   // Dependencies (captured in valid Nuxt context)
-  // ========================================
   const { api } = useApi()
   const { handleExchangeCode } = useOAuthCallback()
   const nuxtApp = useNuxtApp()
@@ -56,13 +47,7 @@ export function useNativeSocialAuth() {
     // useToast outside setup — tolerate (listeners may fire later)
   }
 
-  // ========================================
-  // Launcher
-  // ========================================
-
   /**
-   * Open the provider's consent page in the real system browser.
-   *
    * GATE:    one flow at a time (ignore double-tap)
    * EXECUTE: fetch the native-flagged OAuth URL, open Chrome Custom Tabs
    * REACT:   arm the round-trip timeout
@@ -92,13 +77,7 @@ export function useNativeSocialAuth() {
     }
   }
 
-  // ========================================
-  // Deep-link listener (cold-start + warm)
-  // ========================================
-
   /**
-   * Register the `appUrlOpen` listener and drain any cold-start launch URL.
-   *
    * Cold start: an aggressive-OEM device can kill the backgrounded app mid-flow;
    * the deep link then relaunches it cold and only `getLaunchUrl()` carries the
    * callback — `appUrlOpen` never fires. Both paths route through `handleUrl`
@@ -140,12 +119,7 @@ export function useNativeSocialAuth() {
     })
   }
 
-  // ========================================
-  // Helpers
-  // ========================================
-
   /**
-   * Handle a single deep-link URL: parse → exchange → navigate.
    * The deep-link callback is the single source of truth for success/failure.
    */
   async function handleUrl(url: string): Promise<void> {
@@ -171,7 +145,6 @@ export function useNativeSocialAuth() {
       return
     }
 
-    // Success → swap the single-use code for credentials, then route.
     const result = await handleExchangeCode(code!)
 
     if (!result.success) {
@@ -229,10 +202,6 @@ export function useNativeSocialAuth() {
       // Already closed / unsupported — ignore.
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return { launch, registerDeepLinkListener }
 }

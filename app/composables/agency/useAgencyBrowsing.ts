@@ -1,7 +1,3 @@
-// ========================================
-// Agency Browsing Composable
-// ========================================
-
 import type { Agency, AgencyMember, AgencyListFilters, CreateAgencyRequest } from '~/types/agency/agency'
 import { createLogger } from '~/utils/logger'
 
@@ -16,9 +12,7 @@ const log = createLogger('[useAgencyBrowsing]')
  */
 let agencyListRequestId = 0
 
-// ========================================
 // GATE Helpers
-// ========================================
 
 /**
  * Validate an agency/member id before it is interpolated into a URL.
@@ -29,22 +23,10 @@ function isValidAgencyId(id: number): boolean {
   return Number.isInteger(id) && id > 0
 }
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for browsing and creating agencies.
- * Handles agency list, details, members, and creation.
- */
 export function useAgencyBrowsing() {
   const store = useAgencyStore()
   const { api, normalizeError } = useApi()
   const toast = useToast()
-
-  // ========================================
-  // Agency List
-  // ========================================
 
   /**
    * Fetch list of approved agencies.
@@ -73,10 +55,8 @@ export function useAgencyBrowsing() {
     store.agencies.error = null
 
     try {
-      // Merge filters with stored filters
       const mergedFilters = { ...store.agencies.filters, ...filters }
       
-      // Build params, only including non-empty values
       const params: Record<string, unknown> = {
         per_page: 20,
       }
@@ -132,12 +112,7 @@ export function useAgencyBrowsing() {
     }
   }
 
-  // ========================================
-  // Agency Details
-  // ========================================
-
   /**
-   * Fetch single agency by ID.
    * @param id - Agency ID
    */
   async function fetchAgencyById(id: number): Promise<void> {
@@ -165,7 +140,6 @@ export function useAgencyBrowsing() {
   }
 
   /**
-   * Fetch members of an agency.
    * @param agencyId - Agency ID
    * @param reset - Whether to reset pagination
    */
@@ -209,12 +183,7 @@ export function useAgencyBrowsing() {
     }
   }
 
-  // ========================================
-  // Agency Creation
-  // ========================================
-
   /**
-   * Create new agency application.
    * @param request - Agency creation request data
    */
   async function createAgency(request: CreateAgencyRequest): Promise<Agency | null> {
@@ -243,7 +212,6 @@ export function useAgencyBrowsing() {
         body: formData,
       })
 
-      // Update user agency state
       store.userAgency.agency = response.data
       store.userAgency.isOwner = true
       store.userAgency.membership = null
@@ -256,10 +224,6 @@ export function useAgencyBrowsing() {
       return null
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     fetchAgencies,

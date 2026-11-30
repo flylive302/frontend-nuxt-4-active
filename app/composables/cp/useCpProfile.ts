@@ -6,7 +6,7 @@
  *  - `blocked`   403 (block in either direction)
  *  - `not_found` 404
  *  - `error`     anything else
- * `refetch()` is the entry point for socket handlers (ticket 11) and for the
+ * `refetch()` is the entry point for socket handlers and for the
  * break action; it never blanks data already on screen.
  */
 

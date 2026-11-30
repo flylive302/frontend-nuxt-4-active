@@ -1,20 +1,8 @@
-// ========================================
-// Agency Application Composable
-// ========================================
-
 import type { Agency } from '~/types/agency/agency'
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useAgencyApplication]')
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for managing the caller's own agency application lifecycle:
- * cancelling a pending application and resubmitting a rejected/cancelled one.
- */
 export function useAgencyApplication() {
   const { api, normalizeError } = useApi()
   const toast = useToast()
@@ -22,10 +10,6 @@ export function useAgencyApplication() {
 
   const loading = ref(false)
   const error = ref<string | null>(null)
-
-  // ========================================
-  // Actions
-  // ========================================
 
   /**
    * Withdraw the caller's own PENDING agency application.
@@ -82,10 +66,6 @@ export function useAgencyApplication() {
       loading.value = false
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     loading,

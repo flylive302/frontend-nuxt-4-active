@@ -1,21 +1,11 @@
-// ========================================
-// Profile Completion Composable
-// ========================================
 // Orchestrates the "complete your profile" flow shown to new users
 // after registration or social auth when required fields are missing.
-//
-// ARCHITECTURE: All business logic, schema building, state management,
-// and submission orchestration live here — NOT in the page.
 
 import { z } from 'zod'
 import { CalendarDate, type DateValue, getLocalTimeZone, today } from '@internationalized/date'
 import { useAuthForm, type UseAuthFormOptions } from '~/composables/auth/useAuthForm'
 import { type Country, isValidE164Phone } from '~/composables/auth/usePhoneSchema'
 import type { UpdateProfilePayload, GenderOption } from '~/types/user/auth'
-
-// ========================================
-// Constants
-// ========================================
 
 const MINIMUM_AGE_REQUIREMENT = 18 as const
 const DEFAULT_CALENDAR_YEAR = 2000 as const
@@ -40,34 +30,20 @@ const GENDER_OPTIONS: GenderOption[] = [
   { label: 'Prefer not to say', value: GENDER_PREFER_NOT_TO_SAY, icon: ICON_HELP_CIRCLE },
 ]
 
-// ========================================
-// Composable
-// ========================================
-
 export function useProfileCompletion() {
-  // ========================================
-  // Dependencies
-  // ========================================
-
   const authStore = useAuthStore()
   const { updateProfile, uploadAvatar } = useProfileActions()
   const { countries, loading: countriesLoading, ensureLoaded, detectIfAllowed } = useCountries()
   const { normalizeError } = useApi()
   const toast = useToast()
 
-  // ========================================
   // Form ref (must be set by the component)
-  // ========================================
 
   const formRef: UseAuthFormOptions['formRef'] = ref(null)
 
   const { isSubmitting, generalError, handleSubmit, getFieldError } = useAuthForm({
     formRef,
   })
-
-  // ========================================
-  // Missing-field detection (business rules)
-  // ========================================
 
   const needsConsent = computed(() =>
     authStore.user?.terms_accepted_at == null || authStore.user?.privacy_policy_accepted_at == null
@@ -84,9 +60,7 @@ export function useProfileCompletion() {
     || needsDateOfBirth.value || needsCountry.value || needsPhone.value
   )
 
-  // ========================================
   // Dynamic Zod Schema — GATE: only validates shown fields
-  // ========================================
 
   const formSchema = computed(() => {
     const shape: Record<string, z.ZodTypeAny> = {}
@@ -135,10 +109,6 @@ export function useProfileCompletion() {
     return z.object(shape)
   })
 
-  // ========================================
-  // Form State
-  // ========================================
-
   interface ProfileCompletionFormState {
     termsAccepted: boolean
     privacyAccepted: boolean
@@ -182,10 +152,6 @@ export function useProfileCompletion() {
     formState.dateOfBirth = value ?? null
   })
 
-  // ========================================
-  // Country Picker
-  // ========================================
-
   const selectedCountry = ref<Country | undefined>(undefined)
 
   function onCountryChange(country: Country | undefined): void {
@@ -204,10 +170,6 @@ export function useProfileCompletion() {
     }
   }
 
-  // ========================================
-  // Gender Icon
-  // ========================================
-
   const selectedGenderIcon = computed<string>(() => {
     const matchedOption = GENDER_OPTIONS.find(
       (option) => option.value === formState.gender
@@ -215,19 +177,11 @@ export function useProfileCompletion() {
     return matchedOption?.icon ?? ICON_DEFAULT_GENDER
   })
 
-  // ========================================
-  // Field Errors
-  // ========================================
-
   const emailError = computed(() => getFieldError('email'))
   const genderError = computed(() => getFieldError('gender'))
   const dateOfBirthError = computed(() => getFieldError('dateOfBirth') || getFieldError('date_of_birth'))
   const countryError = computed(() => getFieldError('country'))
   const phoneError = computed(() => getFieldError('phone'))
-
-  // ========================================
-  // Avatar Upload
-  // ========================================
 
   const isUploadingAvatar = ref(false)
 
@@ -241,7 +195,7 @@ export function useProfileCompletion() {
       await uploadAvatar(file)
     } catch (error: unknown) {
       const normalized = normalizeError(error)
-      // REACT — toast on failure
+      // REACT
       toast.add({
         title: 'Upload Failed',
         description: normalized.message || 'Failed to upload avatar. Please try again.',
@@ -252,9 +206,7 @@ export function useProfileCompletion() {
     }
   }
 
-  // ========================================
   // Submission — EXECUTE + REACT
-  // ========================================
 
   function buildProfileUpdatePayload(): UpdateProfilePayload {
     const payload: UpdateProfilePayload = {}
@@ -323,10 +275,6 @@ export function useProfileCompletion() {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
     // Form ref (component must bind this to <UForm ref>)
     formRef,
@@ -335,7 +283,6 @@ export function useProfileCompletion() {
     userName: computed(() => authStore.user?.name ?? ''),
     userSignature: computed(() => authStore.user?.signature ?? ''),
 
-    // Missing-field flags
     needsConsent,
     needsGender,
     needsEmail,
@@ -345,26 +292,21 @@ export function useProfileCompletion() {
     needsAvatar,
     hasMissingFields,
 
-    // Schema + state
     formSchema,
     formState,
 
-    // Calendar
     calendarModel,
     calendarDefaultDate,
 
-    // Country
     countries,
     countriesLoading,
     selectedCountry,
     onCountryChange,
     initCountryDetection,
 
-    // Gender
     GENDER_OPTIONS,
     selectedGenderIcon,
 
-    // Field errors
     emailError,
     genderError,
     dateOfBirthError,
@@ -372,12 +314,10 @@ export function useProfileCompletion() {
     phoneError,
     generalError,
 
-    // Avatar
     avatarUrl,
     isUploadingAvatar,
     handleAvatarSelected,
 
-    // Submission
     isSubmitting,
     submitProfileCompletion,
     submitWizardData,

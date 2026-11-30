@@ -1,6 +1,3 @@
-// ========================================
-// Blocked State Composable (account-bans 03)
-// ========================================
 // Owns the "you are blocked" flow: entering /blocked from an API reply, and the
 // three ways out of it (Try again, Sign out, Back to login).
 //

@@ -1,26 +1,9 @@
-// ========================================
-// Agency Admin Composable
-// ========================================
-
 import type { KickMemberRequest } from '~/types/agency/agency'
 
-
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for agency admin actions.
- * Handles member management and blocking operations.
- */
 export function useAgencyAdmin() {
   const store = useAgencyStore()
   const { api, normalizeError } = useApi()
   const toast = useToast()
-
-  // ========================================
-  // Member Management
-  // ========================================
 
   /**
    * Kick member from agency (owner/admin).
@@ -80,10 +63,6 @@ export function useAgencyAdmin() {
     }
   }
 
-  // ========================================
-  // User Agency Blocking
-  // ========================================
-
   /**
    * Block agency (user blocks agency from sending invitations).
    * @param agencyId - Agency ID to block
@@ -101,7 +80,6 @@ export function useAgencyAdmin() {
   }
 
   /**
-   * Unblock agency.
    * @param agencyId - Agency ID to unblock
    */
   async function unblockAgency(agencyId: number): Promise<boolean> {
@@ -115,10 +93,6 @@ export function useAgencyAdmin() {
       return false
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     kickMember,

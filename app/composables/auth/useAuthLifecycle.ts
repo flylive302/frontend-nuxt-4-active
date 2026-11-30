@@ -1,6 +1,3 @@
-// ========================================
-// Auth Lifecycle Composable
-// ========================================
 // REACT layer for force-disconnect events fired from MSAB (admin block / sign out everywhere).
 // Lives outside useAudioSocket so the socket layer stays infrastructure-only.
 

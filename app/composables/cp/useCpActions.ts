@@ -41,7 +41,7 @@ export function useCpActions() {
 
   /** @returns true when the pair is gone (broken now or already). */
   async function breakPair(pairId: number, options: BreakOptions = {}): Promise<boolean> {
-    // GATE — one break at a time
+    // GATE
     if (breakingPairId.value !== null) return false
     breakingPairId.value = pairId
 

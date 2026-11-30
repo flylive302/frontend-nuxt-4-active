@@ -1,6 +1,3 @@
-// ========================================
-// Imports & Types
-// ========================================
 import { z } from 'zod'
 import { computed, toValue, type MaybeRef } from 'vue'
 import type { CountryCode } from 'libphonenumber-js/min'
@@ -11,9 +8,6 @@ import type { CountryCode } from 'libphonenumber-js/min'
 let _parsePhone: typeof import('libphonenumber-js/min').parsePhoneNumber | null = null
 import('libphonenumber-js/min').then(m => { _parsePhone = m.parsePhoneNumber }).catch(() => {})
 
-// ========================================
-// Types
-// ========================================
 export interface Country {
   name: string
   flag: string
@@ -27,12 +21,7 @@ export interface PhoneModel {
   phone: string // national digits
 }
 
-// ========================================
-// Helpers / Utilities
-// ========================================
-
 /**
- * Normalizes a phone number by combining dial code and phone number, removing non-digits.
  * @param dialCode - The country dial code (e.g., "+1")
  * @param phone - The phone number string
  * @returns The normalized phone string
@@ -59,12 +48,7 @@ export function isValidE164Phone(value: string): boolean {
   }
 }
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Creates a Zod schema for phone number validation based on the selected country.
  * @param country - The selected country object (reactive or static)
  * @returns A computed Zod schema for phone validation
  */

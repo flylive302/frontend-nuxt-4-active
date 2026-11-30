@@ -1,6 +1,3 @@
-// ========================================
-// useProfileImageUpload — avatar / cover upload orchestrator
-// ========================================
 // GATE → EXECUTE → REACT wrapper around useProfileActions for the two
 // profile image types. The backend deletes the previous CDN file
 // (DeleteCdnFileJob) on every change, so no client-side cleanup is needed.
@@ -14,11 +11,8 @@ export function useProfileImageUpload() {
   const isUploading = ref(false)
   const progress = ref(-1)
 
-  /**
-   * Uploads a (cropped) profile image. Returns true on success.
-   */
   async function uploadProfileImage(type: ProfileImageType, file: File): Promise<boolean> {
-    // GATE — one upload at a time
+    // GATE
     if (isUploading.value) return false
 
     // EXECUTE — ImageKit upload + backend URL persist (via useProfileActions)
@@ -33,7 +27,7 @@ export function useProfileImageUpload() {
       }
       return true
     } catch {
-      // REACT — failure feedback
+      // REACT
       toast.add({
         title: 'Upload Failed',
         description: `Failed to upload ${type === 'avatar' ? 'profile picture' : 'cover image'}. Please try again.`,

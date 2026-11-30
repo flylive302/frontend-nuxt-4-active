@@ -1,6 +1,3 @@
-// ========================================
-// Imports & Types
-// ========================================
 import type {
   CoinRequest,
   CoinRequestApiResponse,
@@ -9,26 +6,10 @@ import type {
 } from '~/types/economy/coin-request'
 import { useApi } from '../shared/useApi'
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for managing coin request API operations.
- * Provides methods to create, list, view, and cancel coin requests.
- */
 export function useCoinRequests() {
-  // ========================================
-  // Composables / Dependencies
-  // ========================================
   const { api, normalizeError } = useApi()
 
-  // ========================================
-  // API Methods
-  // ========================================
-
   /**
-   * Fetch the authenticated user's coin requests with pagination.
    * @param page - Page number (default: 1)
    * @param perPage - Items per page (default: 15)
    * @returns Promise resolving to paginated coin requests
@@ -43,7 +24,6 @@ export function useCoinRequests() {
   }
 
   /**
-   * Create a new coin grant request.
    * Backend automatically uses the user's default reviewer.
    *
    * @param payload - Request data (amount, optional message)
@@ -62,7 +42,6 @@ export function useCoinRequests() {
   }
 
   /**
-   * Fetch a single coin request by ID.
    * @param id - Coin request ID
    * @returns Promise resolving to the coin request
    */
@@ -73,7 +52,6 @@ export function useCoinRequests() {
   }
 
   /**
-   * Cancel a pending coin request.
    * Only works on requests with 'pending' status.
    *
    * @param id - Coin request ID to cancel
@@ -87,9 +65,6 @@ export function useCoinRequests() {
     })
   }
 
-  // ========================================
-  // Return
-  // ========================================
   return {
     fetchMyRequests,
     createRequest,

@@ -1,7 +1,3 @@
-// ========================================
-// Event Banner Actions Composable
-// ========================================
-//
 // Opens the destination an admin configured on an event banner.
 //
 // The defect this fixes: banner targets are free-text router paths typed in the
@@ -15,16 +11,12 @@
 // `activeRoom` marker precisely so a cold link cannot auto-join a live audio
 // room. A banner click is an explicit user action, so it goes through the same
 // verified entry path a room card uses — password gate, block gate and all.
-// ========================================
 
 import type { BootstrapRoom } from '~/types/user/bootstrap'
 
-/** Matches an internal room destination, capturing the room id. */
 const ROOM_PATH_PATTERN = /^\/room\/(\d+)\/?$/
 
 /**
- * Resolve a banner's configured path into an action.
- *
  * `enterRoom` is injected so the caller's `useRoomEntry()` instance — and the
  * password-prompt state it owns — stays co-located with the component that
  * renders the prompt modal. Same contract as `useTrackUser`.
@@ -38,8 +30,6 @@ export function useBannerActions(enterRoomFn: (room: BootstrapRoom) => Promise<v
   const opening = ref(false)
 
   /**
-   * Handle a banner click.
-   *
    * `navigate` is RouterLink's own handler, obtained from its `custom` slot. The
    * link MUST be rendered with `custom`: RouterLink otherwise puts
    * `onClick: link.navigate` on its own `<a>`, and Vue merges a fallthrough
@@ -93,10 +83,6 @@ export function useBannerActions(enterRoomFn: (room: BootstrapRoom) => Promise<v
     }
   }
 
-  // ========================================
-  // Helpers
-  // ========================================
-
   /** Modifier / non-primary clicks the browser should handle itself. */
   function isBrowserHandledClick(event: MouseEvent): boolean {
     if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return true
@@ -111,9 +97,7 @@ export function useBannerActions(enterRoomFn: (room: BootstrapRoom) => Promise<v
     return Number.isFinite(roomId) && roomId > 0 ? roomId : null
   }
 
-  // ========================================
   // REACT
-  // ========================================
 
   /**
    * A banner pointing at a deleted or closed room must say so. Silence here is
@@ -128,9 +112,7 @@ export function useBannerActions(enterRoomFn: (room: BootstrapRoom) => Promise<v
   }
 
   return {
-    /** Click handler for a banner link — pass the configured path and the event. */
     openBanner,
-    /** Whether a room entry triggered by a banner is in flight. */
     opening,
   }
 }

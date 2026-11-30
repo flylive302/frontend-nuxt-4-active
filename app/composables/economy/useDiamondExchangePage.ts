@@ -1,6 +1,3 @@
-// ========================================
-// Diamond Exchange Page Composable
-// ========================================
 // Orchestrates the exchange page's open flow: agency-membership GATE,
 // concurrent EXECUTE of the agency check + exchange-info fetch, and the
 // REACT redirect/toast for non-agency users.
@@ -12,30 +9,15 @@ import { createLogger } from '~/utils/logger'
 const log = createLogger('[useDiamondExchangePage]')
 
 export function useDiamondExchangePage() {
-  // ========================================
-  // Dependencies
-  // ========================================
-
   const agencyStore = useAgencyStore()
   const { fetchUserAgency } = useAgencyMembership()
   const { fetchExchangeInfo: loadExchangeInfo, normalizeError } = useDiamondExchangeApi()
   const toast = useToast()
 
-  // ========================================
-  // State
-  // ========================================
-
   const exchangeInfo = ref<ExchangeInfo | null>(null)
   const isLoading = ref(true)
 
-  // ========================================
-  // Open (page-mount orchestration)
-  // ========================================
-
   /**
-   * Open the exchange page: verify agency membership and load exchange
-   * info concurrently, then apply the redirect decision.
-   *
    * GATE:    agency membership (redirect non-members to /profile)
    * EXECUTE: agency check + exchange-info fetch run in parallel
    * REACT:   access-denied toast + redirect, or failed-fetch toast
@@ -82,10 +64,6 @@ export function useDiamondExchangePage() {
     await infoPromise
     isLoading.value = false
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     exchangeInfo,

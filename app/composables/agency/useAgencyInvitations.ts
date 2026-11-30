@@ -1,28 +1,12 @@
-// ========================================
-// Agency Invitations Composable
-// ========================================
-
 import type { AgencyInvitation, SendInvitationRequest, UserAgencyResponse } from '~/types/agency/agency'
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useAgencyInvitations]')
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for managing agency invitations.
- * Handles received invitations (for users) and sent invitations (for admins).
- */
 export function useAgencyInvitations() {
   const store = useAgencyStore()
   const { api, normalizeError } = useApi()
   const toast = useToast()
-
-  // ========================================
-  // User Actions
-  // ========================================
 
   /**
    * Fetch received invitations (for regular users).
@@ -64,7 +48,6 @@ export function useAgencyInvitations() {
   }
 
   /**
-   * Accept invitation.
    * @param invitationId - Invitation ID to accept
    */
   async function acceptInvitation(invitationId: number): Promise<boolean> {
@@ -74,7 +57,6 @@ export function useAgencyInvitations() {
         { method: 'POST' }
       )
 
-      // Remove from received invitations
       store.receivedInvitations.items = store.receivedInvitations.items.filter(
         i => i.id !== invitationId
       )
@@ -101,7 +83,6 @@ export function useAgencyInvitations() {
   }
 
   /**
-   * Decline invitation.
    * @param invitationId - Invitation ID to decline
    */
   async function declineInvitation(invitationId: number): Promise<boolean> {
@@ -120,10 +101,6 @@ export function useAgencyInvitations() {
       return false
     }
   }
-
-  // ========================================
-  // Admin Actions
-  // ========================================
 
   /**
    * Fetch sent invitations (owner/admin).
@@ -207,17 +184,11 @@ export function useAgencyInvitations() {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // User actions
     fetchReceivedInvitations,
     acceptInvitation,
     declineInvitation,
     
-    // Admin actions
     fetchSentInvitations,
     sendInvitation,
     cancelInvitation,

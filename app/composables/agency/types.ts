@@ -1,16 +1,5 @@
-// ========================================
-// Agency Composables - Shared Types
-// ========================================
-
 import type { Agency, AgencyMember } from '~/types/agency/agency'
 
-// ========================================
-// State Types
-// ========================================
-
-/**
- * Generic paginated state for lists.
- */
 export interface PaginatedState<T> {
   items: T[]
   loading: boolean
@@ -19,9 +8,6 @@ export interface PaginatedState<T> {
   cursor: string | null
 }
 
-/**
- * User's agency context state.
- */
 export interface UserAgencyState {
   agency: Agency | null
   membership: AgencyMember | null
@@ -30,9 +16,6 @@ export interface UserAgencyState {
   error: string | null
 }
 
-/**
- * Current agency detail view state.
- */
 export interface CurrentAgencyState {
   agency: Agency | null
   members: AgencyMember[]

@@ -1,6 +1,3 @@
-// ========================================
-// useAgencyApplicationForm — agency application create / edit pipeline
-// ========================================
 // Shared by `pages/agency/create.vue` (new application) and
 // `pages/agency/edit.vue` (edit + resubmit a rejected/cancelled one).
 //
@@ -8,8 +5,6 @@
 //   EXECUTE → upload logo → ID front → ID back in order (first failure stops),
 //             then POST /agencies (create) or PUT /user/agency/application (edit)
 //   REACT   → toasts, agency refresh, redirect to /agency/my-agency
-//
-// Pages keep only the template, state binding, and route-level data loading.
 
 import { z } from 'zod'
 import { computed, reactive, ref, watch } from 'vue'
@@ -21,18 +16,10 @@ import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE } from '~/types/asset/upload'
 import type { Agency, AgencyNationalIdImage } from '~/types/agency/agency'
 import { normalizeFetchError } from '~/utils/api/normalizeFetchError'
 
-// ========================================
-// Constants
-// ========================================
-
 const MY_AGENCY_ROUTE = '/agency/my-agency'
 
 /** Create mode shows the success toast this long before redirecting. */
 const CREATE_REDIRECT_DELAY_MS = 1500
-
-// ========================================
-// Types
-// ========================================
 
 export type AgencyApplicationFormMode = 'create' | 'edit'
 
@@ -65,9 +52,7 @@ export interface AgencyApplicationPayloadInput {
 
 type UploadSlot = ReturnType<ReturnType<typeof useImageUpload>['createUploadState']>
 
-// ========================================
 // Pure helpers (exported for tests)
-// ========================================
 
 const imageFile = z.instanceof(File, { message: 'Only image files are allowed' })
   // Same allowlist `useImageUpload.validateFile` enforces — anything looser
@@ -111,15 +96,10 @@ export function buildAgencyApplicationPayload(input: AgencyApplicationPayloadInp
   }
 }
 
-/** Owner-only, rejected/cancelled applications only. */
 export function canEditAgencyApplication(agency: Agency | null, isOwner: boolean): boolean {
   if (!agency || !isOwner) return false
   return agency.can_resubmit ?? (agency.status === 'rejected' || agency.status === 'cancelled')
 }
-
-// ========================================
-// Composable
-// ========================================
 
 export function useAgencyApplicationForm(mode: AgencyApplicationFormMode) {
   const toast = useToast()
@@ -127,10 +107,6 @@ export function useAgencyApplicationForm(mode: AgencyApplicationFormMode) {
   const { resubmitApplication } = useAgencyApplication()
   const { fetchUserAgency } = useAgencyMembership()
   const { createUploadState } = useImageUpload()
-
-  // ========================================
-  // State
-  // ========================================
 
   const state = reactive<AgencyApplicationFields>({
     agencyName: undefined,
@@ -170,19 +146,11 @@ export function useAgencyApplicationForm(mode: AgencyApplicationFormMode) {
   // through the success toast → redirect delay so a second tap can't re-POST.
   const submitted = ref(false)
 
-  // ========================================
-  // Schema
-  // ========================================
-
   const baseSchema = buildAgencyApplicationBaseSchema(mode)
   const phoneSchema = usePhoneSchema(computed(() =>
     phone.countryCode ? { code: phone.countryCode, name: '' } : undefined,
   ))
   const pageSchema = computed(() => baseSchema.and(phoneSchema.value))
-
-  // ========================================
-  // Computed
-  // ========================================
 
   const isValid = computed(() => {
     const baseValid = baseSchema.safeParse(state).success
@@ -204,10 +172,6 @@ export function useAgencyApplicationForm(mode: AgencyApplicationFormMode) {
     const total = states.reduce((sum, s) => sum + s.progress, 0)
     return Math.round(total / states.length)
   })
-
-  // ========================================
-  // Prefill (edit mode)
-  // ========================================
 
   function prefillFromAgency(agency: Agency): void {
     state.agencyName = agency.name
@@ -242,12 +206,9 @@ export function useAgencyApplicationForm(mode: AgencyApplicationFormMode) {
 
   watch(() => phone.dialCode, applyStoredPhone)
 
-  // ========================================
   // EXECUTE helpers
-  // ========================================
 
   /**
-   * Uploads a freshly picked file, or falls back to the kept image.
    * Returns null (after a toast) when the slot cannot be filled.
    */
   async function resolveSlot<T>(opts: {
@@ -272,10 +233,6 @@ export function useAgencyApplicationForm(mode: AgencyApplicationFormMode) {
     toast.add({ title: opts.missingTitle, description: opts.missingText, color: 'error' })
     return null
   }
-
-  // ========================================
-  // Pipeline
-  // ========================================
 
   async function submit(): Promise<void> {
     if (submitted.value || processing.value) return
@@ -329,7 +286,7 @@ export function useAgencyApplicationForm(mode: AgencyApplicationFormMode) {
       })
       if (!idBack) return
 
-      // EXECUTE — submit.
+      // EXECUTE
       currentStep.value = 'submitting'
 
       const payload = buildAgencyApplicationPayload({

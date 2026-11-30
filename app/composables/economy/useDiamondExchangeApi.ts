@@ -9,7 +9,7 @@ export function useDiamondExchangeApi() {
   }
 
   async function submitExchange(diamondAmount: number): Promise<{ data: ExchangeResult; message: string }> {
-    // F-54: per-click UUID makes the exchange idempotent on the backend.
+    // per-click UUID makes the exchange idempotent on the backend.
     const response = await api<{
       success: true
       data: ExchangeResult
