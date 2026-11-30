@@ -1,12 +1,11 @@
 <script setup lang="ts">
 /**
- * Avatar inside the event's gold ring. The ring art overhangs the photo, so
+ * The ring art overhangs the photo, so
  * `size` is the OUTER (ring) diameter in px; the photo fills the inner 80%.
  */
 import { ASSETS } from '~/constants/assets'
 
 const props = defineProps<{
-  /** Avatar URL; `null` falls back to the app's avatar placeholder. */
   src: string | null
   size: number
 }>()

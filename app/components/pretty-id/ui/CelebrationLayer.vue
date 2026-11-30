@@ -1,11 +1,7 @@
 <script setup lang="ts">
 /**
- * The full-screen layer shared by the claim celebration and the Rare ID win
- * celebration: a fixed marble page over the app with a centred phone-width
- * column, a fade/scale entrance (fade only under reduced motion), a page scroll
- * lock, focus kept on the action buttons, and the Android back button wired to
- * `close`. Content comes through slots: `default` is the body (animation,
- * title, panel), `actions` holds the buttons. Shown while `open`.
+ * Content comes through slots: `default` is the body (animation,
+ * title, panel), `actions` holds the buttons.
  *
  * Must sit inside a theme root (<PrettyIdTheme>) so the tokens and helper
  * classes apply — which is why it is not teleported.
@@ -20,16 +16,8 @@ const emit = defineEmits<{
   close: []
 }>()
 
-// ========================================
-// State
-// ========================================
-
 const actionWrap = useTemplateRef<HTMLElement>('actionWrap')
 const isOpen = computed(() => props.open)
-
-// ========================================
-// Composables
-// ========================================
 
 // The page behind must not scroll under the overlay. Not vueuse's `useScrollLock`: on
 // iOS it cancels every `touchmove` that reaches <body>, which would also freeze this
@@ -53,12 +41,7 @@ onScopeDispose(() => {
   setPageScrollLocked(false)
 })
 
-// The Android back button dismisses it like the "Done" button does.
 useBackDismiss(isOpen, () => emit('close'))
-
-// ========================================
-// Handlers
-// ========================================
 
 /** Once the layer has settled — the claim dialog is gone by then and no longer takes focus back. */
 function focusAction(): void {

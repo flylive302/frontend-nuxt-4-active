@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Theme root of the Pretty ID event. Loads the event stylesheet (tokens, fonts,
+ * Loads the event stylesheet (tokens, fonts,
  * typography helpers) and injects the frame-art custom properties that the
  * stylesheet and every primitive read.
  *

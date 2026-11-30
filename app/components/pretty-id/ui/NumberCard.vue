@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /**
- * One claimable number: the number on a framed card, with its category
- * underneath. Emits `pick` — the parent knows which item it is and decides
+ * Emits `pick` — the parent knows which item it is and decides
  * what a pick means.
  */
 import { PRETTY_ID_CATEGORY_LABEL } from '~/constants/pretty-id'

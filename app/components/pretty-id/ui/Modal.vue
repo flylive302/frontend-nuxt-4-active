@@ -1,6 +1,5 @@
 <script setup lang="ts">
 /**
- * Centred event dialog: a titled <PrettyIdPanel> over a blurred violet scrim.
  * Built on UModal, so Escape, outside-tap and the Android back button all
  * close it through the app's standard dismiss path.
  *

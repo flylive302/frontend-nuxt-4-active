@@ -1,11 +1,5 @@
 <script setup lang="ts">
-/**
- * The gold-framed marble panel every Pretty ID section sits in: 9-slice gold
- * border, a finial top and bottom, a crystal corner on each angle and an
- * optional title plaque riding the top edge.
- */
 defineProps<{
-  /** Text on the title plaque. Omit for an untitled panel. */
   title?: string
 }>()
 </script>

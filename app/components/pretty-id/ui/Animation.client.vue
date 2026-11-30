@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * A looping event animation (.svga) that fills its parent box. Give the parent
+ * Give the parent
  * the size and `position: relative`; this fills it edge to edge.
  *
  * `poster` is a still shown underneath until the animation has parsed, then
@@ -10,7 +10,6 @@
 const props = defineProps<{
   /** A `PRETTY_ID_ASSETS.*Svga` constant. */
   src: string
-  /** Still image shown until the animation is ready. */
   poster?: string
 }>()
 

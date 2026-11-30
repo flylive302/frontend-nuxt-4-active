@@ -1,7 +1,4 @@
 <script setup lang="ts">
-/**
- * Small gold plaque that holds a rare ID number inline.
- */
 </script>
 
 <template>
