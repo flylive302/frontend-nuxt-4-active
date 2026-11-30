@@ -1,6 +1,3 @@
-// ========================================
-// DM Composer State Machine (dm-messenger-v2/02)
-// ========================================
 // Orchestrates the image pick → validate → upload → send pipeline as an
 // explicit one-state-at-a-time machine: idle → picking → uploading →
 // sending → idle. Illegal transitions are no-ops (logged), never thrown —
@@ -54,7 +51,6 @@ export function useDmComposer() {
   const toast = useToast()
   const authStore = useAuthStore()
 
-  // ── Transport (network wiring, injected into attachmentUploader) ──────
   function createTransport(threadId: string): DmAttachmentTransport {
     return {
       getUploadAuth: async () => {
@@ -80,7 +76,6 @@ export function useDmComposer() {
     }
   }
 
-  // ── Transition guard ───────────────────────────────────────────────────
   function transition(from: DmComposerState[], to: DmComposerState, action: string): boolean {
     if (!from.includes(state.value)) {
       log.warn(`Illegal transition: ${action} from "${state.value}" (expected one of ${from.join('/')})`)
@@ -90,7 +85,7 @@ export function useDmComposer() {
     return true
   }
 
-  // ── GATE: pick-time validation ─────────────────────────────────────────
+  // GATE
   function pickImage(threadId: string, file: File): void {
     if (!transition(['idle'], 'picking', 'pick(file)')) return
 
@@ -104,7 +99,7 @@ export function useDmComposer() {
     void beginUpload(threadId, file)
   }
 
-  // ── EXECUTE: downscale + insert optimistic bubble + upload ────────────
+  // EXECUTE
   async function beginUpload(threadId: string, file: File): Promise<void> {
     state.value = 'uploading'
     const tempId = `tmp-${Date.now()}`
@@ -184,7 +179,7 @@ export function useDmComposer() {
     }
   }
 
-  // ── Cancel (uploading → idle): abort, remove bubble, nothing sent ─────
+  // Cancel (uploading → idle): abort, remove bubble, nothing sent
   function cancelUpload(tempId: string): void {
     const entry = pending.get(tempId)
     if (!entry) {
@@ -199,7 +194,7 @@ export function useDmComposer() {
     pending.delete(tempId)
   }
 
-  // ── Manual retry (idle, failed bubble → uploading): reuses cached blob ─
+  // Manual retry (idle, failed bubble → uploading): reuses cached blob
   function retryUpload(tempId: string): void {
     const entry = pending.get(tempId)
     if (!entry || !entry.compressed) {
@@ -215,7 +210,7 @@ export function useDmComposer() {
     void runUpload(tempId)
   }
 
-  // ── Discard a failed bubble (idle → idle): remove, nothing sent ───────
+  // Discard a failed bubble (idle → idle): remove, nothing sent
   function discardFailed(tempId: string): void {
     const entry = pending.get(tempId)
     if (!entry) {
@@ -232,7 +227,7 @@ export function useDmComposer() {
     if (msg?.localPreviewUrl) URL.revokeObjectURL(msg.localPreviewUrl)
   }
 
-  // ── GATE + EXECUTE: hold-to-record voice note ──────────────────────────
+  // GATE + EXECUTE
   // idle -> recording (mic permission requested here, first use only) ->
   // uploading -> sending -> idle. Hard stop at DM_VOICE_MAX_DURATION_MS is
   // handled inside voiceRecorder and delivered via the onHardStop callback.

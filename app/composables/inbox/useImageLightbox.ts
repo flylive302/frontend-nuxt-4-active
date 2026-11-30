@@ -1,6 +1,4 @@
 /**
- * Image Lightbox (dm-messenger-v2/03)
- *
  * Ephemeral UI state + gesture orchestration for the full-screen DM image
  * viewer: open/close, pinch-zoom, double-tap zoom, one-finger pan when
  * zoomed, and swipe-down-to-dismiss when at rest. Not persisted, not
@@ -24,7 +22,6 @@ import {
 import { LIGHTBOX_DOUBLE_TAP_WINDOW_MS, LIGHTBOX_SWIPE_DISMISS_THRESHOLD_PX } from '~/constants/inbox'
 
 export function useImageLightbox() {
-  // ── State (ephemeral, local — not store) ──────────────
   const isOpen = ref(false)
   const imageUrl = ref<string | null>(null)
   const scale = ref(1)
@@ -50,7 +47,7 @@ export function useImageLightbox() {
   let lastTapAt = 0
   let previousBodyOverflow = ''
 
-  // ── EXECUTE: open/close ────────────────────────────────
+  // EXECUTE
   function open(url: string): void {
     imageUrl.value = url
     scale.value = 1
@@ -66,7 +63,7 @@ export function useImageLightbox() {
     unlockBodyScroll()
   }
 
-  // ── REACT: body scroll lock alongside open state ──────
+  // REACT
   function lockBodyScroll(): void {
     if (typeof document === 'undefined') return
     previousBodyOverflow = document.body.style.overflow
@@ -78,7 +75,7 @@ export function useImageLightbox() {
     document.body.style.overflow = previousBodyOverflow
   }
 
-  // ── EXECUTE: report the mounted image/viewport size ────
+  // EXECUTE
   // Called by the component on image load + resize so pan clamping has
   // real dimensions to work with.
   function setDimensions(content: { width: number; height: number }, viewport: { width: number; height: number }): void {
@@ -93,7 +90,7 @@ export function useImageLightbox() {
     translateY.value = clampTranslate(translateY.value, contentHeight, viewportHeight, scale.value)
   }
 
-  // ── EXECUTE: pinch-zoom (two touches) ──────────────────
+  // EXECUTE
   function onPinchStart(a: Vec2, b: Vec2): void {
     pinchStartDistance = touchDistance(a, b)
     pinchStartScale = scale.value
@@ -122,7 +119,7 @@ export function useImageLightbox() {
     }
   }
 
-  // ── EXECUTE: double-tap zoom ────────────────────────────
+  // EXECUTE
   function onTap(point: Vec2, viewportOrigin: Vec2): void {
     const now = Date.now()
     const isDoubleTap = now - lastTapAt <= LIGHTBOX_DOUBLE_TAP_WINDOW_MS
@@ -144,7 +141,7 @@ export function useImageLightbox() {
     applyClamp()
   }
 
-  // ── EXECUTE: one-finger pan (only while zoomed) ────────
+  // EXECUTE
   function onPanStart(point: Vec2): void {
     if (scale.value <= 1) return
     isPanning = true
@@ -165,7 +162,7 @@ export function useImageLightbox() {
     isPanning = false
   }
 
-  // ── EXECUTE + GATE: swipe-down-to-dismiss (only at rest) ─
+  // EXECUTE + GATE
   function onSwipeStart(point: Vec2): void {
     swipeStartX = point.x
     swipeStartY = point.y
@@ -191,18 +188,14 @@ export function useImageLightbox() {
   }
 
   return {
-    // State
     isOpen,
     imageUrl,
     scale,
     translateX,
     translateY,
-    // Open/close
     open,
     close,
-    // Sizing
     setDimensions,
-    // Gestures
     onPinchStart,
     onPinchMove,
     onPinchEnd,

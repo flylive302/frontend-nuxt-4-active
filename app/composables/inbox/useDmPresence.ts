@@ -1,6 +1,3 @@
-// ========================================
-// DM Presence Composable (dm-realtime-platform/07)
-// ========================================
 // Orchestrator that keeps `presence:subscribe`/`presence:unsubscribe` in
 // sync with the contacts actually visible in the open inbox (the open
 // thread's peer + the loaded thread list participants), never a global
@@ -47,7 +44,7 @@ export function useDmPresence(options: UseDmPresenceOptions = {}) {
   const presenceStore = usePresenceStore()
   const emitAsync = createEmitAsync(socket)
 
-  // ── GATE ──────────────────────────────────────────────
+  // GATE
   /**
    * The contacts currently visible, priority-ordered and capped: open
    * thread peer, then the strip's candidate ids, then loaded thread list
@@ -77,7 +74,7 @@ export function useDmPresence(options: UseDmPresenceOptions = {}) {
     return Array.from(ids).slice(0, PRESENCE_SUBSCRIBE_MAX)
   }
 
-  // ── EXECUTE ───────────────────────────────────────────
+  // EXECUTE
   async function subscribe(userIds: number[]): Promise<void> {
     if (userIds.length === 0) return
     const res = await emitAsync<{ userIds: number[] }, PresenceAckResponse>('presence:subscribe', { userIds })
@@ -91,7 +88,6 @@ export function useDmPresence(options: UseDmPresenceOptions = {}) {
     socket.value.emit('presence:unsubscribe', { userIds })
   }
 
-  /** Diff the wanted set against the current subscription set and sync the socket. */
   async function sync(): Promise<void> {
     if (!socket.value?.connected) return
 
@@ -147,7 +143,6 @@ export function useDmPresence(options: UseDmPresenceOptions = {}) {
     }
   })
 
-  /** Unsubscribe from every currently-subscribed contact and tear down watchers. */
   function stop(): void {
     stopWantedWatch()
     stopStatusWatch()

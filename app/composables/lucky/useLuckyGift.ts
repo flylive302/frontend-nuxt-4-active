@@ -1,7 +1,5 @@
 /**
- * Lucky Gift Composable
- *
- * Owns the state-driven Lucky Gift visuals (lucky-animation-ux epic):
+ * Owns the state-driven Lucky Gift visuals:
  *   - Center cashback: ONE persistent animation whose state is overwritten by
  *     wins — never a queue. `lucky:result` (sender-private) drives it.
  *   - Sender activity bands: one room-visible band per active sender, fed by
@@ -36,10 +34,6 @@ import { createLogger } from '~/utils/logger';
 
 const logger = createLogger('[LuckyGift]');
 
-// ============================================
-// Constants
-// ============================================
-
 /** Time (ms) a no-draw notice floater stays visible — longer, to be read */
 const NOTICE_DURATION = 3500;
 
@@ -57,16 +51,12 @@ const NO_DRAW_COPY: Record<LuckyNoDrawReason, string> = {
 /** Lucky socket event names (used for cleanup) */
 const LUCKY_EVENTS = ['lucky:result', 'lucky:no-draw', 'lucky:room-result'] as const;
 
-// ============================================
-// Module-Level State
-// ============================================
-
 // Cached store reference — initialised in setupLuckyEventHandlers (setup context),
 // then reused by socket callbacks that run outside Vue setup.
 let _store: ReturnType<typeof useLuckySessionStore> | null = null;
 
 // Same caching rule for the combo store: `handleLuckyResult` adds the sender's
-// own win to the "+N won this combo" sum (gift-cashback-latency 06).
+// own win to the "+N won this combo" sum.
 let _comboStore: ReturnType<typeof useGiftComboStore> | null = null;
 
 let floaterIdCounter = 0;
@@ -78,7 +68,6 @@ let cashbackRevision = 0;
  */
 const shownNoticeReasons = new Set<LuckyNoDrawReason>();
 
-// ── Tracked timers ──────────────────────────
 // Every setTimeout handle is kept here so cleanup can cancel the lot — no
 // orphaned timers fire after room leave, and bursts reset instead of stacking.
 
@@ -88,7 +77,6 @@ let cashbackTimer: ReturnType<typeof setTimeout> | null = null;
 /** Per-sender band inactivity/fade timer (one live timer per band) */
 const bandTimers = new Map<number, ReturnType<typeof setTimeout>>();
 
-/** Notice floater removal timers */
 const floaterTimers = new Set<ReturnType<typeof setTimeout>>();
 
 function clearCashbackTimer(): void {
@@ -106,10 +94,6 @@ function clearBandTimer(senderId: number): void {
   }
 }
 
-// ============================================
-// Frame Coalescer (gift-authority-tick-fanout ticket 15)
-// ============================================
-//
 // A lucky combo (and now a `gift:batch` tick's `lucky[]` fold) can land
 // dozens of `lucky:result`/`lucky:room-result` events between two frames.
 // The visible outcomes (chat bubbles, fly animations) must never be
@@ -164,10 +148,6 @@ export function flushLuckyGiftWrites(): void {
   luckyWriteCoalescer.flushNow();
 }
 
-// ============================================
-// Notice Floaters (no-draw hints)
-// ============================================
-
 function pushFloater(entry: FloatingMultiplier, duration: number): void {
   const store = _store;
   if (!store) return;
@@ -193,14 +173,10 @@ function addNoticeFloater(text: string): void {
   );
 }
 
-// ============================================
-// Center Cashback (single state-driven visual)
-// ============================================
-
 /**
  * Overwrite the ONE center cashback from a win.
  *
- * Most-recent-wins (HITL 2026-08-09): every win replaces the current visual,
+ * Most-recent-wins: every win replaces the current visual,
  * regardless of tier — a small win after a big one shows the small one. The
  * band carries the exact per-win record.
  *
@@ -238,10 +214,6 @@ function startCashbackFade(): void {
   }, LUCKY_ANIMATION.cashbackFadeDuration);
 }
 
-// ============================================
-// Sender Activity Bands
-// ============================================
-
 /** Lowest free slot index, or null when all bandMaxVisible slots are taken */
 function findFreeSlot(): number | null {
   const store = _store;
@@ -278,7 +250,6 @@ function startBandFade(senderId: number): void {
   );
 }
 
-/** Remove a fully-faded band, free its slot, and seat the oldest waiting band */
 function expireBand(senderId: number): void {
   const store = _store;
   if (!store) return;
@@ -360,7 +331,7 @@ export function recordLuckyGiftTap(params: {
   recipientIds: number[];
   quantity: number;
   /**
-   * Merged tap count (gift-authority-tick-fanout ticket 15 — a `gift:batch`
+   * Merged tap count (a `gift:batch`
    * item folds `count` taps into one call). Defaults to 1 for the legacy
    * per-tap `gift:received` call site.
    */
@@ -405,10 +376,6 @@ function applyBandWinDelta(senderId: number, coinsWonDelta: number): void {
   // its band already expired; the chat bubble still records the win.
 }
 
-// ============================================
-// Chat: in-room small-win bubble
-// ============================================
-
 /**
  * In-room win bubble for every winning draw WITHOUT a bound slide (5X/10X…).
  * Slide-bound wins (100X+ style) keep announcing via slide.events.ts —
@@ -434,10 +401,6 @@ function formatWinMultiplier(multiplier: number): string {
   return multiplier.toFixed(2).replace(/\.?0+$/, '');
 }
 
-// ============================================
-// Socket Handlers
-// ============================================
-
 /** Sender-private result → the sender's own instant center cashback */
 function handleLuckyResult(data: LuckyDrawResult): void {
   if (!(data.multiplier > 0)) return;
@@ -460,7 +423,7 @@ function resolveParticipantName(userId: number): string | null {
 
 /**
  * Room-scoped win → band accumulation + small-win chat bubble (all clients).
- * Exported (gift-authority-tick-fanout ticket 15) so `useRoomEventHandlers`
+ * Exported so `useRoomEventHandlers`
  * can fold a `gift:batch` tick's `lucky[]` entries through the SAME handler
  * `lucky:room-result` uses — one call per entry, store writes coalesced.
  */
@@ -482,7 +445,7 @@ export function handleLuckyRoomResult(data: LuckyRoomResultPayload): void {
 }
 
 /**
- * Typed "no draw" signal (Epic B ticket 08): the draw was skipped for a
+ * Typed "no draw" signal: the draw was skipped for a
  * user-visible reason. One notice per reason per room session.
  */
 function handleLuckyNoDraw(data: LuckyNoDrawPayload): void {
@@ -492,10 +455,6 @@ function handleLuckyNoDraw(data: LuckyNoDrawPayload): void {
   addNoticeFloater(NO_DRAW_COPY[data.reason] ?? NO_DRAW_COPY.disabled);
   logger.debug('lucky:no-draw rendered', data);
 }
-
-// ============================================
-// SVGA Pre-warm
-// ============================================
 
 /**
  * Load the common cashback tier .svga files in the background on room entry,
@@ -522,12 +481,7 @@ function prewarmCashbackSvgas(): void {
   }
 }
 
-// ============================================
-// Public API: Setup / Cleanup
-// ============================================
-
 /**
- * Register lucky socket listeners.
  * Called from useRoomEventHandlers.setupRoomEventHandlers().
  */
 export function setupLuckyEventHandlers(socket: AudioSocket): void {
@@ -564,13 +518,6 @@ export function cleanupLuckyEventHandlers(socket: AudioSocket): void {
   _store?.$reset();
 }
 
-// ============================================
-// Composable (for components)
-// ============================================
-
-/**
- * Composable for consuming lucky gift state in Vue components.
- */
 export function useLuckyGift() {
   const store = useLuckySessionStore();
   const { floatingMultipliers, centerCashback, visibleBands } = storeToRefs(store);
@@ -582,12 +529,7 @@ export function useLuckyGift() {
   };
 }
 
-// ============================================
-// Debug: Animation Simulator
-// ============================================
-
 /**
- * Simulate lucky draw visuals for testing.
  * Call from browser devtools: window.__luckySimulate.win(5)
  */
 if (import.meta.dev && import.meta.client) {

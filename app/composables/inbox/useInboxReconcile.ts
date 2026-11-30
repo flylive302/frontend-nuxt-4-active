@@ -1,6 +1,3 @@
-// ========================================
-// Inbox Reconcile Composable
-// ========================================
 // Realtime delivery for DM/inbox events is best-effort, at-most-once,
 // no-replay (ADR 0021). `reconcileInbox(reason)` is the single refetch
 // path every trigger (app foreground/bootstrap, socket reconnect, thread
@@ -34,8 +31,6 @@ export function useInboxReconcile() {
   const { fetchThreads, loadMessages } = useInboxActions()
 
   /**
-   * Reconcile inbox state against the server.
-   *
    * GATE:    none — always safe to call; coalesces with any in-flight run.
    * EXECUTE: fetch thread list + unread counts, and the open thread's tail.
    * REACT:   none — callers don't need to react to the result, the stores

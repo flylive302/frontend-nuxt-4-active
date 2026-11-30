@@ -1,7 +1,4 @@
 /**
- * Lucky Gift Fly Composable
- *
- * Manages the fly animation for lucky category gifts.
  * Thumbnails fly from sender seat → screen center → receiver seat → disappear.
  *
  * Rendering is a single canvas driven by `LuckyFlyRenderer`; this composable
@@ -16,10 +13,6 @@ import { useFxPreferencesStore } from '~/stores/fxPreferences';
 import type { FlyPoint } from '~/utils/lucky-fly-path';
 import { giftThumbnailSrc } from '~/utils/imagekit';
 
-// ========================================
-// Module-Level State
-// ========================================
-
 /** The mounted canvas renderer, or null while no LuckyGiftFly is on screen. */
 let renderer: LuckyFlyRenderer | null = null;
 
@@ -32,10 +25,6 @@ interface CachedSeat {
 }
 
 const seatCache = new Map<number, CachedSeat>();
-
-// ========================================
-// Position Resolution
-// ========================================
 
 /**
  * Center of a user's seat element, cached per TTL. Falls back to
@@ -61,14 +50,8 @@ function getScreenCenter(): FlyPoint {
   return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 }
 
-// ========================================
-// Composable
-// ========================================
-
 export function useLuckyFly() {
   /**
-   * Trigger the fly animation for one lucky send.
-   *
    * @param thumbnailUrl - CDN URL of the gift thumbnail
    * @param senderId - User ID of the sender (start position)
    * @param recipients - Recipient user ID, or every recipient of ONE send. A
@@ -91,7 +74,7 @@ export function useLuckyFly() {
     if (useFxPreferencesStore().giftAnimationsMuted) return;
     // GATE: no canvas mounted (not on the room page) — nothing to draw on.
     if (!renderer) return;
-    // GATE (gift-backlog-and-lag 01): nobody is watching — app backgrounded or
+    // GATE: nobody is watching — app backgrounded or
     // tab hidden. Do not queue what would only replay as a pile on return.
     if (isAway()) return;
     const recipientIds = typeof recipients === 'number' ? [recipients] : recipients;
@@ -115,7 +98,7 @@ export function useLuckyFly() {
     onEnqueue?.();
   }
 
-  /** gift-backlog-and-lag 01: the viewer went away / came back — forget every queued and in-flight fly. */
+  /** the viewer went away / came back — forget every queued and in-flight fly. */
   function dropAllFlies(): void {
     renderer?.clear();
   }

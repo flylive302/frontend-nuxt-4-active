@@ -1,6 +1,3 @@
-// ========================================
-// Thread Scroll Pill (dm-messenger-v2/07)
-// ========================================
 // Local, ephemeral UI state for the DM thread scroll view: whether the user
 // has scrolled away from the bottom, and how many new messages arrived
 // while scrolled up. Not persisted, not shared — lives per mounted thread
@@ -21,13 +18,13 @@ export function useThreadScrollPill(scrollEl: Ref<HTMLElement | null>, messages:
   const isScrolledUp = ref(false)
   const newMessageCount = ref(0)
 
-  // ── GATE ──────────────────────────────────────────────
+  // GATE
   function isNearBottom(el: HTMLElement): boolean {
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight
     return distance <= SCROLL_TO_BOTTOM_THRESHOLD_PX
   }
 
-  // ── EXECUTE ───────────────────────────────────────────
+  // EXECUTE
   function scrollToBottom(smooth = false): void {
     nextTick(() => {
       if (!scrollEl.value) return
@@ -48,7 +45,7 @@ export function useThreadScrollPill(scrollEl: Ref<HTMLElement | null>, messages:
     newMessageCount.value = 0
   }
 
-  // ── REACT ─────────────────────────────────────────────
+  // REACT
   watch(() => messages.value.length, (len, prevLen) => {
     if (len <= (prevLen ?? 0)) return
 

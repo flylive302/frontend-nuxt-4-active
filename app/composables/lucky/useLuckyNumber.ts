@@ -1,6 +1,4 @@
 /**
- * Lucky Number Composable (lucky-number/01)
- *
  * Orchestrator: GATE (game enabled + owner/admin + no live round + cooldown
  * elapsed) → EXECUTE (socket emit) → no REACT. The sender renders the round
  * from the `luckyNumber:started` broadcast (no local echo) — see
@@ -30,7 +28,7 @@ export type LuckyNumberPickGateError =
 export interface UseLuckyNumberReturn {
   startRound: () => void;
   /**
-   * Lock in a guess (lucky-number/02). Rapid taps are coalesced: the first
+   * Lock in a guess. Rapid taps are coalesced: the first
    * goes out at once, later ones inside the window collapse to ONE trailing
    * emit carrying the latest number. No local echo of the ✓ badge — that
    * renders from `luckyNumber:picked` like everyone else's.
@@ -63,7 +61,6 @@ export interface UseLuckyNumberReturn {
   } | null>;
 }
 
-// ---- shared local clock (module scope, ref-counted) ----
 // Several components read the countdown at once (bottom-bar button, centre
 // overlay); they share ONE 1 Hz interval that runs only while a round is live.
 const now = ref(Date.now());
@@ -204,7 +201,7 @@ export function useLuckyNumber(): UseLuckyNumberReturn {
     stopPickTrailing();
   });
 
-  // ---- GATE ----
+  // GATE
   function getCurrentRoomId(): string | null {
     return roomStore.currentRoom?.id.toString() ?? null;
   }
@@ -229,7 +226,7 @@ export function useLuckyNumber(): UseLuckyNumberReturn {
     return Number.isInteger(n) && n >= LUCKY_NUMBER.min && n <= LUCKY_NUMBER.max;
   }
 
-  // ---- EXECUTE ----
+  // EXECUTE
   function startRound(): void {
     if (startGateError.value) return;
     socket.value!.emit('luckyNumber:start', { roomId: getCurrentRoomId()! });

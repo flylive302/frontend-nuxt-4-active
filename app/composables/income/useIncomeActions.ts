@@ -1,6 +1,4 @@
-// ========================================
 // Income — GATE / EXECUTE / REACT
-// ========================================
 // Run-centric "My Agency Income" page: one overview call on load, one detail
 // call per run switch (cached by run id), claim from inside the run view.
 

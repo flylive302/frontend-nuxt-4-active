@@ -1,7 +1,4 @@
 /**
- * Mall Actions Composable
- *
- * Action / Orchestrator composable for purchase, equip, and unequip operations.
  * Each method follows the GATE → EXECUTE → REACT pipeline.
  *
  * This composable owns:
@@ -31,7 +28,6 @@ import {
 
 const log = createLogger('[MallActions]')
 
-/** Map PropType → user profile field key (e.g., 'frame' → 'frame_id'). */
 const PROP_TYPE_TO_COLUMN: Partial<Record<PropType, keyof ProfileSyncFields>> = {
   frame: 'frame_id',
   chat_bubble: 'chat_bubble_id',
@@ -41,9 +37,6 @@ const PROP_TYPE_TO_COLUMN: Partial<Record<PropType, keyof ProfileSyncFields>> = 
   slides: 'slides_id',
 }
 
-// ========================================
-// Module-level state — shared across all useMallActions() callers
-// ========================================
 // These are concurrency guards. They MUST be module-level so that
 // two components calling useMallActions() share the same guard,
 // preventing duplicate requests globally.
@@ -52,10 +45,6 @@ const isPurchasing = ref(false)
 const isEquipping = ref<number | null>(null)
 
 export function useMallActions() {
-  // ========================================
-  // Dependencies
-  // ========================================
-
   const { api, normalizeError } = useApi()
   const toast = useToast()
   const mallStore = useMallStore()
@@ -63,13 +52,7 @@ export function useMallActions() {
   const { emitProfileSync } = useProfileActions()
   const { syncUser } = useUserSync()
 
-  // ========================================
-  // Purchase
-  // ========================================
-
   /**
-   * Purchase a prop.
-   *
    * GATE:    check isPurchasing guard
    * EXECUTE: POST API → refresh user props
    * REACT:   clear selection, toast success/error
@@ -86,11 +69,10 @@ export function useMallActions() {
         method: 'POST',
       })
 
-      // Refresh user props to show new purchase
       const { fetchUserProps } = useMallUserProps()
       await fetchUserProps({}, true)
 
-      // REACT — success
+      // REACT
       mallStore.selectProp(null)
       toast.add({
         title: 'Purchase Successful',
@@ -100,7 +82,7 @@ export function useMallActions() {
 
       return true
     } catch (err) {
-      // REACT — error feedback
+      // REACT
       const normalized = normalizeError(err)
 
       if (normalized.status === 402) {
@@ -129,13 +111,7 @@ export function useMallActions() {
     }
   }
 
-  // ========================================
-  // Equip
-  // ========================================
-
   /**
-   * Equip a user prop.
-   *
    * GATE:    check isEquipping guard, find prop
    * EXECUTE: optimistic update → API POST → confirm or rollback
    * REACT:   toast, column-prop sync socket emission
@@ -147,7 +123,7 @@ export function useMallActions() {
     const prop = mallStore.userProps.items.find(p => p.id === userPropId)
     if (!prop) return false
 
-    // EXECUTE — optimistic update
+    // EXECUTE
     isEquipping.value = userPropId
 
     const previousEquipped = mallStore.equipped[prop.type]
@@ -158,7 +134,6 @@ export function useMallActions() {
       mallStore.setUserPropEquipped(previousEquipped.id, false)
     }
 
-    // Update equipped map optimistically
     mallStore.setEquippedForType(prop.type, {
       id: prop.id,
       prop_id: prop.prop_id,
@@ -193,7 +168,6 @@ export function useMallActions() {
         await reactToSignatureChange(signature, prop)
       }
 
-      // Push column prop change to room participants via socket
       if (columnKey) {
         emitColumnSync(columnKey, prop.prop_id)
       }
@@ -226,13 +200,7 @@ export function useMallActions() {
     }
   }
 
-  // ========================================
-  // Unequip
-  // ========================================
-
   /**
-   * Unequip a user prop.
-   *
    * GATE:    check isEquipping guard, find prop, refuse the original signature
    * EXECUTE: optimistic update → API POST → confirm or rollback
    *          (a signature is NOT optimistic: the server switches the user to
@@ -300,7 +268,6 @@ export function useMallActions() {
         await reactToSignatureChange(signature, worn)
       }
 
-      // Push column prop removal to room participants via socket
       if (columnKey) {
         emitColumnSync(columnKey, null)
       }
@@ -339,10 +306,6 @@ export function useMallActions() {
       isEquipping.value = null
     }
   }
-
-  // ========================================
-  // Helpers (private)
-  // ========================================
 
   /**
    * EXECUTE — cross-store writes from a signature equip/unequip response: show
@@ -403,21 +366,14 @@ export function useMallActions() {
     }
   }
 
-  /** Column-prop change → room participants via socket. */
   function emitColumnSync(columnKey: keyof ProfileSyncFields, value: number | null): void {
     emitProfileSyncSafely({ [columnKey]: value })
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     isPurchasing: readonly(isPurchasing),
     isEquipping: readonly(isEquipping),
 
-    // Methods
     purchaseProp,
     equipProp,
     unequipProp,

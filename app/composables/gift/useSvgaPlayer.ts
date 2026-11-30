@@ -1,7 +1,4 @@
 /**
- * SVGA Player Composable
- *
- * Manages SVGA animation playback with lifecycle hooks and completion events.
  * Uses SVGAPlayer-Web-Lite: https://github.com/svga/SVGAPlayer-Web-Lite
  */
 import type { Ref } from 'vue';
@@ -33,7 +30,7 @@ export interface UseSvgaPlayerOptions {
    */
   dynamicElementFactories?: Record<string, (width: number, height: number) => HTMLCanvasElement | null>;
   /**
-   * Participate in the global motion-pause registry (room-battery-perf/03).
+   * Participate in the global motion-pause registry.
    * Default true. Set false for one-shot players whose `complete` event gates
    * downstream flow (e.g. the gift playback queue) — freezing those mid-play
    * would stall the queue rather than save meaningful work.
@@ -65,19 +62,14 @@ export function useSvgaPlayer(
   /** Guard flag — prevents stale async loads from assigning to unmounted components */
   let isDestroyed = false;
 
-  /**
-   * Load and initialize the SVGA player
-   */
   const load = async () => {
     if (!canvas.value || isDestroyed) return;
     
-    // Defensive check - ensure name ref has a value
     const animationName = options.name?.value;
     if (!animationName) {
       return;
     }
 
-    // Cleanup existing player
     player.value?.destroy();
     player.value = null;
 
@@ -143,7 +135,7 @@ export function useSvgaPlayer(
 
       if (options.autoplay?.value !== false) {
         player.value.start();
-        // room-battery-perf/03: a player loaded while the app is already
+        // a player loaded while the app is already
         // paused (backgrounded/covered) must not start animating — the
         // registry's inherited pause() fired before this player existed.
         if (participatesInMotionPause && motionPauseRegistry.isPaused()) {
@@ -159,9 +151,6 @@ export function useSvgaPlayer(
     }
   };
 
-  /**
-   * Restart the animation from the beginning
-   */
   function restart() {
     if (player.value) {
       // Increment playback ID to invalidate any pending onEnd callbacks
@@ -180,15 +169,12 @@ export function useSvgaPlayer(
     }
   }
 
-  /**
-   * Stop the animation
-   */
   function stop() {
     player.value?.stop();
     isPlaying.value = false;
   }
 
-  // room-battery-perf/03: register with the global motion-pause registry so
+  // register with the global motion-pause registry so
   // backgrounding/covering the room halts this canvas loop. Resume only
   // touches players THIS registrant paused — a player that finished or was
   // stopped while backgrounded must not be restarted by resume().
@@ -217,16 +203,13 @@ export function useSvgaPlayer(
     JSON.stringify(options.replaceElements?.value ?? {})
   );
 
-  // Watch for option changes and reload
   watch(
     [options.name, options.loop ?? ref(), options.autoplay ?? ref(), replaceElementsSignature],
     load
   );
 
-  // Initialize on mount
   onMounted(load);
 
-  // Cleanup on unmount
   onBeforeUnmount(() => {
     isDestroyed = true;
     if (registryId !== null) motionPauseRegistry.unregister(registryId);

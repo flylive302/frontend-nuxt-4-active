@@ -1,9 +1,3 @@
-// ========================================
-// Official Messages Composable
-// ========================================
-// Manages fetching, pagination, and read-marking for official/system messages.
-// Extracted from pages/inbox/official.vue per architecture rules.
-
 import type { OfficialMessage } from '~/types/inbox'
 import { createLogger } from '~/utils/logger'
 
@@ -13,12 +7,10 @@ export function useOfficialMessages() {
   const { api } = useApi()
   const store = useInboxStore()
 
-  // ── State ─────────────────────────────────────────────
   const messages = ref<OfficialMessage[]>([])
   const loading = ref(false)
   const nextCursor = ref<string | null>(null)
 
-  // ── Fetch ─────────────────────────────────────────────
   async function fetchMessages(): Promise<void> {
     loading.value = true
     try {

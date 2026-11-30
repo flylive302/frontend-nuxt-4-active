@@ -1,9 +1,4 @@
 /**
- * Mall Catalog Composable
- *
- * Data / Query composable for fetching and managing the prop catalog.
- * Handles: fetchTypes, fetchCatalog, setType
- *
  * Pipeline: GATE (guards) → EXECUTE (API + store write) → REACT (none — pure data)
  */
 import { createLogger } from '~/utils/logger'
@@ -17,19 +12,10 @@ import type {
 const log = createLogger('[MallCatalog]')
 
 export function useMallCatalog() {
-  // ========================================
-  // Dependencies
-  // ========================================
-
   const { api, normalizeError } = useApi()
   const mallStore = useMallStore()
 
-  // ========================================
-  // Methods
-  // ========================================
-
   /**
-   * Fetch prop types with counts.
    * Backend caches for 5 minutes.
    */
   async function fetchTypes(): Promise<void> {
@@ -50,9 +36,6 @@ export function useMallCatalog() {
     }
   }
 
-  /**
-   * Fetch catalog props with pagination.
-   */
   async function fetchCatalog(params: GetPropsParams = {}, reset = false): Promise<void> {
     // GATE — guards must run before any mutations
     if (mallStore.catalog.loading) return
@@ -96,17 +79,10 @@ export function useMallCatalog() {
     }
   }
 
-  /**
-   * Set current type filter and refetch catalog.
-   */
   async function setType(type: PropType | undefined): Promise<void> {
     mallStore.setCurrentType(type)
     await fetchCatalog({}, true)
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     fetchTypes,

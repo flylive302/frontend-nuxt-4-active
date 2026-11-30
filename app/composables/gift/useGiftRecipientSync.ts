@@ -1,5 +1,4 @@
 /**
- * Keeps selected gift recipients aligned with current eligible recipients.
  * UI components can opt into this REACT behavior.
  */
 export function useGiftRecipientSync() {

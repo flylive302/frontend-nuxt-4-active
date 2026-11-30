@@ -1,6 +1,4 @@
-// ========================================
 // Owner Income — GATE / EXECUTE / REACT
-// ========================================
 // Window-centric owner/admin "Member Income" page. A window is either a Run N
 // preset or a custom range of UTC days; both serve the same shapes from
 // sibling endpoint families, so every call here is built from one
@@ -151,14 +149,13 @@ export function useOwnerIncomeActions() {
     // GATE — a cached window needs no summary; one in flight is not re-requested.
     const needsSummary = store.summary(windowKey) === null && !store.isWindowLoading(windowKey)
 
-    // EXECUTE — summary and members page 1 in parallel.
+    // EXECUTE
     await Promise.all([
       needsSummary ? fetchWindowSummary(selection) : Promise.resolve(),
       ensureMembers(selection),
     ])
   }
 
-  /** Show Run `cycleNumber`. */
   async function selectCycle(cycleNumber: number): Promise<void> {
     await selectWindow({ kind: 'run', number: cycleNumber })
   }
@@ -186,12 +183,11 @@ export function useOwnerIncomeActions() {
     await selectWindow({ kind: 'range', from, to })
   }
 
-  /** Next page of the selected window's members (the "Load more" button). */
   async function loadMoreMembers(): Promise<void> {
     const selection = store.selectedWindow
     const list = store.selectedMemberList
 
-    // GATE — nothing more to load, or a page already in flight.
+    // GATE
     if (selection === null || !list || !list.hasMore || list.loadingPage !== null) return
 
     await fetchMembersPage(selection, list.page + 1)
@@ -231,7 +227,6 @@ export function useOwnerIncomeActions() {
     await restartMembers(selection, { sort: list.sort, direction, search: list.search })
   }
 
-  /** Commit a (trimmed) search term to one window's list — page 1 under it. */
   async function applyMembersSearch(selection: OwnerIncomeWindowSelection, term: string): Promise<void> {
     const list = store.memberList(ownerIncomeWindowKey(selection))
     const search = term.trim().slice(0, MEMBERS_SEARCH_MAX_LENGTH)
@@ -330,7 +325,6 @@ export function useOwnerIncomeActions() {
     store.clearMemberSheetRequest()
   }
 
-  /** Retry the open sheet after a failed load. */
   async function retryMemberSheet(): Promise<void> {
     const open = store.openMember
 
@@ -357,7 +351,6 @@ export function useOwnerIncomeActions() {
     }
   }
 
-  /** Reload the selected window's heroes + list after a failed load. */
   async function retrySelectedWindow(): Promise<void> {
     const selection = store.selectedWindow
     if (selection === null) return

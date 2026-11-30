@@ -1,13 +1,6 @@
-// ========================================
-// Typing Indicator Composable
-// ========================================
-// Manages typing indicator state for the active thread.
-//
-// dm-realtime-platform/04: transport migrated from a Reverb client whisper
+// transport migrated from a Reverb client whisper
 // to an ephemeral MSAB socket relay (client→MSAB→peer only, no backend
-// persistence). Public API (`isOtherTyping`, `sendTyping`, `listenForTyping`,
-// `stopListening`) is unchanged so call sites (thread-panel.vue) need no
-// changes.
+// persistence).
 //
 // MSAB scopes delivery to the peer's socket(s) that currently have this
 // thread open (a `dm:thread.opened`/`dm:thread.closed` per-socket room
@@ -31,7 +24,7 @@ export function useTypingIndicator() {
   let currentListenThreadId: string | null = null
   let onTyping: ((payload: DmTypingPayload) => void) | null = null
 
-  // ── GATE ──────────────────────────────────────────────
+  // GATE
   function validateSend(threadId: string | null): string | null {
     if (!socket.value?.connected) return 'not-connected'
     if (!threadId) return 'no-active-thread'
@@ -41,9 +34,9 @@ export function useTypingIndicator() {
     return null
   }
 
-  // ── EXECUTE ───────────────────────────────────────────
+  // EXECUTE
   /**
-   * Emit a typing signal to the other participant. Throttled to match the
+   * Throttled to match the
    * MSAB rate limit (TYPING_EMIT_THROTTLE_MS).
    */
   function sendTyping(): void {
@@ -74,7 +67,7 @@ export function useTypingIndicator() {
       if (peerId === undefined || Number(peerId) !== payload.userId) return
       isOtherTyping.value = true
 
-      // REACT: auto-dismiss after a timeout of inactivity
+      // REACT
       if (typingTimeout) clearTimeout(typingTimeout)
       typingTimeout = setTimeout(() => {
         isOtherTyping.value = false

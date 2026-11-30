@@ -1,8 +1,3 @@
-// ========================================
-// Inbox Thread Composable
-// ========================================
-// Thread-level actions: accept, deny, delete message, unsend.
-
 import { createLogger } from '~/utils/logger'
 import type { Thread } from '~/types/inbox'
 
@@ -13,7 +8,6 @@ export function useInboxThread() {
   const { api } = useApi()
   const toast = useToast()
 
-  // ── Accept a stranger request ─────────────────────────
   async function acceptRequest(threadId: string): Promise<Thread | null> {
     try {
       const res = await api<{ data: Thread }>(`/inbox/threads/${threadId}/accept`, { method: 'POST' })
@@ -27,7 +21,7 @@ export function useInboxThread() {
     }
   }
 
-  // ── Deny a stranger request (auto-blocks sender) ──────
+  // Deny a stranger request (auto-blocks sender)
   async function denyRequest(threadId: string): Promise<boolean> {
     try {
       await api(`/inbox/threads/${threadId}/deny`, { method: 'POST' })
@@ -41,7 +35,7 @@ export function useInboxThread() {
     }
   }
 
-  // ── Delete a message for current user only ────────────
+  // Delete a message for current user only
   async function deleteMessage(messageId: string): Promise<boolean> {
     try {
       await api(`/inbox/messages/${messageId}`, { method: 'DELETE' })
@@ -58,7 +52,7 @@ export function useInboxThread() {
     }
   }
 
-  // ── Unsend a message for both sides ───────────────────
+  // Unsend a message for both sides
   async function unsendMessage(messageId: string): Promise<boolean> {
     try {
       await api(`/inbox/messages/${messageId}/unsend`, { method: 'POST' })
@@ -71,7 +65,7 @@ export function useInboxThread() {
       return false
     }
   }
-  // ── Delete entire thread for current user ──────────────
+  // Delete entire thread for current user
   async function deleteThread(threadId: string): Promise<boolean> {
     try {
       await api(`/inbox/threads/${threadId}`, { method: 'DELETE' })
@@ -85,11 +79,9 @@ export function useInboxThread() {
     }
   }
 
-  // ── Block a user ──────────────────────────────────────
   async function blockUser(userId: string | number): Promise<boolean> {
     try {
       await api(`/profile/blocks/${userId}`, { method: 'POST' })
-      // Remove any threads with this user from the store
       const allThreads = [...store.dmThreads, ...store.requestThreads]
       const match = allThreads.find(t => String(t.participant.id) === String(userId))
       if (match) store.removeThread(match.id)

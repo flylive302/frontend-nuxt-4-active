@@ -1,9 +1,4 @@
-// ========================================
-// DM Voice Playback derivation (dm-messenger-v2/05)
-// ========================================
-// Subscribes to the shared voicePlaybackEngine and derives everything
-// message-bubble.vue's voice row needs: static per-message waveform bars,
-// playback progress, remaining time and the rate label. Component stays
+// Component stays
 // INTENT-only — all derivation lives here.
 
 import { computed } from 'vue'
@@ -52,12 +47,12 @@ export function useVoicePlayback(messageId: string, fallbackDurationMs: number) 
   const remainingMs = computed(() => Math.max(0, effectiveDurationMs.value - currentPositionMs.value))
   const rateLabel = computed(() => `${playbackRate.value}×`)
 
-  // INTENT -> EXECUTE: toggle this note's playback via the shared engine.
+  // INTENT -> EXECUTE
   function toggle(url: string): void {
     togglePlayback(messageId, url)
   }
 
-  // INTENT -> EXECUTE: seek within the active note only; no-op while not playing.
+  // INTENT -> EXECUTE
   function seekToRatio(ratio: number): void {
     if (!isPlaying.value) return
     const clamped = Math.min(1, Math.max(0, ratio))

@@ -1,9 +1,3 @@
-/**
- * Gift Sending Composable
- *
- * Handles gift sending with balance validation, socket emission,
- * and playback triggering.
- */
 import type { GiftSendAck } from '~/types/room/audio';
 import type { Gift } from '~/types/gift/gift';
 import { announceLocalGiftSend } from '~/composables/room/useRoomEventHandlers';
@@ -21,9 +15,6 @@ import { canAffordLuckyTap, isComboPausingRefusal, isLuckyCategory } from '~/uti
 import { createInFlightLedger } from '~/utils/in-flight-ledger';
 
 export function useGiftSending() {
-  // ========================================
-  // Dependencies
-  // ========================================
   const comboStore = useGiftComboStore();
   const giftStore = useGiftStore();
   const authStore = useAuthStore();
@@ -36,17 +27,11 @@ export function useGiftSending() {
   const toast = useToast();
   const log = createLogger('[useGiftSending]');
 
-  // Initialize preload watcher (extracted from gift store — SRP fix)
   useGiftPreload(
     toRef(giftStore, 'selectedGift'),
     toRef(giftStore, 'selectedRecipients')
   );
 
-  // ========================================
-  // State
-  // ========================================
-
-  /** Prevents double-sending while request is in progress */
   const isSending = ref(false);
 
   /**
@@ -66,7 +51,7 @@ export function useGiftSending() {
 
   /**
    * A run of combo() taps against the SAME gift+recipients, waiting to merge
-   * into one `gift:send` emit (msab-load-stability — combo tap flood).
+   * into one `gift:send` emit (combo tap flood).
    * luckyCombo() does NOT use this — see luckyCombo()'s own comment for why.
    * Not a ref: nothing renders it, and only this closure ever reads or writes
    * it between taps.
@@ -91,7 +76,7 @@ export function useGiftSending() {
 
   /**
    * Coin cost of lucky taps emitted but not yet acked, keyed by batchId
-   * (gift-cashback-latency 06). Only populated under `ackBalance`: there the
+   * Only populated under `ackBalance`: there the
    * balance does not drop until the ack/push lands, so the next tap's GATE
    * must subtract these itself. On the legacy path `deductCoins` already
    * lowers the balance per tap, and counting them here too would refuse
@@ -108,25 +93,14 @@ export function useGiftSending() {
   /** Timer that re-enables the lucky combo button after a refusal pause. */
   let luckyPauseTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // ========================================
-  // Computed
-  // ========================================
-
-  /**
-   * Total cost for current selection
-   */
   const totalCost = computed(() => giftStore.totalCost);
 
-  // ========================================
-  // Helpers
-  // ========================================
-
   /**
-   * GF-017: Get the set of user IDs currently seated in the room.
+   * Get the set of user IDs currently seated in the room.
    * Reads seatsStore.seats directly (not through Pinia computed indirection)
    * for guaranteed fresh reactivity.
    *
-   * Self-gifting (self-gifting epic ticket 04): a seated sender is a seated
+   * Self-gifting: a seated sender is a seated
    * user like any other, so self is intentionally NOT excluded here anymore —
    * combo()/luckyCombo() and the auto-end-combo watcher below all read this
    * set to decide "is this recipient still seated", and a self-only combo/
@@ -412,7 +386,7 @@ export function useGiftSending() {
     const droppedCount = requestedRecipientIds.filter((id) => !acceptedIds.includes(id)).length;
     if (droppedCount === 0) return;
 
-    // Silent by design (HITL 2026-07-23): a dropped-leg refund is self-healing
+    // Silent by design: a dropped-leg refund is self-healing
     // bookkeeping — surfacing it as a toast spammed busy rooms.
     const refundAmount = perRecipientCost * droppedCount;
     const currentCoins = balanceStore.coinsNumber;
@@ -425,7 +399,6 @@ export function useGiftSending() {
    * Throttled, because a combo emits once per tap: without the cooldown a
    * twenty-tap run against an unseated recipient would stack twenty identical
    * toasts. Partial-leg drops never reach here — those stay silent by design
-   * (HITL 2026-07-23).
    */
   function notifyBurstFailure(ack: GiftSendAck | null): void {
     const now = Date.now();
@@ -489,16 +462,10 @@ export function useGiftSending() {
     return false;
   }
 
-  // ========================================
-  // Methods
-  // ========================================
-
   /**
-   * Send the currently selected gift to selected recipients
    * @returns true if send was successful
    */
   async function send(): Promise<boolean> {
-    // Prevent double-sending
     if (isSending.value) return false;
 
     // A non-combo send never waits behind a coalescing window — flush
@@ -510,7 +477,6 @@ export function useGiftSending() {
 
     const { selectedGift, selectedRecipients, selectedQuantity } = giftStore;
 
-    // Validation
     if (!selectedGift) {
       toast.add({ title: 'No gift selected', color: 'warning' });
       return false;
@@ -564,7 +530,7 @@ export function useGiftSending() {
       const perRecipientCost = selectedGift.price * selectedQuantity;
 
       // With ackBalance, the server is the sole source of the balance — no
-      // optimistic subtract, no local refund tracking (ticket 13). Without
+      // optimistic subtract, no local refund tracking. Without
       // it, track amount for potential rollback, keyed to THIS batch (fixes
       // the scalar last-write-wins bug when sends overlap), and debit now.
       if (!capabilitiesStore.ackBalance) {
@@ -600,7 +566,7 @@ export function useGiftSending() {
 
       // Start playback immediately (optimistic)
       // Lucky gifts use fly animation, all others use fullscreen playback modal.
-      // Self-gifting (self-gifting epic ticket 04): these loops/enqueues run
+      // Self-gifting: these loops/enqueues run
       // unconditionally over `selectedRecipients`, which now (post-eligibility
       // fix) may include the sender's own id — so a self leg already gets the
       // exact same fly/playback FX as every other recipient, with no extra
@@ -660,7 +626,7 @@ export function useGiftSending() {
         giftStore.resetCombo();
         giftStore.incrementCombo();
 
-        // Sender-local gift-sent chat bubble (HITL 2026-07-23) — MSAB excludes
+        // Sender-local gift-sent chat bubble — MSAB excludes
         // the sender from `gift:received`, so the sender's own client would
         // otherwise never see this announcement. Non-lucky only: lucky gifts
         // announce solely via the lucky-win slide bubble.
@@ -677,7 +643,7 @@ export function useGiftSending() {
       }
 
       // Quantity intentionally sticks across sends (user choice persists
-      // until changed manually — HITL 2026-07-24).
+      // until changed manually).
       return true;
     } finally {
       isSending.value = false;
@@ -685,8 +651,6 @@ export function useGiftSending() {
   }
 
   /**
-   * Handle combo click — re-send the last normal gift and enqueue another full
-   * playback (never interrupts what's on screen).
    * @returns true if combo was successful
    */
   async function combo(): Promise<boolean> {
@@ -700,7 +664,7 @@ export function useGiftSending() {
     // GATE: refuse before the debit while the socket is down — see gateRoomConnection.
     if (!gateRoomConnection()) return false;
 
-    // GF-017: Filter against currently seated recipients (direct seat read)
+    // Filter against currently seated recipients (direct seat read)
     const seatedIds = getSeatedUserIds();
     const validRecipients = ctx.recipientIds.filter(id => seatedIds.has(id));
     if (validRecipients.length === 0) {
@@ -731,14 +695,14 @@ export function useGiftSending() {
     // Deduct coins for combo — PER TAP, optimistic, so the balance moves
     // instantly even though the network emit below may be coalesced.
     // ackBalance: no optimistic subtract at all — the balance only ever moves
-    // via the server's apply-guarded push/ack (ticket 13).
+    // via the server's apply-guarded push/ack.
     if (!capabilitiesStore.ackBalance) {
       deductCoins(comboCost);
     }
 
     // Queue (rather than immediately emit) this tap's `gift:send` — taps
     // landing within GIFT_COMBO_COALESCE_MS of each other merge into one
-    // emit with a summed quantity (msab-load-stability — combo tap flood).
+    // emit with a summed quantity (combo tap flood).
     // Refund tracking is keyed to the (possibly merged) batch, not this tap.
     queueComboBurst(ctx.gift, validRecipients, ctx.quantity, comboCost);
 
@@ -802,7 +766,7 @@ export function useGiftSending() {
     // GATE: refuse before the debit while the socket is down — see gateRoomConnection.
     if (!gateRoomConnection()) return false;
 
-    // GF-017: Filter against currently seated recipients (direct seat read)
+    // Filter against currently seated recipients (direct seat read)
     const seatedIds = getSeatedUserIds();
     const validRecipients = ctx.recipientIds.filter(id => seatedIds.has(id));
     if (validRecipients.length === 0) {
@@ -814,7 +778,7 @@ export function useGiftSending() {
     const coins = balanceStore.coinsNumber;
 
     // GATE: net of the lucky taps already emitted but not yet acked
-    // (gift-cashback-latency 06) — never send a tap we can already tell the
+    // — never send a tap we can already tell the
     // sender cannot afford, instead of sending it to be refused.
     if (!canAffordLuckyTap(coins, inFlightLuckyTaps.total, comboCost)) {
       toast.add({
@@ -851,7 +815,6 @@ export function useGiftSending() {
       quantity: ctx.quantity,
     });
 
-    // Increment combo counter
     giftStore.incrementCombo();
 
     return true;
@@ -865,17 +828,11 @@ export function useGiftSending() {
     comboStore.clearLuckyContext();
   }
 
-  /**
-   * Deduct coins from user balance (optimistic update)
-   */
   function deductCoins(amount: number): void {
     const currentCoins = balanceStore.coinsNumber;
     balanceStore.patch({ coins: String(Math.max(0, currentCoins - amount)) });
   }
 
-  // ========================================
-  // GF-017: Auto-end combo when all recipients leave seats
-  // ========================================
   watch(
     () => seatsStore.seats.map(s => s.occupantId ?? null),
     () => {
@@ -892,7 +849,6 @@ export function useGiftSending() {
         }
       }
 
-      // Auto-end lucky combo
       if (comboStore.lastLuckyContext) {
         const hasSeatedRecipient = comboStore.lastLuckyContext.recipientIds
           .some(id => seatedIds.has(id));
@@ -904,19 +860,13 @@ export function useGiftSending() {
     { deep: true },
   );
 
-  // ========================================
-  // Return
-  // ========================================
   return {
-    // State
     isSending,
 
-    // Computed
     totalCost,
     canAfford,
     canSend,
 
-    // Methods
     send,
     combo,
     luckyCombo,

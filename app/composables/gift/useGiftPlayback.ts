@@ -1,8 +1,5 @@
 /**
- * Gift Playback Composable
- *
- * Single source of truth for gift playback orchestration.
- * Drives two lane kinds (gift-backlog-and-lag 06):
+ * Drives two lane kinds:
  *  - CENTER: today's FIFO — one item plays full-screen to completion (its
  *    player is keyed by playback id, so advancing remounts a fresh
  *    animation), then `handleComplete()` pulls the next.
@@ -13,17 +10,9 @@
  */
 import { GIFT_PLAYBACK_TIMEOUT_MS, SIDE_LANES } from '~/constants/gift'
 
-// ========================================
-// Composable
-// ========================================
-
 export function useGiftPlayback() {
   const giftStore = useGiftStore()
   const authStore = useAuthStore()
-
-  // ========================================
-  // State
-  // ========================================
 
   /** Center lane — back-compat names unchanged for existing readers. */
   const currentPlayback = computed(() => giftStore.currentPlayback)
@@ -35,10 +24,6 @@ export function useGiftPlayback() {
   const currentSides = computed(() => giftStore.currentSides)
 
   const isMinimized = ref(false)
-
-  // ========================================
-  // Playback Timeout (Safety Net) — one per lane slot
-  // ========================================
 
   type TimerKey = 'center' | `side-${number}`
 
@@ -90,12 +75,7 @@ export function useGiftPlayback() {
     startPlaybackTimeoutFor(key, lane, sideIndex)
   }
 
-  // ========================================
-  // Core Methods
-  // ========================================
-
   /**
-   * Handle playback completion — advances the given lane.
    * @param lane - defaults to 'center' so existing call sites keep working.
    */
   function handleComplete(lane: 'center' | 'side' = 'center', sideIndex?: number): void {
@@ -103,17 +83,9 @@ export function useGiftPlayback() {
     giftStore.onPlaybackComplete(lane, sideIndex)
   }
 
-  // ========================================
-  // Minimize Toggle
-  // ========================================
-
   function toggleMinimize(): void {
     isMinimized.value = !isMinimized.value
   }
-
-  // ========================================
-  // Watchers
-  // ========================================
 
   // Arm the stall timeout for each item as it starts; clear when nothing plays.
   // The id watch re-arms on every queue advance (not just play↔stop) so a fresh
@@ -148,17 +120,11 @@ export function useGiftPlayback() {
     )
   }
 
-  // Cleanup all timeouts on scope disposal
   onScopeDispose(() => {
     for (const key of timeoutIds.keys()) clearPlaybackTimeoutFor(key)
   })
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     currentPlayback,
     isPlaying,
     comboCount,
@@ -166,7 +132,6 @@ export function useGiftPlayback() {
     isMinimized,
     currentSides,
 
-    // Methods
     handleComplete,
     handleProgress,
     toggleMinimize,

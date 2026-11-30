@@ -1,7 +1,3 @@
-// ========================================
-// Inbox Actions Composable
-// ========================================
-// Orchestrates thread fetching, message sending, and thread management.
 // All side-effects (store mutations) happen here; store stays mutation-only.
 
 import { createLogger } from '~/utils/logger'
@@ -19,7 +15,6 @@ export function useInboxActions() {
   const { api, normalizeError } = useApi()
   const toast = useToast()
 
-  // ── Fetch all thread sections ─────────────────────────
   async function fetchThreads(): Promise<void> {
     if (store.threadsLoading) return
 
@@ -38,7 +33,6 @@ export function useInboxActions() {
     }
   }
 
-  // ── Load next page of DM threads (cursor pagination) ──
   async function loadMoreThreads(): Promise<void> {
     if (!store.dmNextCursor || store.threadsLoading) return
 
@@ -59,12 +53,12 @@ export function useInboxActions() {
     }
   }
 
-  // ── Get-or-create thread with a user ─────────────────
+  // Get-or-create thread with a user
   async function startThread(userId: string | number): Promise<Thread | null> {
     // GATE — the id reaches us from a route query (`/inbox?start=`), where a
     // stringified null or any other junk arrives as a plain truthy string and
     // the type signature can't help. Sending it built `/inbox/start/null`, which
-    // Postgres rejected while casting to bigint → 500 (PHP-LARAVEL-7T).
+    // Postgres rejected while casting to bigint → 500.
     if (!/^\d+$/.test(String(userId))) {
       log.warn('Refusing to start thread with a non-numeric user id', userId)
       return null
@@ -81,7 +75,6 @@ export function useInboxActions() {
     }
   }
 
-  // ── Open / close a thread view ────────────────────────
   // The store holds ONE message list, shared by every thread view (/inbox/:id,
   // the room inbox + chat drawers, /notifications/:id). Opening a thread whose
   // messages are not the ones loaded drops the list and shows the skeleton;
@@ -102,7 +95,6 @@ export function useInboxActions() {
     if (store.activeThreadId === threadId) store.setActiveThread(null)
   }
 
-  // ── Load messages for a thread (initial load) ─────────
   async function loadMessages(threadId: string): Promise<void> {
     store.setMessagesLoading(true)
     try {
@@ -128,7 +120,6 @@ export function useInboxActions() {
     }
   }
 
-  // ── Load older messages (cursor pagination) ───────────
   async function loadOlderMessages(threadId: string): Promise<void> {
     if (!store.messagesHasMore || store.messagesLoading || !store.messagesCursor) return
 
@@ -155,14 +146,12 @@ export function useInboxActions() {
     }
   }
 
-  // ── Send a message ────────────────────────────────────
   async function sendMessage(threadId: string, content: string): Promise<boolean> {
     if (!content.trim()) return false
 
     const tempId = `tmp-${Date.now()}`
     const authStore = useAuthStore()
 
-    // Optimistic append
     store.appendMessage({
       id: tempId,
       threadId,
@@ -193,11 +182,10 @@ export function useInboxActions() {
     }
   }
 
-  // Image attachment sending moved to useDmComposer (dm-messenger-v2/02) —
+  // Image attachment sending moved to useDmComposer —
   // it needs machine-state ownership (uploading/cancel/retry) that doesn't
   // fit this composable's simpler request/response actions.
 
-  // ── Mark thread as read ───────────────────────────────
   async function markRead(threadId: string): Promise<void> {
     store.markThreadRead(threadId)
     try {

@@ -1,7 +1,4 @@
 /**
- * Mall Page Composable
- *
- * Orchestrates page-level initialization and selection for the mall.
  * Encapsulates all store mutations and init logic that pages must not
  * perform directly.
  *
@@ -14,21 +11,10 @@ import type { Prop, PropType, UserProp } from '~/types/mall/prop'
 const log = createLogger('[MallPage]')
 
 export function useMallPage() {
-  // ========================================
-  // Dependencies
-  // ========================================
-
   const mallStore = useMallStore()
   const { fetchTypes, fetchCatalog, setType } = useMallCatalog()
   const { fetchUserProps, fetchEquipped } = useMallUserProps()
 
-  // ========================================
-  // Computed (UI-derived state for pages)
-  // ========================================
-
-  /**
-   * Tab items from prop types.
-   */
   const tabItems = computed(() => {
     return mallStore.orderedTypes.map(typeInfo => ({
       label: PROP_TYPE_LABELS[typeInfo.type],
@@ -37,21 +23,12 @@ export function useMallPage() {
     }))
   })
 
-  /**
-   * Selected tab value synced with store.
-   */
   const selectedTab = computed({
     get: () => mallStore.currentType ?? tabItems.value[0]?.value ?? undefined,
     set: (val) => mallStore.setCurrentType(val as PropType | undefined),
   })
 
-  // ========================================
-  // Catalog Page Init
-  // ========================================
-
   /**
-   * Initialize the catalog page.
-   *
    * GATE:    none (always runs on mount)
    * EXECUTE: predict first tab → fetch types + type-filtered catalog in parallel
    * REACT:   none (pure data)
@@ -79,13 +56,7 @@ export function useMallPage() {
     reconcileFirstType(predictedType)
   }
 
-  // ========================================
-  // User Props Page Init
-  // ========================================
-
   /**
-   * Initialize the my-props page.
-   *
    * `requestedType` (the raw `?type=` query — see pages/mall/my-props.vue) opens
    * the page on that tab instead of the first one; anything that is not a known
    * PropType is ignored.
@@ -130,12 +101,7 @@ export function useMallPage() {
     }
   }
 
-  // ========================================
-  // Tab Handlers
-  // ========================================
-
   /**
-   * Handle tab change on catalog page.
    * Accepts the tab value directly from UTabs @update:model-value.
    */
   async function handleCatalogTabChange(value: string | number): Promise<void> {
@@ -143,7 +109,6 @@ export function useMallPage() {
   }
 
   /**
-   * Handle tab change on user props page.
    * Accepts the tab value directly from UTabs @update:model-value.
    */
   async function handleUserPropsTabChange(value: string | number): Promise<void> {
@@ -152,60 +117,39 @@ export function useMallPage() {
     await fetchUserProps({}, true)
   }
 
-  // ========================================
-  // Selection Handlers
-  // ========================================
-
-  /** Select a catalog prop for detail modal. */
   function selectProp(prop: Prop | null): void {
     mallStore.selectProp(prop)
   }
 
-  /** Select a user prop for detail modal. */
   function selectUserProp(userProp: UserProp | null): void {
     mallStore.selectUserProp(userProp)
   }
 
-  // ========================================
-  // Load More
-  // ========================================
-
-  /** Load more catalog props. */
   async function loadMoreCatalog(): Promise<void> {
     if (mallStore.catalog.hasMore && !mallStore.catalog.loading) {
       await fetchCatalog()
     }
   }
 
-  /** Load more user props. */
   async function loadMoreUserProps(): Promise<void> {
     if (mallStore.userProps.hasMore && !mallStore.userProps.loading) {
       await fetchUserProps()
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // Computed
     tabItems,
     selectedTab,
 
-    // Initializers
     initializeCatalog,
     initializeUserProps,
 
-    // Tab handlers
     handleCatalogTabChange,
     handleUserPropsTabChange,
 
-    // Selection
     selectProp,
     selectUserProp,
 
-    // Pagination
     loadMoreCatalog,
     loadMoreUserProps,
 

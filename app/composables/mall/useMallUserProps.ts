@@ -1,9 +1,4 @@
 /**
- * Mall User Props Composable
- *
- * Data / Query composable for fetching user-owned props and equipped state.
- * Handles: fetchUserProps, fetchEquipped, setStatus
- *
  * Pipeline: GATE (guards) → EXECUTE (API + store write) → REACT (none — pure data)
  */
 import { createLogger } from '~/utils/logger'
@@ -17,20 +12,9 @@ import type {
 const log = createLogger('[MallUserProps]')
 
 export function useMallUserProps() {
-  // ========================================
-  // Dependencies
-  // ========================================
-
   const { api, normalizeError } = useApi()
   const mallStore = useMallStore()
 
-  // ========================================
-  // Methods
-  // ========================================
-
-  /**
-   * Fetch user's owned props.
-   */
   async function fetchUserProps(params: GetUserPropsParams = {}, reset = false): Promise<void> {
     // GATE — guards must run before any mutations
     if (mallStore.userProps.loading) return
@@ -76,7 +60,6 @@ export function useMallUserProps() {
   }
 
   /**
-   * Fetch currently equipped props.
    * Backend caches for 15 minutes.
    */
   async function fetchEquipped(): Promise<void> {
@@ -96,17 +79,10 @@ export function useMallUserProps() {
     }
   }
 
-  /**
-   * Set status filter for user props and refetch.
-   */
   async function setStatus(status: PropStatus | 'all'): Promise<void> {
     mallStore.setCurrentStatus(status)
     await fetchUserProps({}, true)
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     fetchUserProps,
