@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * DEV-ONLY lucky animation workbench (lucky-animation-ux epic). Drives the
+ * DEV-ONLY lucky animation workbench. Drives the
  * REAL state model — center cashback, sender bands, notice pills — through
  * useLuckySessionStore so every visual can be styled without sending gifts.
  * Dev builds only — 404 in prod.
@@ -11,14 +11,12 @@ import type { FloatingMultiplier } from '~/types/lucky'
 import { LUCKY_CASHBACK_SVGA_TIERS } from '~/constants/lucky'
 import { resolveCashbackTier } from '~/utils/lucky-cashback'
 
-// ---------- Config ----------
 definePageMeta({ layout: false })
 
 if (!import.meta.dev) {
   throw createError({ statusCode: 404, statusMessage: 'Not Found', fatal: true })
 }
 
-// ---------- State ----------
 const store = useLuckySessionStore()
 
 const multiplier = ref<number>(LUCKY_CASHBACK_SVGA_TIERS[1])
@@ -28,7 +26,6 @@ const showNotice = ref(false)
 
 let revision = 0
 
-// ---------- Derived ----------
 const floaters = computed<FloatingMultiplier[]>(() =>
   showNotice.value
     ? [{ id: 1, kind: 'notice', text: noticeText.value, colorClass: 'lucky-float--notice' }]
@@ -38,7 +35,6 @@ const floaters = computed<FloatingMultiplier[]>(() =>
 /** ×0 renders nothing by design — surfaced here so the blank screen isn't a bug. */
 const isBust = computed(() => !(multiplier.value > 0))
 
-// ---------- Handlers ----------
 function fireWin(): void {
   const tier = resolveCashbackTier(multiplier.value)
   if (tier === null) {

@@ -1,40 +1,16 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { onMounted } from 'vue'
 import { withImageKitTransform } from '~/utils/imagekit'
 
-// ========================================
-// Imports from Utils
-// ========================================
-
 import { formatExpiryTime } from '~/utils/agency-format'
 
-// ========================================
-// Page Configuration
-// ========================================
-
 definePageMeta({ layout: 'alt', middleware: 'auth' })
-
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
 
 const agencyStore = useAgencyStore()
 const { acceptInvitation, declineInvitation, fetchReceivedInvitations } = useAgencyInvitations()
 const { blockAgency } = useAgencyAdmin()
 
-// ========================================
-// Component State
-// ========================================
-
 const processingId = ref<number | null>(null)
-
-// ========================================
-// Event Handlers
-// ========================================
 
 async function handleAccept(invitationId: number): Promise<void> {
   processingId.value = invitationId
@@ -56,16 +32,8 @@ function handleLoadMore(): void {
   fetchReceivedInvitations()
 }
 
-// ========================================
-// Computed
-// ========================================
-
 const hasMore = computed(() => agencyStore.receivedInvitations.hasMore)
 const loading = computed(() => agencyStore.receivedInvitations.loading)
-
-// ========================================
-// Lifecycle
-// ========================================
 
 onMounted(() => {
   fetchReceivedInvitations(true)
@@ -77,7 +45,6 @@ onMounted(() => {
     <NavAlt spacer back-to="/profile">Agency Invitations</NavAlt>
 
     <div class="px-3 pt-14 pb-24">
-      <!-- Loading State -->
       <div v-if="agencyStore.receivedInvitations.loading" class="space-y-3">
         <div v-for="i in 3" :key="i" class="animate-pulse">
           <div class="p-4 bg-elevated rounded-lg space-y-3">
@@ -93,7 +60,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Empty State -->
       <div
         v-else-if="agencyStore.receivedInvitations.items.length === 0"
         class="flex flex-col items-center justify-center py-16 text-center"
@@ -116,7 +82,6 @@ onMounted(() => {
         </UButton>
       </div>
 
-      <!-- Invitations List -->
       <div v-else class="space-y-3">
         <div
           v-for="invitation in agencyStore.receivedInvitations.items"
@@ -124,7 +89,6 @@ onMounted(() => {
           class="bg-linear-to-bl to-neutral-950 rounded-lg border relative overflow-hidden"
           :class="invitation.can_respond ? 'border-primary/30' : 'border-muted/30 opacity-70'"
         >
-          <!-- Agency Info -->
           <NuxtLink
             :to="`/agency/${invitation.agency?.id}`"
             class="flex gap-2 p-2 border-b border-black shadow-lg shadow-primary-950/50"
@@ -141,7 +105,6 @@ onMounted(() => {
                 <div class="flex items-center gap-2 text-sm">
                   <CountryFlag :code="invitation.agency?.country" class="size-6 h-5 rounded shadow-md" />
                   <span>{{ invitation.agency?.country }}</span>
-                  <!-- Expiry -->
                   <UBadge
                       class="flex items-center gap-1 text-xs"
                       :color="invitation.is_expired ? 'error' : 'warning'"
@@ -156,7 +119,6 @@ onMounted(() => {
 
               <div class="flex flex-col items-end gap-2">
                 <p class="text-muted text-xs">Invited by <span class="font-medium text-primary">{{ invitation.invited_by.name }}</span></p>
-                <!-- Block Agency Option -->
                 <UButton
                     v-if="invitation.can_respond"
                     variant="soft"
@@ -172,7 +134,6 @@ onMounted(() => {
           </NuxtLink>
 
           <div class="inset-shadow-sm">
-            <!-- Actions -->
             <div v-if="invitation.can_respond" class="flex">
               <UButton
                   color="success"
@@ -196,7 +157,6 @@ onMounted(() => {
               </UButton>
             </div>
 
-            <!-- Expired/Processed State -->
             <div v-else class="flex items-center justify-center py-2 text-muted">
               <span class="text-sm">{{ invitation.status_label }}</span>
             </div>
@@ -206,7 +166,6 @@ onMounted(() => {
 
       </div>
 
-      <!-- Load More -->
       <div v-if="hasMore" class="flex justify-center pt-4">
         <UButton
           variant="soft"
@@ -218,7 +177,6 @@ onMounted(() => {
         </UButton>
       </div>
 
-      <!-- Error State -->
       <UAlert
         v-if="agencyStore.receivedInvitations.error"
         color="error"

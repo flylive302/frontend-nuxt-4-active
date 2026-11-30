@@ -1,31 +1,15 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { onMounted, watch } from 'vue'
 import { useAgencyBrowsing } from '~/composables/agency/useAgencyBrowsing'
 import { useCountries } from '~/composables/shared/useCountries'
 // Note: Agency type only needed for component prop inference, not direct use
 
-// ========================================
-// Page Configuration
-// ========================================
-
 definePageMeta({ layout: 'alt', middleware: 'auth' })
-
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
 
 const agencyStore = useAgencyStore()
 const authStore = useAuthStore()
 const { fetchAgencies } = useAgencyBrowsing()
 const { countries, loading: countriesLoading, ensureLoaded: ensureCountriesLoaded } = useCountries()
-
-// ========================================
-// Constants
-// ========================================
 
 /**
  * Sentinel for the "no country filter" entry.
@@ -37,26 +21,14 @@ const { countries, loading: countriesLoading, ensureLoaded: ensureCountriesLoade
  */
 const ALL_COUNTRIES = 'ALL'
 
-// ========================================
-// Types
-// ========================================
-
 interface CountryFilterItem {
   name: string
   code: string
 }
 
-// ========================================
-// Component State
-// ========================================
-
 const searchQuery = ref('')
 const selectedCountry = ref(ALL_COUNTRIES)
 const searchDebounced = refDebounced(searchQuery, 300)
-
-// ========================================
-// Event Handlers
-// ========================================
 
 async function handleSearch(): Promise<void> {
   agencyStore.agencies.filters.search = searchDebounced.value
@@ -74,10 +46,6 @@ function handleResetFilters(): void {
   handleSearch()
 }
 
-// ========================================
-// Lifecycle & Watchers
-// ========================================
-
 onMounted(() => {
   void ensureCountriesLoaded()
 
@@ -86,14 +54,9 @@ onMounted(() => {
   }
 })
 
-// Watch for filter changes
 watch([searchDebounced, selectedCountry], () => {
   handleSearch()
 })
-
-// ========================================
-// Computed
-// ========================================
 
 const canCreateAgency = computed(() => {
   return !agencyStore.isAgencyMember && !authStore.user?.is_blocked
@@ -123,7 +86,6 @@ const countryItems = computed<CountryFilterItem[]>(() => [
     <NavAlt spacer back-to="/profile">All Agencies</NavAlt>
     
     <div class="px-3 pt-14 pb-24">
-      <!-- Search & Filter Section -->
       <div class="space-y-3 mb-4">
         <!-- Search Input — agencies are looked up by their public number (the
              `#1024` shown on each card), not by name. -->
@@ -137,7 +99,6 @@ const countryItems = computed<CountryFilterItem[]>(() => [
           :loading="agencyStore.agencies.loading && searchQuery.length > 0"
         />
 
-        <!-- Country Filter -->
         <div class="flex gap-2">
           <USelectMenu
             v-model="selectedCountry"
@@ -162,7 +123,6 @@ const countryItems = computed<CountryFilterItem[]>(() => [
         </div>
       </div>
 
-      <!-- Loading Skeleton -->
       <div
         v-if="agencyStore.agencies.loading && agencyStore.agencies.items.length === 0"
         class="grid grid-cols-2 gap-3"
@@ -176,7 +136,6 @@ const countryItems = computed<CountryFilterItem[]>(() => [
         </div>
       </div>
 
-      <!-- Empty State -->
       <div
         v-else-if="!agencyStore.agencies.loading && agencyStore.agencies.items.length === 0"
         class="flex flex-col items-center justify-center py-16 text-center"
@@ -204,7 +163,6 @@ const countryItems = computed<CountryFilterItem[]>(() => [
         </UButton>
       </div>
 
-      <!-- Agencies Grid -->
       <div v-else class="grid grid-cols-2 gap-3">
         <AgencyCard
           v-for="agency in agencyStore.agencies.items"
@@ -218,7 +176,6 @@ const countryItems = computed<CountryFilterItem[]>(() => [
         />
       </div>
 
-      <!-- Load More -->
       <div
         v-if="agencyStore.agencies.hasMore && agencyStore.agencies.items.length > 0"
         class="flex justify-center pt-6"
@@ -233,7 +190,6 @@ const countryItems = computed<CountryFilterItem[]>(() => [
         </UButton>
       </div>
 
-      <!-- Error State -->
       <UAlert
         v-if="agencyStore.agencies.error"
         color="error"
@@ -244,7 +200,6 @@ const countryItems = computed<CountryFilterItem[]>(() => [
       />
     </div>
 
-    <!-- Create Agency Footer (conditional) -->
     <footer
       v-if="canCreateAgency"
       aria-label="Primary"

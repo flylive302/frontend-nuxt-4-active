@@ -1,11 +1,4 @@
 <script setup lang="ts">
-/**
- * OAuth Callback Page
- *
- * Handles the redirect back from social auth providers.
- * Delegates all business logic to useOAuthCallback composable.
- * This page only reads query params, calls the composable, and navigates.
- */
 definePageMeta({
   layout: 'auth',
 })
@@ -17,7 +10,6 @@ const error = ref<string | null>(null)
 const isProcessing = ref(true)
 
 onMounted(async () => {
-  // ── Popup mode: send result to opener and close ──
   if (window.opener) {
     window.opener.postMessage({
       type: 'oauth-callback',
@@ -32,7 +24,7 @@ onMounted(async () => {
     return
   }
 
-  // ── Redirect-flow fallback (mobile / popup blocked) ──
+  // Redirect-flow fallback (mobile / popup blocked)
   try {
     const result = await handleCallback({
       token: route.query.token as string | undefined,

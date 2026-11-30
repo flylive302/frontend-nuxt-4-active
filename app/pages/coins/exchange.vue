@@ -1,26 +1,15 @@
 <script setup lang="ts">
 import { ASSETS } from '~/constants/assets'
-// ========================================
-// Imports & Types
-// ========================================
 
 import { z } from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { formatCurrency } from '~/utils/currency'
 
-// ========================================
-// Page Configuration
-// ========================================
-
 definePageMeta({
   layout: 'alt',
   middleware: 'auth',
 })
-
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
 
 const balanceStore = useBalanceStore()
 const { submitExchange: postExchange, normalizeError } = useDiamondExchangeApi()
@@ -28,19 +17,11 @@ const toast = useToast()
 const { exchangeInfo, isLoading, open } = useDiamondExchangePage()
 const { syncUser } = useUserSync()
 
-// ========================================
-// Access Control + Data Load
-// ========================================
-
 onMounted(() => {
-  // balance is in-memory (lucky-tap-balance-store); refresh from server on open so a money page never shows a stale number.
+  // balance is in-memory; refresh from server on open so a money page never shows a stale number.
   void syncUser()
   open()
 })
-
-// ========================================
-// Schema & Form State
-// ========================================
 
 const schema = z.object({
   diamonds: z.coerce
@@ -55,15 +36,7 @@ const state = reactive<Partial<Schema>>({
   diamonds: undefined,
 })
 
-// ========================================
-// State
-// ========================================
-
 const isSubmitting = ref(false)
-
-// ========================================
-// Computed
-// ========================================
 
 /**
  * User's current diamond balance from exchange info or auth store.
@@ -83,16 +56,10 @@ const userCoins = computed((): number => {
   return balanceStore.coinsNumber
 })
 
-/**
- * Exchange rate: coins received per diamond.
- */
 const exchangeRate = computed(() =>
   exchangeInfo.value?.coins_per_diamond ?? 1750
 )
 
-/**
- * Preview calculation showing balance changes after conversion.
- */
 const preview = computed(() => {
   if (!state.diamonds || state.diamonds < 1) return null
   if (state.diamonds > userDiamonds.value) return null
@@ -106,9 +73,6 @@ const preview = computed(() => {
   }
 })
 
-/**
- * Whether conversion can be submitted.
- */
 const canExchange = computed(() => {
   if (!exchangeInfo.value?.is_enabled) return false
   if (!state.diamonds || state.diamonds < 1) return false
@@ -116,13 +80,6 @@ const canExchange = computed(() => {
   return true
 })
 
-// ========================================
-// Actions
-// ========================================
-
-/**
- * Submit conversion request.
- */
 async function onSubmit(_e: FormSubmitEvent<Schema>): Promise<void> {
   if (!canExchange.value || isSubmitting.value) return
 
@@ -131,13 +88,11 @@ async function onSubmit(_e: FormSubmitEvent<Schema>): Promise<void> {
   try {
     const { data } = await postExchange(state.diamonds!)
 
-    // Update local exchange info with new balances
     if (exchangeInfo.value) {
       exchangeInfo.value.user_coins_balance = data.new_coin_balance
       exchangeInfo.value.user_diamonds_balance = data.new_diamond_balance
     }
 
-    // Clear form
     state.diamonds = undefined
 
     toast.add({
@@ -221,7 +176,6 @@ async function onSubmit(_e: FormSubmitEvent<Schema>): Promise<void> {
         description="This is a conversion between platform virtual tokens. Diamonds and Coins have no real-world monetary value and cannot be converted to real currency."
       />
 
-      <!-- Conversion Disabled Alert -->
       <UAlert
         v-if="exchangeInfo?.is_enabled === false"
         color="warning"
@@ -232,7 +186,6 @@ async function onSubmit(_e: FormSubmitEvent<Schema>): Promise<void> {
         class="mt-3"
       />
 
-      <!-- Conversion Form -->
       <UForm
         v-else
         :schema="schema"
@@ -256,7 +209,6 @@ async function onSubmit(_e: FormSubmitEvent<Schema>): Promise<void> {
           />
         </UFormField>
 
-        <!-- Preview Section -->
         <template v-if="preview">
           <p class="font-semibold text-base leading-none">Change in Balances after Conversion:</p>
           <div class="flex items-center gap-2 bg-linear-to-br from-neutral-950 to-primary-950 px-2 py-1 inset-shadow-sm ring ring-primary/50 rounded-md">
@@ -287,7 +239,6 @@ async function onSubmit(_e: FormSubmitEvent<Schema>): Promise<void> {
           </div>
         </template>
 
-        <!-- Insufficient Diamonds Warning -->
         <UAlert
           v-else-if="state.diamonds && state.diamonds > userDiamonds"
           color="error"

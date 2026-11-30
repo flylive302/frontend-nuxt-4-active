@@ -6,9 +6,6 @@ import {
   BLOCKED_SUPPORT_EMAIL,
 } from '~/constants/blocked'
 import { blockedScreenCopy } from '~/utils/blocked/blocked-screen-copy'
-// ========================================
-// Blocked Page (account-bans 03)
-// ========================================
 // Shown when the backend answers "you are blocked" (account / IP / device).
 // Binding only: all state and actions come from useBlockedState(), all wording
 // from blockedScreenCopy(). The clock ticks so "Try again" appears the moment a
@@ -18,16 +15,8 @@ definePageMeta({
   layout: false,
 })
 
-// ========================================
-// State
-// ========================================
-
 const now = ref(new Date())
 let tickTimer: ReturnType<typeof setInterval> | null = null
-
-// ========================================
-// Composables
-// ========================================
 
 const { blockInfo, isSignedIn, isRetrying, tryAgain, signOut, backToLogin } = useBlockedState()
 
@@ -41,10 +30,6 @@ useHead({
     { name: 'robots', content: 'noindex' },
   ],
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleTryAgain() {
   void tryAgain()
@@ -82,7 +67,6 @@ onUnmounted(() => {
 <template>
   <div class="flex min-h-screen flex-col items-center justify-center bg-neutral-950 px-4">
     <template v-if="copy">
-      <!-- Logo -->
       <div class="mb-8">
         <NuxtImg
           :src="ASSETS.LOGO_XL"
@@ -93,17 +77,14 @@ onUnmounted(() => {
         />
       </div>
 
-      <!-- Icon -->
       <div class="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-900/30">
         <UIcon name="i-heroicons-no-symbol" class="h-10 w-10 text-red-400" />
       </div>
 
-      <!-- Title -->
       <h1 class="mb-2 text-xl font-semibold text-white">
         {{ copy.title }}
       </h1>
 
-      <!-- Body -->
       <p class="mb-4 max-w-xs text-center text-sm text-neutral-400">
         {{ copy.body }}
       </p>
@@ -125,14 +106,12 @@ onUnmounted(() => {
         </p>
       </div>
 
-      <!-- Permanent label -->
       <div v-else-if="copy.isPermanent" class="mb-6 rounded-lg bg-neutral-900 px-4 py-3 text-center">
         <p class="text-sm font-medium text-red-400">
           This block is permanent.
         </p>
       </div>
 
-      <!-- Support -->
       <div class="mb-8 text-center">
         <p class="text-xs text-neutral-500">
           If you believe this is an error, please contact support:
@@ -145,7 +124,6 @@ onUnmounted(() => {
         </a>
       </div>
 
-      <!-- Actions -->
       <div class="flex w-full max-w-xs flex-col gap-3">
         <UButton
           v-if="copy.showTryAgain"

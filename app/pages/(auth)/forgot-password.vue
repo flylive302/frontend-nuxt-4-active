@@ -25,7 +25,6 @@ const toast = useToast()
 const step = ref<'request' | 'reset'>('request')
 const email = ref('')
 
-// ── Step 1: request a reset code ────────────────────────────────────────────
 const requestFormRef = ref<Form<RequestFormData> | null>(null)
 const requestForm = useAuthForm({ formRef: requestFormRef })
 const requestState = reactive({ email: '' })
@@ -41,7 +40,6 @@ async function onRequest(event: FormSubmitEvent<RequestFormData>): Promise<void>
   })
 }
 
-// ── Step 2: enter code + new password ───────────────────────────────────────
 const resetFormRef = ref<Form<ResetFormData> | null>(null)
 const resetForm = useAuthForm({ formRef: resetFormRef })
 const resetState = reactive<{ code: number[]; password: string; password_confirmation: string }>({
@@ -80,7 +78,6 @@ async function onReset(event: FormSubmitEvent<ResetFormData>): Promise<void> {
 
 <template>
   <div>
-    <!-- Step 1: email -->
     <template v-if="step === 'request'">
       <p class="text-sm text-neutral-400 mb-5 text-center">
         Enter your account email and we'll send you a 6-digit reset code.
@@ -131,7 +128,6 @@ async function onReset(event: FormSubmitEvent<ResetFormData>): Promise<void> {
       </UForm>
     </template>
 
-    <!-- Step 2: code + new password -->
     <template v-else>
       <p class="text-sm text-neutral-400 mb-5 text-center">
         Enter the code sent to

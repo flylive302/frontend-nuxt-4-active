@@ -8,14 +8,12 @@
  */
 import type { ActiveSlide } from '~/types/slide'
 
-// ---------- Config ----------
 definePageMeta({ layout: false })
 
 if (!import.meta.dev) {
   throw createError({ statusCode: 404, statusMessage: 'Not Found', fatal: true })
 }
 
-// ---------- Constants ----------
 const REPLAY_DELAY_MS = 400
 
 const PRESETS: { label: string; svgaUrl: string; top: number; height: number }[] = [
@@ -30,7 +28,6 @@ const PRESETS: { label: string; svgaUrl: string; top: number; height: number }[]
 
 const DUMMY_AVATAR = 'https://lh3.googleusercontent.com/a/ACg8ocInsjfxhW72ehM2y6VU572uZ9T8bimDBUhgMumlbMCbO49p9ta0=s96-c'
 
-// ---------- State ----------
 const svgaUrl = ref(PRESETS[0]!.svgaUrl)
 const top = ref(PRESETS[0]!.top)
 const height = ref(PRESETS[0]!.height)
@@ -46,7 +43,6 @@ const runId = ref(0)
 const visible = ref(true)
 let replayTimer: ReturnType<typeof setTimeout> | null = null
 
-// ---------- Derived ----------
 const slide = computed<ActiveSlide>(() => ({
   instanceId: `dev-${runId.value}`,
   slideId: 1,
@@ -61,7 +57,6 @@ const slide = computed<ActiveSlide>(() => ({
   count: 1,
 }))
 
-// ---------- Handlers ----------
 function replay(): void {
   if (replayTimer) clearTimeout(replayTimer)
   visible.value = false

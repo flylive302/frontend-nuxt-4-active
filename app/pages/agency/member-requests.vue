@@ -1,53 +1,25 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { onMounted } from 'vue'
 import type { AgencyJoinRequest } from '~/types/agency/agency'
 
-// ========================================
-// Imports from Utils
-// ========================================
-
 import { formatAgencyDate } from '~/utils/agency-format'
-
-// ========================================
-// Page Configuration
-// ========================================
 
 definePageMeta({ 
   layout: 'alt',
   middleware: 'auth',
 })
 
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
-
 const agencyStore = useAgencyStore()
 const { approveJoinRequest, rejectJoinRequest, fetchJoinRequests } = useAgencyJoinRequests()
 const { blockUser } = useAgencyAdmin()
-
-// ========================================
-// Component State
-// ========================================
 
 const processingId = ref<number | null>(null)
 const showBlockModal = ref(false)
 const selectedRequest = ref<AgencyJoinRequest | null>(null)
 
-// ========================================
-// Computed
-// ========================================
-
 const requests = computed(() => agencyStore.joinRequests.items)
 const loading = computed(() => agencyStore.joinRequests.loading)
 const hasMore = computed(() => agencyStore.joinRequests.hasMore)
-
-// ========================================
-// Event Handlers
-// ========================================
 
 async function handleApprove(request: AgencyJoinRequest): Promise<void> {
   processingId.value = request.id
@@ -79,10 +51,6 @@ async function handleBlockUser(): Promise<void> {
   selectedRequest.value = null
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(() => {
   fetchJoinRequests(true)
 })
@@ -93,7 +61,6 @@ onMounted(() => {
     <NavAlt spacer back-to="/agency/my-agency">Join Requests</NavAlt>
 
     <div class="px-3 pt-14 pb-24">
-      <!-- Loading State -->
       <div v-if="loading && requests.length === 0" class="space-y-3">
         <div v-for="i in 3" :key="i" class="animate-pulse">
           <div class="p-4 bg-elevated rounded-lg space-y-3">
@@ -109,7 +76,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Empty State -->
       <div
         v-else-if="!loading && requests.length === 0"
         class="flex flex-col items-center justify-center py-16 text-center"
@@ -123,14 +89,12 @@ onMounted(() => {
         </p>
       </div>
 
-      <!-- Requests List -->
       <div v-else class="space-y-3">
         <div
           v-for="request in requests"
           :key="request.id"
           class="bg-linear-to-bl to-neutral-950 rounded-lg border border-primary/30 relative overflow-hidden"
         >
-          <!-- User Info -->
           <NuxtLink
             :to="`/profile/${request.user?.signature}`"
             class="flex gap-2 p-2 border-b border-black shadow-lg shadow-primary-950/50"
@@ -146,7 +110,6 @@ onMounted(() => {
               <p class="font-semibold truncate">{{ request.user?.name }}</p>
               <div class="flex items-center gap-1">
                 <ProfileBadge :txt="request.user?.signature?.toString()" />
-                <!-- Request Date -->
                 <p class="text-xs text-muted">
                   Requested {{ formatAgencyDate(request.created_at, { includeTime: true }) }}
                 </p>
@@ -163,7 +126,6 @@ onMounted(() => {
                   :to="`/profile/${request.user?.signature}`"
               />
 
-              <!-- Block Option -->
               <UButton
                   v-if="request.can_be_processed"
                   variant="soft"
@@ -179,12 +141,10 @@ onMounted(() => {
 
           </NuxtLink>
 
-          <!-- Request Message -->
           <div v-if="request.message" class="p-2 bg-muted/20 rounded mb-3">
             <p class="text-sm italic">"{{ request.message }}"</p>
           </div>
 
-          <!-- Actions -->
           <div v-if="request.can_be_processed" class="flex">
             <UButton
               color="success"
@@ -208,7 +168,6 @@ onMounted(() => {
 
         </div>
 
-        <!-- Load More -->
         <div v-if="hasMore" class="flex justify-center pt-4">
           <UButton
             variant="soft"
@@ -221,7 +180,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Error State -->
       <UAlert
         v-if="agencyStore.joinRequests.error"
         color="error"
@@ -232,7 +190,6 @@ onMounted(() => {
       />
     </div>
 
-    <!-- Block User Modal -->
     <UModal v-model:open="showBlockModal">
       <template #content>
         <div class="p-4 space-y-4">

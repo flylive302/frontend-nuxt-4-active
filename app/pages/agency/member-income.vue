@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// ========================================
-// Member Income — window-centric owner/admin page
-// ========================================
 // Route binding + load only. One overview call on mount; per window switch one
 // summary call (cached for the visit) plus the members list page 1 (sort,
 // search and paging run on the server via the actions composable). A window is
@@ -127,14 +124,12 @@ onMounted(async () => {
   <main>
     <NavAlt spacer color="primary" back-to="/agency/my-agency">Member Income</NavAlt>
 
-    <!-- First load -->
     <div v-if="isFirstLoad" class="px-3 py-14 space-y-4">
       <USkeleton class="h-12 rounded-lg" />
       <USkeleton class="h-12 rounded-lg" />
       <AgencyIncomeCycleSummarySkeleton />
     </div>
 
-    <!-- Not Authorized -->
     <div v-else-if="!isOwnerOrAdmin" class="px-3 py-14 text-center">
       <icon name="i-lucide-lock" class="size-16 text-muted mb-4" />
       <h2 class="text-lg font-semibold mb-2">Access Denied</h2>
@@ -146,7 +141,6 @@ onMounted(async () => {
       </UButton>
     </div>
 
-    <!-- Overview failed -->
     <div v-else-if="ownerIncomeStore.overviewError" class="px-3 py-14 space-y-4">
       <UAlert
         color="error"
@@ -159,11 +153,9 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Content for Owners/Admins -->
     <div v-else-if="overview" class="px-3 py-14 space-y-4">
       <AgencyIncomeManagedAgencyHeader :agency="overview.agency" />
 
-      <!-- Agency never had a run -->
       <div v-if="!ownerIncomeStore.hasCycles" class="text-center py-8 bg-elevated rounded-lg">
         <UIcon name="i-lucide-trending-up" class="size-12 text-muted mb-2" />
         <p class="text-sm font-semibold">No runs yet</p>
@@ -187,7 +179,6 @@ onMounted(async () => {
           :window-kind="windowKind"
         />
 
-        <!-- Selected window -->
         <section v-if="summary" class="space-y-4">
           <AgencyIncomeMembersHero :totals="summary.members" />
           <AgencyIncomeOwnerHero v-if="summary.owner" :totals="summary.owner" />

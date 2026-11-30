@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { ASSETS } from '~/constants/assets'
 import { MAINTENANCE_SUPPORT_EMAIL } from '~/constants/maintenance'
-// ========================================
-// Maintenance Wall Page
-// ========================================
 // Terminal state for a bundle built with NUXT_PUBLIC_MAINTENANCE_MODE=true.
 // Every other route redirects here (middleware/maintenance.global.ts).
 //
@@ -22,10 +19,6 @@ useHead({
   ],
 })
 
-// ========================================
-// Handlers
-// ========================================
-
 /**
  * Full reload. On web this pulls the newly deployed bundle once the window is
  * over, which is the fastest way back in for a user sitting on this page.
@@ -39,14 +32,12 @@ function handleRetry() {
 
 <template>
   <div class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-neutral-950 px-6 py-12">
-    <!-- Ambient glow — purely decorative, sits behind everything -->
     <div
       aria-hidden="true"
       class="pointer-events-none absolute -top-32 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-primary-500/20 blur-3xl"
     />
 
     <div class="relative flex w-full max-w-sm flex-col items-center">
-      <!-- Logo -->
       <NuxtImg
         :src="ASSETS.LOGO_XL"
         alt="FlyLive"
@@ -55,7 +46,6 @@ function handleRetry() {
         height="128"
       />
 
-      <!-- Pulsing icon -->
       <div class="relative mb-8 flex size-20 items-center justify-center">
         <span class="maintenance-ping absolute inset-0 rounded-full bg-primary-500/20" />
         <span class="relative flex size-20 items-center justify-center rounded-full bg-neutral-900 ring-1 ring-primary-500/30">
@@ -63,7 +53,6 @@ function handleRetry() {
         </span>
       </div>
 
-      <!-- Headline -->
       <h1 class="mb-3 text-center text-2xl font-semibold text-white">
         We'll be right back
       </h1>
@@ -74,7 +63,6 @@ function handleRetry() {
         lost. Please check back shortly.
       </p>
 
-      <!-- Retry -->
       <UButton
         size="lg"
         color="primary"
@@ -85,7 +73,6 @@ function handleRetry() {
         Try Again
       </UButton>
 
-      <!-- Support -->
       <div class="text-center">
         <p class="text-xs text-neutral-500">
           Need help in the meantime?

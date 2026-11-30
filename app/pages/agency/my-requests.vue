@@ -1,39 +1,15 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { onMounted } from 'vue'
 import { withImageKitTransform } from '~/utils/imagekit'
 
-// ========================================
-// Imports from Utils
-// ========================================
-
 import { formatAgencyDate, getJoinRequestStatusColor } from '~/utils/agency-format'
 
-// ========================================
-// Page Configuration
-// ========================================
-
 definePageMeta({ layout: 'alt', middleware: 'auth' })
-
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
 
 const agencyStore = useAgencyStore()
 const { cancelJoinRequest, fetchMyJoinRequests } = useAgencyJoinRequests()
 
-// ========================================
-// Component State
-// ========================================
-
 const cancellingId = ref<number | null>(null)
-
-// ========================================
-// Event Handlers
-// ========================================
 
 async function handleCancel(agencyId: number): Promise<void> {
   cancellingId.value = agencyId
@@ -45,17 +21,9 @@ function handleLoadMore(): void {
   fetchMyJoinRequests()
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(() => {
   fetchMyJoinRequests(true)
 })
-
-// ========================================
-// Computed
-// ========================================
 
 const pendingRequests = computed(() =>
   agencyStore.myJoinRequests.items.filter(r => r.status === 'pending')
@@ -74,7 +42,6 @@ const loading = computed(() => agencyStore.myJoinRequests.loading)
     <NavAlt spacer back-to="/profile">My Join Requests</NavAlt>
 
     <div class="px-3 pt-14 pb-24">
-      <!-- Loading State -->
       <div v-if="agencyStore.myJoinRequests.loading" class="space-y-3">
         <div v-for="i in 3" :key="i" class="animate-pulse">
           <div class="p-4 bg-elevated rounded-lg space-y-3">
@@ -89,7 +56,6 @@ const loading = computed(() => agencyStore.myJoinRequests.loading)
         </div>
       </div>
 
-      <!-- Empty State -->
       <div
         v-else-if="agencyStore.myJoinRequests.items.length === 0"
         class="flex flex-col items-center justify-center py-16 text-center"
@@ -112,9 +78,7 @@ const loading = computed(() => agencyStore.myJoinRequests.loading)
         </UButton>
       </div>
 
-      <!-- Requests List -->
       <div v-else class="space-y-6">
-        <!-- Pending Requests -->
         <div v-if="pendingRequests.length > 0">
           <h3 class="text-sm font-semibold text-muted uppercase tracking-wide mb-3">
             Pending
@@ -125,7 +89,6 @@ const loading = computed(() => agencyStore.myJoinRequests.loading)
               :key="request.id"
               class="p-4 bg-elevated rounded-lg border border-warning/30"
             >
-              <!-- Agency Info -->
               <NuxtLink
                 :to="`/agency/${request.agency?.id}`"
                 class="flex gap-3 mb-3"
@@ -144,17 +107,14 @@ const loading = computed(() => agencyStore.myJoinRequests.loading)
                 </div>
               </NuxtLink>
 
-              <!-- Request Message -->
               <p v-if="request.message" class="text-sm text-muted mb-2 italic">
                 "{{ request.message }}"
               </p>
 
-              <!-- Submitted Date -->
               <p class="text-xs text-muted mb-3">
                 Submitted {{ formatAgencyDate(request.created_at, { includeYear: true }) }}
               </p>
 
-              <!-- Cancel Action -->
               <UButton
                 v-if="request.can_be_cancelled"
                 variant="outline"
@@ -169,7 +129,6 @@ const loading = computed(() => agencyStore.myJoinRequests.loading)
           </div>
         </div>
 
-        <!-- Processed Requests -->
         <div v-if="processedRequests.length > 0">
           <h3 class="text-sm font-semibold text-muted uppercase tracking-wide mb-3">
             History
@@ -180,7 +139,6 @@ const loading = computed(() => agencyStore.myJoinRequests.loading)
               :key="request.id"
               class="p-4 bg-elevated rounded-lg border border-muted/30 opacity-75"
             >
-              <!-- Agency Info -->
               <div class="flex gap-3 mb-2">
                 <NuxtImg
                   :src="withImageKitTransform(request.agency?.logo || `https://api.dicebear.com/7.x/initials/svg?seed=${request.agency?.name}`, { w: 256 })"
@@ -202,7 +160,6 @@ const loading = computed(() => agencyStore.myJoinRequests.loading)
         </div>
       </div>
 
-      <!-- Load More -->
       <div v-if="hasMore" class="flex justify-center pt-4">
         <UButton
           variant="soft"
@@ -214,7 +171,6 @@ const loading = computed(() => agencyStore.myJoinRequests.loading)
         </UButton>
       </div>
 
-      <!-- Error State -->
       <UAlert
         v-if="agencyStore.myJoinRequests.error"
         color="error"

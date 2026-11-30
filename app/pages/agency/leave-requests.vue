@@ -1,50 +1,22 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { onMounted } from 'vue'
 import type { AgencyLeaveRequest } from '~/types/agency/agency'
 
-// ========================================
-// Imports from Utils
-// ========================================
-
 import { formatAgencyDate } from '~/utils/agency-format'
-
-// ========================================
-// Page Configuration
-// ========================================
 
 definePageMeta({
   layout: 'alt',
   middleware: 'auth',
 })
 
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
-
 const agencyStore = useAgencyStore()
 const { approveLeaveRequest, rejectLeaveRequest, fetchLeaveRequests } = useAgencyLeaveRequests()
 
-// ========================================
-// Component State
-// ========================================
-
 const processingId = ref<number | null>(null)
-
-// ========================================
-// Computed
-// ========================================
 
 const requests = computed(() => agencyStore.leaveRequests.items)
 const loading = computed(() => agencyStore.leaveRequests.loading)
 const hasMore = computed(() => agencyStore.leaveRequests.hasMore)
-
-// ========================================
-// Event Handlers
-// ========================================
 
 async function handleApprove(request: AgencyLeaveRequest): Promise<void> {
   processingId.value = request.id
@@ -62,10 +34,6 @@ function handleLoadMore(): void {
   fetchLeaveRequests()
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(() => {
   fetchLeaveRequests(true)
 })
@@ -76,7 +44,6 @@ onMounted(() => {
     <NavAlt spacer back-to="/agency/my-agency">Leave Requests</NavAlt>
 
     <div class="px-3 pt-14 pb-24">
-      <!-- Loading State -->
       <div v-if="loading && requests.length === 0" class="space-y-3">
         <div v-for="i in 3" :key="i" class="animate-pulse">
           <div class="p-4 bg-elevated rounded-lg space-y-3">
@@ -92,7 +59,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Empty State -->
       <div
         v-else-if="!loading && requests.length === 0"
         class="flex flex-col items-center justify-center py-16 text-center"
@@ -106,14 +72,12 @@ onMounted(() => {
         </p>
       </div>
 
-      <!-- Requests List -->
       <div v-else class="space-y-3">
         <div
           v-for="request in requests"
           :key="request.id"
           class="bg-linear-to-bl to-neutral-950 rounded-lg border border-primary/30 relative overflow-hidden"
         >
-          <!-- User Info -->
           <NuxtLink
             :to="`/profile/${request.user?.signature}`"
             class="flex gap-2 p-2 border-b border-black shadow-lg shadow-primary-950/50"
@@ -129,7 +93,6 @@ onMounted(() => {
               <p class="font-semibold truncate">{{ request.user?.name }}</p>
               <div class="flex items-center gap-1">
                 <ProfileBadge :txt="request.user?.signature?.toString()" />
-                <!-- Request Date -->
                 <p class="text-xs text-muted">
                   Requested {{ formatAgencyDate(request.created_at, { includeTime: true }) }}
                 </p>
@@ -149,13 +112,11 @@ onMounted(() => {
 
           </NuxtLink>
 
-          <!-- Request Message -->
           <div class="p-2 bg-muted/20 rounded mb-3">
             <p v-if="request.message" class="text-sm italic">"{{ request.message }}"</p>
             <p v-else class="text-sm text-muted italic">No message provided</p>
           </div>
 
-          <!-- Actions -->
           <div v-if="request.can_be_processed" class="flex">
             <UButton
               color="success"
@@ -179,7 +140,6 @@ onMounted(() => {
 
         </div>
 
-        <!-- Load More -->
         <div v-if="hasMore" class="flex justify-center pt-4">
           <UButton
             variant="soft"
@@ -192,7 +152,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Error State -->
       <UAlert
         v-if="agencyStore.leaveRequests.error"
         color="error"

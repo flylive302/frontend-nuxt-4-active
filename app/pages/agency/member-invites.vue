@@ -1,44 +1,20 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { onMounted, ref, computed } from 'vue'
 import UserInviteDialog from '~/components/agency/UserInviteDialog.vue'
 import type { MinimalUser } from '~/types/user/bootstrap'
 
-// ========================================
-// Imports from Utils
-// ========================================
-
 import { formatAgencyDate, formatExpiryTime, getInvitationStatusColor } from '~/utils/agency-format'
-
-// ========================================
-// Page Configuration
-// ========================================
 
 definePageMeta({ 
   layout: 'alt',
   middleware: 'auth',
 })
 
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
-
 const agencyStore = useAgencyStore()
 const { sendInvitation, cancelInvitation, fetchSentInvitations } = useAgencyInvitations()
 
-// ========================================
-// Component State
-// ========================================
-
 const cancellingId = ref<number | null>(null)
 const showInviteDialog = ref(false)
-
-// ========================================
-// Computed
-// ========================================
 
 const invitations = computed(() => agencyStore.sentInvitations.items)
 const loading = computed(() => agencyStore.sentInvitations.loading)
@@ -51,10 +27,6 @@ const pendingInvitations = computed(() =>
 const historyInvitations = computed(() =>
   invitations.value.filter(i => i.status !== 'pending' || i.is_expired)
 )
-
-// ========================================
-// Event Handlers
-// ========================================
 
 async function handleCancel(invitationId: number): Promise<void> {
   cancellingId.value = invitationId
@@ -71,10 +43,6 @@ function handleLoadMore(): void {
   fetchSentInvitations()
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(() => {
   fetchSentInvitations(true)
 })
@@ -86,7 +54,6 @@ onMounted(() => {
 
     <div class="px-3 pt-14 pb-24">
 
-      <!-- Loading State -->
       <div v-if="loading && invitations.length === 0" class="space-y-3">
         <div v-for="i in 3" :key="i" class="animate-pulse">
           <div class="p-4 bg-elevated rounded-lg space-y-3">
@@ -101,7 +68,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Empty State -->
       <div
         v-else-if="!loading && invitations.length === 0"
         class="flex flex-col items-center justify-center py-16 text-center"
@@ -124,9 +90,7 @@ onMounted(() => {
         </UButton>
       </div>
 
-      <!-- Invitations List -->
       <div v-else class="space-y-6">
-        <!-- Pending -->
         <div v-if="pendingInvitations.length > 0">
           <h3 class="text-sm font-semibold text-muted uppercase tracking-wide mb-3">
             Pending ({{ pendingInvitations.length }})
@@ -167,7 +131,6 @@ onMounted(() => {
           </div>
         </div>
 
-        <!-- History -->
         <div v-if="historyInvitations.length > 0">
           <h3 class="text-sm font-semibold text-muted uppercase tracking-wide mb-3">
             History
@@ -202,7 +165,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Load More -->
       <div v-if="hasMore" class="flex justify-center pt-4">
         <UButton
           variant="soft"
@@ -214,7 +176,6 @@ onMounted(() => {
         </UButton>
       </div>
 
-      <!-- Error State -->
       <UAlert
         v-if="agencyStore.sentInvitations.error"
         color="error"
@@ -247,7 +208,6 @@ onMounted(() => {
       </BgGlass>
     </footer>
 
-    <!-- New Invite User Dialog -->
     <UserInviteDialog
       v-model:open="showInviteDialog"
       @select="handleInviteUser"

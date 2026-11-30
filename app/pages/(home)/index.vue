@@ -30,7 +30,7 @@ definePageMeta({
   // activated per-nav by the room/profile transition middleware — see main.css.
 })
 
-// ---- Optimization: delay room autoplay until after first paint (LCP); pause it off-screen
+// Optimization: delay room autoplay until after first paint (LCP); pause it off-screen
 const roomRef = ref<HTMLElement | null>(null)
 /** Embla snap index — LCP image must match the snapped slide, not always index 0 */
 const roomCarouselSnapIndex = ref(0)
@@ -40,13 +40,12 @@ const roomAutoplayAfterPaint = ref(false)
 // Changes exactly once (undefined → object, after first paint). It must NOT
 // also track visibility: `UCarousel` re-imports its plugins and `reInit`s
 // Embla twice on every change of this prop — on the scroll path. Off-screen
-// pausing goes through the plugin API instead (home-page-runtime-audit/1).
+// pausing goes through the plugin API instead.
 const roomAutoplay = computed(() =>
   roomAutoplayAfterPaint.value ? { delay: ROOM_AUTOPLAY_DELAY_MS } : undefined,
 )
 useCarouselInViewAutoplay(roomCarouselRef, roomRef)
 
-// ---- Room Logic
 const { fetchRooms } = useRoom()
 // Initial page-1 load goes through the cached BFF route; the infinite-scroll
 // continuation below uses `fetchRooms` (per-user, uncached). See
@@ -79,7 +78,7 @@ const liveOnly = computed<boolean>({
 // Per-filter key. Load-bearing, not tidiness: `getCachedData` hands back the
 // cached payload on first paint, so a single shared key would paint
 // All-country rooms under a highlighted country chip as soon as the filter
-// survives a mount (ticket 03 persists it) — with no refetch to correct it.
+// survives a mount — with no refetch to correct it.
 // The live flag is part of the key for the same reason.
 const roomsKey = computed(() => `home-rooms-${selectedCountry.value || 'all'}${liveOnly.value ? '-live' : ''}`)
 
@@ -98,10 +97,10 @@ const { data: roomsPayload, status: roomsStatus, error: roomsError, refresh: ref
     const live = liveOnly.value
     try {
       const res = await fetchCachedRooms(country, live)
-      // `fetchedAt` feeds the mount-time freshness check (home-room-feed/15).
+      // `fetchedAt` feeds the mount-time freshness check.
       return { country, liveOnly: live, res, fetchedAt: Date.now() }
     } catch (err) {
-      // home-room-feed/12: a page-1 429 blocks the grid's page 2+ fetcher too —
+      // a page-1 429 blocks the grid's page 2+ fetcher too —
       // both read the same store timestamp.
       if (isTooManyRequestsError(err)) {
         homeFeed.setRateLimitedUntil(rateLimitedUntilFromRetryAfter(getRetryAfterSeconds(err)))
@@ -157,7 +156,7 @@ const isFeedSettling = computed(() =>
 /** Skeleton on screen: a cold load, or a freshly tapped country still resolving. */
 const isFeedLoading = computed(() => (roomsStatus.value === 'pending' && !roomsPayload.value) || isFeedSettling.value)
 
-// boot-and-asset-delivery 04: the background animation download waits until the
+// the background animation download waits until the
 // feed has left the skeleton (rooms or the error card on screen).
 const { notifyHomeSettled } = useAssetDeliveryPolicy()
 watch(isFeedLoading, (loading) => {
@@ -235,12 +234,10 @@ const rateLimitSecondsRemaining = computed(() => {
   return remainingRateLimitSeconds(homeFeed.rateLimitedUntil)
 })
 
-/** Wording for the page-1 error state — distinct for a 429 vs. any other failure. */
 const roomsErrorMessage = computed(() =>
   roomsFetchErrorMessage(roomsError.value, rateLimitSecondsRemaining.value)
 )
 
-/** Wording for the grid's error slot — same classifier, same store-backed countdown. */
 function gridErrorMessage(error: unknown): string {
   return roomsFetchErrorMessage(error, rateLimitSecondsRemaining.value)
 }
@@ -343,7 +340,7 @@ onMounted(() => {
   // on its own, so refreshing here would be a second request for a payload
   // that is about to be thrown away.
   //
-  // home-room-feed/15: also skipped while the payload is fresher than
+  // also skipped while the payload is fresher than
   // `CACHE_TTL.HOME_ROOMS_PAYLOAD` — a cold load otherwise paid two identical
   // page-1 requests back to back on the app's most-hit endpoint.
   if (!countryWasReset && shouldRefreshRoomsOnMount(roomsPayload.value ?? null, Date.now())) void refreshRooms()
@@ -367,7 +364,7 @@ onMounted(() => {
 
 <template>
   <main>
-    <!-- Reserved-height box (home-page-runtime-audit/2). Each banner slide is
+    <!-- Reserved-height box. Each banner slide is
          3/4 of the width and its image is 3:1, so the strip is always exactly
          1/4 of the width tall. Reserving that here means the country filter
          and the LCP room carousel never move — not while the banners resolve,
@@ -378,7 +375,6 @@ onMounted(() => {
       <EventsBanners />
     </div>
 
-    <!-- Country Filter + Live chip -->
     <div class="flex items-start my-3">
       <HomeCountryFilter v-model="selectedCountry" :active-countries="activeCountries" class="min-w-0 flex-1" />
       <HomeLiveOnlyToggle v-model="liveOnly" class="mr-3" />
@@ -396,7 +392,7 @@ onMounted(() => {
       </div>
     </template>
 
-    <!-- home-room-feed/13: a failed page-1 load must look like a failure, not an
+    <!-- a failed page-1 load must look like a failure, not an
          empty feed. Visually distinct from both the skeleton above and the
          genuinely-empty grid below — real message, working retry. Neither the
          carousel nor InfiniteScroll mount here, so a page-1 429/5xx can never be
@@ -460,7 +456,7 @@ onMounted(() => {
               />
             </div>
           </template>
-          <!-- home-room-feed/12: page 2+ hitting a 429 propagates here instead of
+          <!-- page 2+ hitting a 429 propagates here instead of
                a silent empty page — worded distinctly from a generic failure. -->
           <template #error="{ error }">
             {{ gridErrorMessage(error) }}

@@ -41,7 +41,6 @@ const verifySchema = z.object({
 })
 type VerifyFormData = z.infer<typeof verifySchema>
 
-// Resend cooldown
 const cooldown = ref(0)
 let timer: ReturnType<typeof setInterval> | null = null
 
@@ -71,7 +70,7 @@ async function onSubmit(event: FormSubmitEvent<VerifyFormData>): Promise<void> {
 function onComplete(): void {
   // Nothing awaits this, so a rejection escapes as an unhandled rejection rather than
   // reaching `handleSubmit`'s catch — which is how a wrong OTP surfaced in Sentry as a
-  // hard error (JAVASCRIPT-VUE-5B). Terminate the chain here.
+  // hard error. Terminate the chain here.
   void formRef.value?.submit?.()?.catch((err: unknown) => {
     log.warn('Auto-submit of the verification code failed', err)
   })

@@ -1,23 +1,11 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { onMounted, computed } from 'vue'
 import { withImageKitTransform } from '~/utils/imagekit'
-
-// ========================================
-// Page Configuration
-// ========================================
 
 definePageMeta({ 
   layout: 'alt',
   middleware: 'auth',
 })
-
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
 
 const agencyStore = useAgencyStore()
 const router = useRouter()
@@ -27,20 +15,12 @@ const { fetchSentInvitations } = useAgencyInvitations()
 const { requestLeave, fetchLeaveRequests } = useAgencyLeaveRequests()
 const { cancelApplication } = useAgencyApplication()
 
-// ========================================
-// Component State
-// ========================================
-
 const showLeaveModal = ref(false)
 const showDissolveModal = ref(false)
 const showCancelModal = ref(false)
 const leaveReason = ref('')
 const dissolveConfirmName = ref('')
 const processing = ref(false)
-
-// ========================================
-// Computed
-// ========================================
 
 const agency = computed(() => agencyStore.userAgency.agency)
 const membership = computed(() => agencyStore.userAgency.membership)
@@ -56,10 +36,6 @@ const dissolveConfirmValid = computed(() =>
   dissolveConfirmName.value === agency.value?.name
 )
 
-// ========================================
-// Application Cancel / Resubmit — owner only
-// ========================================
-
 const canCancelApplication = computed(() =>
   isOwner.value && (agency.value?.can_cancel ?? agency.value?.status === 'pending')
 )
@@ -68,9 +44,7 @@ const canResubmitApplication = computed(() =>
   isOwner.value && (agency.value?.can_resubmit ?? (agency.value?.status === 'rejected' || agency.value?.status === 'cancelled'))
 )
 
-// ========================================
 // Leave Button — three states, driven only by server fields
-// ========================================
 
 const leaveRequestStatus = computed(() => membership.value?.leave_request_status ?? null)
 const canRequestLeave = computed(() => membership.value?.can_request_leave ?? true)
@@ -118,10 +92,6 @@ const agencyCoinReseller = computed(() => {
   }
 })
 
-// ========================================
-// Event Handlers
-// ========================================
-
 async function handleLeave(): Promise<void> {
   if (leaveButtonDisabled.value) return
 
@@ -164,10 +134,6 @@ function handleResubmit(): void {
   navigateTo('/agency/edit')
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(async () => {
   await fetchUserAgency()
   
@@ -177,7 +143,6 @@ onMounted(async () => {
     fetchLeaveRequests()
   }
   
-  // Redirect if user has no agency
   if (!agencyStore.userAgency.agency) {
     router.push('/agency/list')
   }
@@ -188,7 +153,6 @@ onMounted(async () => {
   <main>
     <NavAlt spacer back-to="/profile">My Agency</NavAlt>
 
-    <!-- Loading State -->
     <div v-if="loading" class="pt-14 px-3 space-y-2">
       <USkeleton class="h-16 rounded-lg" />
       <div class="flex gap-2">
@@ -197,7 +161,6 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- No Agency State -->
     <div
       v-else-if="!agency"
       class="pt-14 px-3 flex flex-col items-center justify-center py-16 text-center"
@@ -215,7 +178,6 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Agency Dashboard -->
     <template v-else>
       <div class="px-3 mt-14">
         <div class="py-3 bg-linear-to-bl to-neutral-950 border border-neutral-700 relative overflow-hidden rounded-lg">
@@ -226,27 +188,22 @@ onMounted(async () => {
                 class="w-full aspect-square object-cover col-span-2"
             />
 
-            <!-- Agency Info -->
             <div class="col-span-3 pr-3 my-auto space-y-1">
               <h1 class="text-xl font-bold drop-shadow-md">{{ agency.name }}</h1>
-              <!-- Status Badge -->
               <AgencyStatusBadge v-if="agency.status" :status="agency.status" class="absolute top-0 right-0" />
 
               <div class="flex items-center gap-2">
-                <!-- Country -->
                 <div class="flex items-center gap-2">
                   <CountryFlag :code="agency.country" class="size-6 rounded" />
                   <span class="text-sm text-muted">{{ agency.country }}</span>
                 </div>
 
-                <!-- Member Count -->
                 <div class="flex items-center gap-2">
                   <UIcon name="i-lucide-users" class="size-5" />
                   <span class="font-semibold">{{ agency.member_count || 0 }} members</span>
                 </div>
               </div>
 
-              <!-- Role Badge -->
               <AgencyRoleBadge v-if="isOwner" role="owner" />
 
               <div v-else-if="membership" class="flex items-center gap-2">
@@ -261,7 +218,6 @@ onMounted(async () => {
           </NuxtLink>
         </div>
 
-        <!-- Rejection Notice -->
         <UAlert
           v-if="agency.status === 'rejected' && agency.rejection_note"
           color="error"
@@ -272,7 +228,6 @@ onMounted(async () => {
           class="mx-3 mt-4"
         />
 
-        <!-- Cancelled Notice -->
         <UAlert
           v-if="agency.status === 'cancelled'"
           color="neutral"
@@ -283,10 +238,8 @@ onMounted(async () => {
           class="mx-3 mt-4"
         />
 
-        <!-- Navigation Menu -->
         <div class="mt-4 pb-24">
 
-          <!-- Owner/Admin Management Links -->
           <template v-if="isAdmin && isApproved">
             <SectionTitle class="mb-2">Agency Management</SectionTitle>
 
@@ -319,22 +272,12 @@ onMounted(async () => {
             />
           </template>
 
-          <!-- Owner-Only Settings -->
           <template v-if="isOwner">
             <div class="bg-primary/20 p-3 mt-4 rounded-xl">
               <h2>Agencies Reseller: {{agencyCoinReseller?.name}}</h2>
               <h2>ID: {{agencyCoinReseller?.signature}}</h2>
             </div>
 
-            <!-- Coin Reseller -->
-<!--            <EconomyChooseDefaultReseller-->
-<!--                agency-mode-->
-<!--                :initial-reseller="agencyCoinReseller"-->
-<!--                color="primary"-->
-<!--                class="mt-14"-->
-<!--            />-->
-
-            <!-- Edit & Resubmit Application -->
             <UButton
                 v-if="canResubmitApplication"
                 variant="soft"
@@ -346,7 +289,6 @@ onMounted(async () => {
               Edit & Submit Again
             </UButton>
 
-            <!-- Cancel Application -->
             <UButton
                 v-if="canCancelApplication"
                 variant="soft"
@@ -358,7 +300,6 @@ onMounted(async () => {
               Cancel Application
             </UButton>
 
-            <!-- Dissolve Agency -->
             <UButton
                 v-if="canDissolve"
                 variant="soft"
@@ -371,7 +312,6 @@ onMounted(async () => {
             </UButton>
           </template>
 
-          <!-- Member Actions -->
           <template v-if="!isOwner && membership">
             <UButton
                 variant="soft"
@@ -394,7 +334,6 @@ onMounted(async () => {
       </div>
     </template>
 
-    <!-- Leave Agency Modal -->
     <UModal
       v-model:open="showLeaveModal"
       title="Request to Leave?"
@@ -438,7 +377,6 @@ onMounted(async () => {
       </template>
     </UModal>
 
-    <!-- Dissolve Agency Modal -->
     <UModal 
       v-model:open="showDissolveModal"
       title="Dissolve Agency?"
@@ -487,7 +425,6 @@ onMounted(async () => {
       </template>
     </UModal>
 
-    <!-- Cancel Application Modal -->
     <UModal
       v-model:open="showCancelModal"
       title="Cancel Application?"

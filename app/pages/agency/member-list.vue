@@ -1,41 +1,21 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { onMounted } from 'vue'
 import type { AgencyMember, UserReference } from '~/types/agency/agency'
 import { formatAgencyDate } from '~/utils/agency-format'
-
-// ========================================
-// Page Configuration
-// ========================================
 
 definePageMeta({ 
   layout: 'alt',
   middleware: 'auth',
 })
 
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
-
 const agencyStore = useAgencyStore()
 const { fetchAgencyMembers } = useAgencyBrowsing()
 const { kickMember } = useAgencyAdmin()
-
-// ========================================
-// Component State
-// ========================================
 
 const kickingId = ref<number | null>(null)
 const showKickModal = ref(false)
 const selectedMember = ref<AgencyMember | null>(null)
 const kickReason = ref('')
-
-// ========================================
-// Computed
-// ========================================
 
 // A deleted account's membership can arrive without `user`; rendering it would
 // crash the whole page on `member.user.signature`.
@@ -48,20 +28,14 @@ const loading = computed(() => agencyStore.currentAgency.membersLoading)
 const hasMore = computed(() => agencyStore.currentAgency.membersHasMore)
 
 const canKick = (member: AgencyMember): boolean => {
-  // Owner can kick anyone except self
   if (agencyStore.isAgencyOwner) {
     return member.role !== 'owner'
   }
-  // Admin can kick members only
   if (agencyStore.isAgencyAdmin) {
     return member.role === 'member'
   }
   return false
 }
-
-// ========================================
-// Event Handlers
-// ========================================
 
 function handleShowKickModal(member: AgencyMember): void {
   selectedMember.value = member
@@ -85,10 +59,6 @@ function handleLoadMore(): void {
   }
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(async () => {
   if (agencyStore.userAgency.agency?.id) {
     await fetchAgencyMembers(agencyStore.userAgency.agency.id, true)
@@ -101,7 +71,6 @@ onMounted(async () => {
     <NavAlt spacer back-to="/agency/my-agency">Agency Members</NavAlt>
 
     <div class="px-3 pt-14 pb-24">
-      <!-- Loading State -->
       <div v-if="loading && members.length === 0" class="space-y-3">
         <div v-for="i in 5" :key="i" class="animate-pulse">
           <div class="flex gap-3 p-3 bg-muted rounded-lg">
@@ -114,7 +83,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Empty State -->
       <div
         v-else-if="!loading && members.length === 0"
         class="flex flex-col items-center justify-center py-16 text-center"
@@ -138,7 +106,6 @@ onMounted(async () => {
         </UButton>
       </div>
 
-      <!-- Members List -->
       <div v-else class="flex flex-col gap-3">
         <NuxtLink
           v-for="member in members"
@@ -146,11 +113,9 @@ onMounted(async () => {
           :to="`/profile/` + member.user.signature"
           class="p-3 bg-linear-to-bl to-neutral-950 border border-neutral-700 rounded-lg relative"
         >
-          <!-- Role Badge -->
           <AgencyRoleBadge :role="member.role" class="absolute top-0 right-0" />
 
           <div class="flex items-center gap-3">
-            <!-- Avatar -->
             <UserAvatar
               :img="member.user.avatar ?? undefined"
               :user-name="member.user.name"
@@ -158,7 +123,6 @@ onMounted(async () => {
               class="w-12 shrink-0"
             />
 
-            <!-- Info -->
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <p class="font-semibold truncate">{{ member.user.name }}</p>
@@ -174,7 +138,6 @@ onMounted(async () => {
 
           </div>
 
-          <!-- Actions -->
           <UButton
               v-if="canKick(member)"
                 variant="soft"
@@ -188,7 +151,6 @@ onMounted(async () => {
           </UButton>
         </NuxtLink>
 
-        <!-- Load More -->
         <div v-if="hasMore" class="flex justify-center pt-4">
           <UButton
             variant="soft"
@@ -202,7 +164,6 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Kick Member Modal -->
     <UModal
         v-model:open="showKickModal"
         title="Remove Member"

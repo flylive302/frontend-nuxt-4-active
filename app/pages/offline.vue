@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { ASSETS } from '~/constants/assets'
-// ========================================
-// Offline Page
-// ========================================
 
 // ⚠️ Reached on ONE path only (ADR 0026): a NATIVE cold boot with no network,
 // routed here by `plugins/connectivity.client.ts`. A mid-session drop shows the
@@ -17,18 +14,10 @@ definePageMeta({
   layout: false,
 })
 
-// ========================================
-// State
-// ========================================
-
 const isRetrying = ref(false)
 const { retryNow } = useConnectivityMonitor()
 const { probeHealth } = useConnectivityProbe()
 const connectivity = useConnectivityStore()
-
-// ========================================
-// Actions
-// ========================================
 
 async function handleRetry(): Promise<void> {
   isRetrying.value = true
@@ -49,7 +38,6 @@ async function handleRetry(): Promise<void> {
 
 <template>
   <div class="flex min-h-screen flex-col items-center justify-center bg-neutral-950 px-4">
-    <!-- Logo -->
     <div class="mb-8">
       <NuxtImg
         :src="ASSETS.LOGO_XL"
@@ -60,22 +48,18 @@ async function handleRetry(): Promise<void> {
       />
     </div>
 
-    <!-- Icon -->
     <div class="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-neutral-900">
       <UIcon name="i-heroicons-wifi" class="h-10 w-10 text-neutral-500" />
     </div>
 
-    <!-- Title -->
     <h1 class="mb-2 text-xl font-semibold text-white">
       You're Offline
     </h1>
 
-    <!-- Description -->
     <p class="mb-8 max-w-xs text-center text-sm text-neutral-400">
       Check your internet connection and try again. Your cached content is still available.
     </p>
 
-    <!-- Retry Button -->
     <UButton
       size="lg"
       color="primary"

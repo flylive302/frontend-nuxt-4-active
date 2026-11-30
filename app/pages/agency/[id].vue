@@ -1,16 +1,8 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { withImageKitTransform } from '~/utils/imagekit'
 import type { AgencyMember, UserReference } from '~/types/agency/agency'
-
-// ========================================
-// Page Configuration
-// ========================================
 
 definePageMeta({
   layout: 'alt',
@@ -18,29 +10,17 @@ definePageMeta({
   validate: route => /^\d+$/.test(String(route.params.id)),
 })
 
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
-
 const route = useRoute()
 const agencyStore = useAgencyStore()
 const { fetchAgencyById, fetchAgencyMembers } = useAgencyBrowsing()
 const { requestToJoin, cancelJoinRequest, fetchMyJoinRequests } = useAgencyJoinRequests()
 const { fetchUserAgency } = useAgencyMembership()
 
-// ========================================
-// Component State
-// ========================================
-
 const agencyId = computed(() => Number(route.params.id))
 const joiningAgency = ref(false)
 const cancellingRequest = ref(false)
 const joinMessage = ref('')
 const showJoinModal = ref(false)
-
-// ========================================
-// Computed
-// ========================================
 
 const agency = computed(() => agencyStore.currentAgency.agency)
 // A deleted account's membership can arrive without `user`; rendering it would
@@ -70,10 +50,6 @@ const hasPendingRequest = computed(() =>
 )
 
 
-// ========================================
-// Event Handlers
-// ========================================
-
 async function handleJoinRequest(): Promise<void> {
   joiningAgency.value = true
   const result = await requestToJoin(agencyId.value, { message: joinMessage.value || undefined })
@@ -95,14 +71,10 @@ function handleLoadMoreMembers(): void {
   fetchAgencyMembers(agencyId.value)
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(async () => {
   // These three are independent — the user's agency context does not gate
   // fetching the viewed agency. Awaiting them serially made the page wait on a
-  // full round-trip chain (Sentry: consecutive-HTTP on /agency/:id).
+  // full round-trip chain.
   await Promise.all([
     fetchUserAgency(),
     fetchAgencyById(agencyId.value),
@@ -122,14 +94,12 @@ onMounted(async () => {
   <main>
     <NavAlt spacer back-to="/agency/list">Agency</NavAlt>
 
-    <!-- Loading State -->
     <div v-if="loading" class="pt-14 px-3 space-y-2">
       <USkeleton class="h-48 rounded-lg" />
       <USkeleton class="h-6 rounded w-3/4 mx-auto" />
       <USkeleton class="h-4 rounded w-1/2 mx-auto" />
     </div>
 
-    <!-- Error State -->
     <div v-else-if="error" class="pt-14 px-3">
       <UAlert
         color="error"
@@ -139,41 +109,33 @@ onMounted(async () => {
       />
     </div>
 
-    <!-- Agency Content -->
     <template v-else-if="agency">
       <div class="px-3 mt-14">
         <div class="py-3 bg-linear-to-bl to-neutral-950 border border-neutral-700 relative overflow-hidden rounded-lg">
           <div class="grid grid-cols-5 gap-2 px-3">
-            <!-- Agency Logo -->
             <NuxtImg
               :src="withImageKitTransform(agency.logo || `https://api.dicebear.com/7.x/initials/svg?seed=${agency.name}`, { w: 256 })"
               :alt="agency.name"
               class="w-full aspect-square object-cover col-span-2"
             />
 
-            <!-- Agency Info -->
             <div class="col-span-3 my-auto space-y-1">
               <h1 class="text-xl font-bold drop-shadow-md">{{ agency.name }}</h1>
-              <!-- Status Badge -->
               <AgencyStatusBadge v-if="agency.status" class="absolute top-0 right-0" :status="agency.status" />
 
               <div class="flex items-center gap-2">
-                <!-- Country -->
                 <div class="flex items-center gap-2">
                   <CountryFlag :code="agency.country" class="size-6 rounded" />
                   <span class="text-white font-semibold">{{ agency.country }}</span>
                 </div>
 
-                <!-- Member Count -->
                 <div class="flex items-center gap-2">
                   <icon name="i-lucide-users" class="size-5" />
                   <span class="font-semibold">{{ agency.member_count || members.length }} Members</span>
                 </div>
               </div>
 
-              <!-- Join / Cancel Action -->
               <div v-if="!isOwnAgency && isApproved" class="mt-3">
-                <!-- Can Join -->
                 <UButton
                     v-if="canJoin" color="primary" size="xs" class="justify-center" icon="i-lucide-user-plus"
                     @click="() => { showJoinModal = true }"
@@ -182,7 +144,6 @@ onMounted(async () => {
                 </UButton>
               </div>
 
-              <!-- Navigate to Own Agency -->
               <UButton
                   v-if="isOwnAgency" color="neutral" variant="subtle" size="sm" class="justify-center mt-3"
                   icon="i-lucide-settings" to="/agency/my-agency"
@@ -194,12 +155,10 @@ onMounted(async () => {
         </div>
 
         <div v-if="!isOwnAgency" class="my-3 px-3">
-          <!-- Already a Member of Another Agency -->
           <UAlert
               v-if="agencyStore.isAgencyMember" color="warning" variant="subtle" icon="i-lucide-info"
               title="Already in an Agency" description="You must leave your current agency before joining another."
           />
-          <!-- Has Pending Request -->
           <div v-else-if="hasPendingRequest" class="space-y-2">
             <UAlert
                 color="info" variant="subtle" icon="i-lucide-clock" title="Request Pending"
@@ -216,9 +175,7 @@ onMounted(async () => {
 
         <div class="flex gap-2 w-full my-3">
 
-          <!-- Owner Info -->
           <NuxtLink v-if="agency.owner" :to="`/profile/` + agency.owner.signature" class="flex items-center p-2 bg-linear-to-bl to-neutral-950 border border-neutral-700 rounded-lg w-full relative overflow-hidden">
-            <!-- Role Badge -->
             <AgencyRoleBadge class="absolute top-0 right-0 z-0 p-1 " :role="`owner`" />
 
             <UserAvatar :img="agency.owner.avatar ?? undefined" :user-name="agency.owner.name" :animated="true" class="w-14" />
@@ -228,7 +185,6 @@ onMounted(async () => {
             </div>
           </NuxtLink>
 
-          <!-- Coin Reseller Info -->
           <NuxtLink v-if="agency.coin_reseller" :to="`/profile/` + agency.coin_reseller.signature" class="flex items-center p-2 bg-linear-to-bl to-neutral-950 border border-neutral-700 rounded-lg w-full relative overflow-hidden">
             <div class="absolute top-0 right-0 z-0 px-1.5 py-0.5 rounded text-xs font-semibold inline-flex items-center gap-1 shrink-0 bg-tertiary/30 text-tertiary">
               <Icon name="i-lucide-coins" />
@@ -244,7 +200,6 @@ onMounted(async () => {
           </NuxtLink>
         </div>
 
-        <!-- Members Section -->
         <SectionTitle class="mb-3">Agency Members</SectionTitle>
 
         <div class="flex flex-col gap-3">
@@ -260,7 +215,6 @@ onMounted(async () => {
                 :animated="true"
                 class="w-13"
             />
-            <!-- Role Badge -->
             <AgencyRoleBadge :role="member.role" class="absolute top-0 right-0" />
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2">
@@ -272,7 +226,6 @@ onMounted(async () => {
           </NuxtLink>
         </div>
 
-        <!-- Load More Members -->
         <div
             v-if="agencyStore.currentAgency.membersHasMore"
             class="flex justify-center pt-4"
@@ -287,7 +240,6 @@ onMounted(async () => {
           </UButton>
         </div>
 
-        <!-- Empty Members -->
         <div
             v-if="!agencyStore.currentAgency.membersLoading && members.length === 0"
             class="text-center py-8 text-muted"
@@ -298,7 +250,6 @@ onMounted(async () => {
       </div>
     </template>
 
-    <!-- Join Request Modal -->
     <UModal v-model:open="showJoinModal">
       <template #content>
         <div class="p-4 space-y-4">

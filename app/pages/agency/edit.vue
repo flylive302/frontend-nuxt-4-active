@@ -1,31 +1,15 @@
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import { onMounted, ref } from 'vue'
 import { navigateTo } from 'nuxt/app'
 import { ALLOWED_IMAGE_ACCEPT } from '~/types/asset/upload'
 import { canEditAgencyApplication, useAgencyApplicationForm } from '~/composables/agency/useAgencyApplicationForm'
-
-// ========================================
-// Page Configuration
-// ========================================
 
 definePageMeta({
   layout: 'alt',
   middleware: 'auth',
 })
 
-// ========================================
-// State
-// ========================================
-
 const ready = ref(false)
-
-// ========================================
-// Composables
-// ========================================
 
 const agencyStore = useAgencyStore()
 const { fetchUserAgency } = useAgencyMembership()
@@ -51,10 +35,6 @@ const {
   submit: onSubmit,
 } = useAgencyApplicationForm('edit')
 
-// ========================================
-// Lifecycle — route-level data loading
-// ========================================
-
 onMounted(async () => {
   if (!agencyStore.userAgency.agency) {
     await fetchUserAgency()
@@ -69,10 +49,6 @@ onMounted(async () => {
   prefillFromAgency(agency)
   ready.value = true
 })
-
-// ========================================
-// Helpers (template display only)
-// ========================================
 
 function getUploadStatusIcon(status: string): string {
   switch (status) {
@@ -98,7 +74,6 @@ function getUploadStatusColor(status: string): string {
     <NavAlt spacer back-to="/agency/my-agency">Edit Agency Application</NavAlt>
 
     <div class="px-3 py-14 pt-18 space-y-6">
-      <!-- Upload Progress Banner -->
       <div
         v-if="isUploading || currentStep === 'submitting'"
         class="fixed inset-x-0 top-12 z-50 bg-primary/90 text-white px-4 py-3"
@@ -121,7 +96,6 @@ function getUploadStatusColor(status: string): string {
       </div>
 
       <UForm :schema="pageSchema" :state="{ ...state, ...phone }" class="space-y-6 mt-14" @submit="onSubmit">
-        <!-- Agency Name -->
         <UFormField label="Agency Name" name="agencyName" required>
           <UInput
             v-model="state.agencyName"
@@ -134,7 +108,6 @@ function getUploadStatusColor(status: string): string {
           />
         </UFormField>
 
-        <!-- Country and Phone -->
         <FormsCountryPhoneInput
           v-model:country-code="phone.countryCode"
           v-model:dial-code="phone.dialCode"
@@ -142,14 +115,12 @@ function getUploadStatusColor(status: string): string {
           :disabled="processing"
         />
 
-        <!-- Address -->
         <UFormField label="Address" name="address" required>
           <UInput
 v-model="state.address" class="w-full" size="lg" icon="i-lucide-map-pin"
             placeholder="Add your current address" :disabled="processing" />
         </UFormField>
 
-        <!-- Logo Upload -->
         <UFormField label="Add a Logo for your Agency" name="logo" required>
           <template #hint>
             <div class="flex items-center gap-1.5">
@@ -184,7 +155,6 @@ v-model="state.address" class="w-full" size="lg" icon="i-lucide-map-pin"
           />
         </UFormField>
 
-        <!-- ID Card Front -->
         <UFormField label="Upload the front Side of your ID Card" name="idCardFront" required>
           <template #hint>
             <div class="flex items-center gap-1.5">
@@ -219,7 +189,6 @@ v-model="state.address" class="w-full" size="lg" icon="i-lucide-map-pin"
           />
         </UFormField>
 
-        <!-- ID Card Back -->
         <UFormField label="Upload the Back Side of your ID Card" name="idCardBack" required>
           <template #hint>
             <div class="flex items-center gap-1.5">
@@ -254,10 +223,8 @@ v-model="state.address" class="w-full" size="lg" icon="i-lucide-map-pin"
           />
         </UFormField>
 
-        <!-- Default Reseller -->
         <EconomyChooseDefaultReseller v-model="coinResellerId" color="primary" />
 
-        <!-- Submit Button -->
         <UButton
           type="submit"
           size="xl"

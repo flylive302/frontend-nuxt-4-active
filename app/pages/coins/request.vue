@@ -9,15 +9,9 @@ definePageMeta({
   middleware: 'auth'
 })
 
-// ========================================
-// Constants
-// ========================================
 // Platform never changes at runtime — read the bridge once.
 const hasNativeStore = storeFor() !== null
 
-// ========================================
-// Composables
-// ========================================
 const balanceStore = useBalanceStore()
 const authStore = useAuthStore()
 // Web: recharge-portal link, no coin-request UI. iOS: in-store packs only
@@ -26,13 +20,10 @@ const authStore = useAuthStore()
 const { showCoinRequests, showRechargePortal } = useCoinRequestVisibility()
 const { syncUser } = useUserSync()
 
-// ========================================
-// Data Load
-// ========================================
 // The native catalog load is owned by `EconomyBuyCoinsPanel` (mounted
 // unconditionally on native below), which also resolves `catalogDisabled`.
 onMounted(() => {
-  // balance is in-memory (lucky-tap-balance-store); refresh from server on open so a money page never shows a stale number.
+  // balance is in-memory; refresh from server on open so a money page never shows a stale number.
   void syncUser()
 })
 

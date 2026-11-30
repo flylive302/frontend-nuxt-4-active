@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// ========================================
-// My Agency Income — run-centric
-// ========================================
 // Route binding + load only. One overview call on mount, one detail call per
 // run switch (cached for the visit). Access: current agency member OR has at
 // least one run; everyone else sees "Agency Members Only".
@@ -57,14 +54,12 @@ onMounted(async () => {
   <main>
     <NavAlt color="tertiary" back-to="/profile">My Agency Income</NavAlt>
 
-    <!-- First load -->
     <div v-if="!isLoaded" class="px-3 py-14 space-y-4">
       <USkeleton class="h-20 rounded-lg" />
       <USkeleton class="h-10 rounded-lg" />
       <AgencyIncomeRunViewSkeleton />
     </div>
 
-    <!-- Never a member, no runs -->
     <div v-else-if="!canViewIncome" class="px-3 py-14 text-center">
       <UIcon name="i-lucide-building-2" class="size-16 text-muted mb-4" />
       <h2 class="text-lg font-semibold mb-2">Agency Members Only</h2>
@@ -76,7 +71,6 @@ onMounted(async () => {
       </UButton>
     </div>
 
-    <!-- Income Dashboard -->
     <div v-else class="px-3 my-28 space-y-4">
       <AgencyIncomeLifetimeStrip
           :lifetime="overview?.lifetime ?? null"
@@ -95,7 +89,6 @@ onMounted(async () => {
 
       <AgencyIncomeUnclaimedBanner :count="overview?.unclaimed_runs_count ?? 0" />
 
-      <!-- Member with no active run -->
       <div
           v-if="isAgencyMember && overview && overview.active_run_id === null"
           class="text-center py-4 bg-elevated rounded-lg"
@@ -114,7 +107,6 @@ onMounted(async () => {
 
         <AgencyIncomeInProgressNote v-if="incomeStore.isSelectedRunActive" />
 
-        <!-- Selected run -->
         <AgencyIncomeRunViewSkeleton v-if="incomeStore.isSelectedRunLoading" />
 
         <section v-else-if="run" class="space-y-4">
@@ -156,7 +148,6 @@ onMounted(async () => {
         </div>
       </template>
 
-      <!-- Error State -->
       <UAlert
         v-if="incomeStore.error"
         color="error"
@@ -166,7 +157,6 @@ onMounted(async () => {
       />
     </div>
 
-    <!-- Page-gated agency-milestone celebration -->
     <EventsIncomeTargetModal
       :open="milestoneModal !== null"
       :modal="milestoneModal"
