@@ -1,10 +1,3 @@
-// ========================================
-// Reporting Composable
-// ========================================
-// Role: Action — submit a content/user report.
-// Pipeline: EXECUTE (POST /reports) → REACT (toast feedback).
-// Components call submitReport(); they never touch useApi directly.
-
 import { createLogger } from '~/utils/logger'
 
 export type ReportableType = 'user' | 'message' | 'room'
@@ -29,10 +22,6 @@ export function useReporting() {
   const toast = useToast()
   const log = createLogger('[Reporting]')
 
-  /**
-   * Submit a report. Returns true on success, false on failure.
-   * Surfaces success/error feedback via toast (REACT).
-   */
   async function submitReport(payload: SubmitReportPayload): Promise<boolean> {
     // EXECUTE
     try {

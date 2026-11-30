@@ -1,8 +1,3 @@
-// ========================================
-// User Blocking Composable
-// ========================================
-// Role: Action — profile-level user block/unblock + list fetch.
-// Pipeline: GATE (no self-block) → EXECUTE (api) → REACT (store + toast).
 // Distinct from `useRoomBlocking` (room-scoped, duration-based kick/block).
 // This is the Apple-1.2 "block a user" feature: once blocked, that user's
 // chat lines are hidden for the blocker everywhere (see useUserBlocksStore).
@@ -38,7 +33,6 @@ export function useUserBlocking() {
   const authStore = useAuthStore()
 
   /**
-   * Fetch the full blocked-users list (paged) and replace the store's set.
    * Fire-and-forget friendly — swallows errors (REACT-only failure, no
    * user-facing feedback needed for a background bootstrap fetch).
    */
@@ -65,11 +59,8 @@ export function useUserBlocking() {
     }
   }
 
-  /**
-   * Block a user. Returns true on success.
-   */
   async function blockUser(userId: number): Promise<boolean> {
-    // GATE: no self-block
+    // GATE
     if (userId === authStore.user?.id) {
       log.warn('Ignored attempt to self-block')
       return false
@@ -94,9 +85,6 @@ export function useUserBlocking() {
     }
   }
 
-  /**
-   * Unblock a user. Returns true on success.
-   */
   async function unblockUser(userId: number): Promise<boolean> {
     // EXECUTE
     try {

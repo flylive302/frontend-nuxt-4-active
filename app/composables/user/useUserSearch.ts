@@ -1,13 +1,5 @@
-// ========================================
-// User Search Composable
-// ========================================
-
 import { ref } from 'vue'
 import type { MinimalUser } from '~/types/user/bootstrap'
-
-// ========================================
-// Types
-// ========================================
 
 export interface SearchUsersParams {
   search: string
@@ -25,26 +17,14 @@ export interface UserSearchResult {
   }
 }
 
-// ========================================
-// Composable
-// ========================================
-
 export function useUserSearch() {
   const { api, normalizeError } = useApi()
-
-  // ========================================
-  // State
-  // ========================================
 
   const users = ref<MinimalUser[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
   const hasMore = ref(false)
   const cursor = ref<string | null>(null)
-
-  // ========================================
-  // Actions
-  // ========================================
 
   /**
    * Search for users by Signature.
@@ -53,10 +33,6 @@ export function useUserSearch() {
    */
   async function searchUsers(query: string, reset = true): Promise<void> {
     // Allow empty query to fetch "default" or "recent" users if backend supports it
-    // if (!query.trim()) {
-    //   users.value = []
-    //   return
-    // }
 
     if (reset) {
       users.value = []
@@ -122,7 +98,6 @@ export function useUserSearch() {
   }
 
   /**
-   * Load the next page of results for the current query.
    * @param query - The current search query
    */
   async function loadMore(query: string): Promise<void> {

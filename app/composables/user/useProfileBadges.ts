@@ -1,7 +1,3 @@
-// ========================================
-// Profile Badges Composable
-// ========================================
-
 import type { Badge } from '~/types/progression/badge'
 import { createLogger } from '~/utils/logger'
 
@@ -17,21 +13,10 @@ const log = createLogger('[useProfileBadges]')
 export function useProfileBadges(signature: MaybeRefOrGetter<string>) {
   const { api } = useApi()
 
-  // ========================================
-  // State
-  // ========================================
-
   const items = ref<Badge[]>([])
   const loading = ref(false)
   const loaded = ref(false)
 
-  // ========================================
-  // Actions
-  // ========================================
-
-  /**
-   * Fetch the user's active badges once (called on tab activation).
-   */
   async function ensureLoaded(): Promise<void> {
     // GATE
     const sig = toValue(signature)
@@ -53,9 +38,6 @@ export function useProfileBadges(signature: MaybeRefOrGetter<string>) {
     }
   }
 
-  /**
-   * Reset state (on signature change).
-   */
   function reset(): void {
     items.value = []
     loading.value = false

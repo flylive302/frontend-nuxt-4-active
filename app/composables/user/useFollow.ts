@@ -1,17 +1,7 @@
-// ========================================
-// Follow Composable
-// ========================================
-// Manages follow/unfollow toggle with optimistic UI.
-// Follows GATE → EXECUTE → REACT pipeline per ARCHITECTURE.md.
-
 import type { UserProfile } from '~/types/user/user-profile'
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useFollow]')
-
-// ========================================
-// Types
-// ========================================
 
 interface FollowStatusResponse {
   status: 'success'
@@ -22,7 +12,6 @@ interface FollowStatusResponse {
   }
 }
 
-/** Follow-status shape a caller may seed in from an already-fetched list row. */
 export interface FollowStatusSeed {
   is_following: boolean
   is_followed_by: boolean
@@ -39,13 +28,7 @@ export interface UseFollowOptions {
   initialStatus?: MaybeRefOrGetter<FollowStatusSeed | null>
 }
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Composable for follow/unfollow operations with optimistic UI.
- *
  * @param targetUserId - Reactive getter for the target user's ID
  * @param profileRef - Optional writable ref to the profile for optimistic count updates
  * @param options - Optional seed to avoid the per-user `/follow-status` fetch
@@ -56,58 +39,30 @@ export function useFollow(
   profileRef?: Ref<UserProfile | null>,
   options?: UseFollowOptions,
 ) {
-  // ========================================
-  // Dependencies
-  // ========================================
-
   const { api, normalizeError } = useApi()
   const authStore = useAuthStore()
   const toast = useToast()
-
-  // ========================================
-  // State
-  // ========================================
 
   const isFollowing = ref(false)
   const isFollowedBy = ref(false)
   const isToggling = ref(false)
   const statusLoaded = ref(false)
 
-  // ========================================
-  // Computed
-  // ========================================
-
-  /**
-   * Whether the profile belongs to the authenticated user (self-follow guard).
-   */
   const isSelf = computed(() => {
     const id = toValue(targetUserId)
     return id !== null && authStore.user?.id === id
   })
 
-  /**
-   * Button label based on current state.
-   */
   const buttonLabel = computed(() => {
     if (isFollowing.value) return 'Following'
     if (isFollowedBy.value) return 'Follow Back'
     return 'Follow'
   })
 
-  /**
-   * Button icon based on current state.
-   */
   const buttonIcon = computed(() => {
     return isFollowing.value ? 'i-lucide-user-check' : 'i-lucide-user-plus'
   })
 
-  // ========================================
-  // Actions
-  // ========================================
-
-  /**
-   * Fetch current follow status from server.
-   */
   async function fetchStatus(): Promise<void> {
     const id = toValue(targetUserId)
     if (!id || isSelf.value) return
@@ -128,26 +83,18 @@ export function useFollow(
     }
   }
 
-  /**
-   * Toggle follow/unfollow with optimistic UI.
-   *
-   * GATE:    Prevent self-follow, prevent concurrent toggles
-   * EXECUTE: Optimistic flip → API call → revert on failure
-   * REACT:   Toast on error, update profile counts
-   */
   async function toggleFollow(): Promise<void> {
     const id = toValue(targetUserId)
 
-    // ── GATE ──
+    // GATE
     if (!id || isSelf.value || isToggling.value) return
 
     isToggling.value = true
     const wasFollowing = isFollowing.value
 
-    // ── EXECUTE (optimistic) ──
+    // EXECUTE (optimistic)
     isFollowing.value = !wasFollowing
 
-    // Optimistically adjust profile count and authenticated user following count
     if (profileRef?.value) {
       profileRef.value = {
         ...profileRef.value,
@@ -163,16 +110,13 @@ export function useFollow(
 
     try {
       if (wasFollowing) {
-        // Unfollow
         await api(`/users/${id}/follow`, { method: 'DELETE' })
       }
       else {
-        // Follow
         await api(`/users/${id}/follow`, { method: 'POST' })
       }
     }
     catch (err) {
-      // ── REVERT on failure ──
       isFollowing.value = wasFollowing
 
       if (profileRef?.value) {
@@ -189,7 +133,7 @@ export function useFollow(
         authStore.decrementFollowing()
       }
 
-      // ── REACT (error) ──
+      // REACT
       const normalized = normalizeError(err)
       toast.add({
         title: wasFollowing ? 'Unfollow failed' : 'Follow failed',
@@ -201,10 +145,6 @@ export function useFollow(
       isToggling.value = false
     }
   }
-
-  // ========================================
-  // Seed / auto-fetch on target change
-  // ========================================
 
   const initialStatus = options?.initialStatus
 
@@ -240,7 +180,6 @@ export function useFollow(
     () => toValue(targetUserId),
     (newId, oldId) => {
       if (newId && newId !== oldId) {
-        // Reset state
         isFollowing.value = false
         isFollowedBy.value = false
         statusLoaded.value = false
@@ -260,23 +199,16 @@ export function useFollow(
     })
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     isFollowing: readonly(isFollowing),
     isFollowedBy: readonly(isFollowedBy),
     isToggling: readonly(isToggling),
     statusLoaded: readonly(statusLoaded),
 
-    // Computed
     isSelf,
     buttonLabel,
     buttonIcon,
 
-    // Actions
     toggleFollow,
     fetchStatus,
   }

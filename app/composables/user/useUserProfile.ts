@@ -1,7 +1,3 @@
-// ========================================
-// User Profile Composable
-// ========================================
-
 import type {
   UserProfile,
   ProfileGiftReceived,
@@ -13,21 +9,12 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useUserProfile]')
 
-// ========================================
-// Types
-// ========================================
-
 interface UseUserProfileOptions {
   /** Number of gifts per pagination page */
   perPage?: number
 }
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Self-contained composable for fetching and managing user profile data.
  * Uses local reactive state (no global store) for optimal memory management.
  *
  * @param signature - Reactive getter for the user's signature
@@ -47,15 +34,7 @@ export function useUserProfile(
   const { api, normalizeError } = useApi()
   const { getLevelFromXp } = useLevelLookup()
 
-  // ========================================
-  // Configuration
-  // ========================================
-
   const { perPage = 20 } = options
-
-  // ========================================
-  // Local Reactive State
-  // ========================================
 
   const profile = ref<UserProfile | null>(null)
   const loading = ref(false)
@@ -67,31 +46,15 @@ export function useUserProfile(
   const giftsHasMore = ref(true)
   const additionalGifts = ref<ProfileGiftReceived[]>([])
 
-  // ========================================
-  // Computed
-  // ========================================
-
-  /**
-   * All gifts: initial gifts from profile + paginated gifts.
-   */
   const allGifts = computed<ProfileGiftReceived[]>(() => [
     ...(profile.value?.gifts_received ?? []),
     ...additionalGifts.value,
   ])
 
-  /**
-   * Whether the profile has been loaded successfully.
-   */
   const hasProfile = computed(() => profile.value !== null)
 
-  /**
-   * Whether the user belongs to an agency.
-   */
   const hasAgency = computed(() => profile.value?.agency != null)
 
-  /**
-   * Whether the user has a room.
-   */
   const hasRoom = computed(() => profile.value?.room_id != null)
 
   // Level info is derived, not stored: `getLevelFromXp` reads the bootstrap
@@ -105,13 +68,11 @@ export function useUserProfile(
   )
 
   /**
-   * Wealth badge image URL from computed level info.
-   *
    * ⚠️ Deliberately the raw URL (the documented exception to "catalog pictures go through
-   * `~/utils/imagekit`", boot-and-asset-delivery 05): `pages/profile/[UserSignature].vue`
+   * `~/utils/imagekit`"): `pages/profile/[UserSignature].vue`
    * paints it at `w-7/12` (~240 CSS px), which needs the native file (512 px wide for level 1).
    * A smaller `w-` is visibly blurry (a baked w-48 was shipped and reviewed as such), and a
-   * larger one makes ImageKit UPSCALE — more bytes, no sharpness. Measured 2026-09-26: native
+   * larger one makes ImageKit UPSCALE — more bytes, no sharpness. Measured: native
    * 110.7 KB vs w-512 106.3 KB, so a transform buys nothing here. Cut bytes by re-authoring
    * the animated art (20 frames dominate), not by under-sizing the request.
    */
@@ -126,29 +87,12 @@ export function useUserProfile(
     charmLevelInfo.value?.badge?.image_url ?? DEFAULT_CHARM_BADGE
   )
 
-  /**
-   * Wealth level number.
-   */
   const wealthLevel = computed(() => wealthLevelInfo.value?.level ?? 0)
 
-  /**
-   * Charm level number.
-   */
   const charmLevel = computed(() => charmLevelInfo.value?.level ?? 0)
 
-  /**
-   * Equipped badges from profile (other user's public profile data).
-   */
   const equippedBadges = computed<EquippedBadge[]>(() => profile.value?.equipped_badges ?? [])
 
-  // ========================================
-  // Actions
-  // ========================================
-
-  /**
-   * Fetch user profile by signature.
-   * Resets all state before fetching.
-   */
   async function fetchProfile(): Promise<void> {
     const sig = toValue(signature)
     if (!sig) {
@@ -156,7 +100,6 @@ export function useUserProfile(
       return
     }
 
-    // Reset state
     loading.value = true
     error.value = null
     profile.value = null
@@ -182,9 +125,6 @@ export function useUserProfile(
     }
   }
 
-  /**
-   * Fetch more gifts with cursor pagination.
-   */
   async function fetchMoreGifts(): Promise<void> {
     const sig = toValue(signature)
     if (!sig || giftsLoading.value || !giftsHasMore.value) return
@@ -213,9 +153,6 @@ export function useUserProfile(
     }
   }
 
-  /**
-   * Reset all state to initial values.
-   */
   function resetProfile(): void {
     profile.value = null
     loading.value = false
@@ -225,10 +162,6 @@ export function useUserProfile(
     giftsHasMore.value = true
     giftsLoading.value = false
   }
-
-  // ========================================
-  // Auto-fetch on signature change
-  // ========================================
 
   watch(
     () => toValue(signature),
@@ -240,36 +173,26 @@ export function useUserProfile(
     { immediate: true }
   )
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State (readonly to prevent external mutation)
     profile: readonly(profile),
     loading: readonly(loading),
     error: readonly(error),
 
-    // Computed
     hasProfile,
     hasAgency,
     hasRoom,
     allGifts,
 
-    // Level info
     wealthLevel,
     charmLevel,
     wealthBadgeSrc,
     charmBadgeSrc,
 
-    // Equipped badges
     equippedBadges,
 
-    // Gifts pagination
     giftsLoading: readonly(giftsLoading),
     giftsHasMore: readonly(giftsHasMore),
 
-    // Actions
     fetchProfile,
     fetchMoreGifts,
     resetProfile,

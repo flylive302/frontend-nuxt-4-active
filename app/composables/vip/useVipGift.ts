@@ -1,48 +1,20 @@
-// ========================================
-// Imports & Types
-// ========================================
 import type { MinimalUser } from '~/types/user/bootstrap'
 import { useApi } from '../shared/useApi'
-
-// ========================================
-// Types
-// ========================================
 
 interface FollowListResponse {
   success: boolean
   data: MinimalUser[]
 }
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for VIP gift flow.
- * Manages follower/following list fetching and recipient selection.
- */
 export function useVipGift() {
-  // ========================================
-  // Composables / Dependencies
-  // ========================================
   const { api, normalizeError } = useApi()
 
-  // ========================================
-  // State
-  // ========================================
   const isModalOpen = ref(false)
   const recipients = ref<MinimalUser[]>([])
   const selectedRecipient = ref<MinimalUser | null>(null)
   const isLoading = ref(false)
   const searchQuery = ref('')
 
-  // ========================================
-  // Computed
-  // ========================================
-
-  /**
-   * Filtered recipients based on search query.
-   */
   const filteredRecipients = computed(() => {
     const query = searchQuery.value.toLowerCase().trim()
     if (!query) return recipients.value
@@ -54,13 +26,6 @@ export function useVipGift() {
     )
   })
 
-  // ========================================
-  // API Methods
-  // ========================================
-
-  /**
-   * Fetch followers and followings for VIP gifting.
-   */
   async function fetchRecipients(): Promise<void> {
     isLoading.value = true
 
@@ -70,7 +35,6 @@ export function useVipGift() {
         api<FollowListResponse>('/user/followings'),
       ])
 
-      // Merge and deduplicate by user ID
       const userMap = new Map<number, MinimalUser>()
       for (const user of [...followers.data, ...followings.data]) {
         userMap.set(user.id, user)
@@ -82,13 +46,6 @@ export function useVipGift() {
     }
   }
 
-  // ========================================
-  // Actions
-  // ========================================
-
-  /**
-   * Open the gift modal and load recipients.
-   */
   async function openModal(): Promise<void> {
     isModalOpen.value = true
     selectedRecipient.value = null
@@ -99,25 +56,16 @@ export function useVipGift() {
     }
   }
 
-  /**
-   * Close the gift modal.
-   */
   function closeModal(): void {
     isModalOpen.value = false
     selectedRecipient.value = null
     searchQuery.value = ''
   }
 
-  /**
-   * Select a recipient for VIP gifting.
-   */
   function selectRecipient(user: MinimalUser): void {
     selectedRecipient.value = user
   }
 
-  // ========================================
-  // Return
-  // ========================================
   return {
     isModalOpen,
     recipients,

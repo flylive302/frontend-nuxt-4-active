@@ -1,7 +1,3 @@
-// ========================================
-// Following Data Composable
-// ========================================
-// Role: Data/Query — fetches ranked following list for home page carousel.
 // No store needed — data flows via useAsyncData → props.
 
 /**
@@ -17,8 +13,6 @@ export interface FollowingCard {
 }
 
 /**
- * Data composable for the ranked following carousel.
- *
  * Provides a single fetch function that returns the authenticated
  * user's followed users ranked by wealth_xp + charm_xp + followers_count.
  */

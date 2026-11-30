@@ -1,11 +1,3 @@
-// ========================================
-// Cursor User List Composable
-// ========================================
-// Role: Orchestrator (GATE → EXECUTE → REACT) generic over any cursor-paginated
-// user list (followers, following, visitors, ...). Holds items/loading/cursor
-// state + infinite-scroll wiring; the page supplies the fetchPage fn and reacts
-// to 403 (restricted) vs other errors via the onError callback.
-
 import { useInfiniteScroll } from '@vueuse/core'
 
 export interface CursorPage<T> {
@@ -28,7 +20,6 @@ export function useCursorUserList<T extends { id: number }>(
   const containerRef = ref<HTMLElement | null>(null)
 
   /**
-   * Load the next page (or reset + load the first page).
    * onError is called for any non-403 failure so the page can toast with its
    * own copy ("Failed to load followers" vs "Failed to load viewers", etc).
    */

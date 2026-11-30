@@ -1,7 +1,4 @@
 /**
- * VAP Player Composable
- *
- * Manages VAP alpha-video playback with lifecycle hooks and completion events.
  * Mirrors useSvgaPlayer.ts — same API shape for consistency.
  *
  * @see useVapPlayer for SVGA equivalent
@@ -37,7 +34,6 @@ export function useVapPlayer(
   canvas: Ref<HTMLCanvasElement | null>,
   options: UseVapPlayerOptions,
 ) {
-  // SSR guard
   if (!import.meta.client) {
     return {
       player: ref(null),
@@ -58,19 +54,14 @@ export function useVapPlayer(
   /** Guard flag — prevents stale async loads from assigning to unmounted components */
   let isDestroyed = false
 
-  /**
-   * Load and initialize the VAP player
-   */
   const load = async () => {
     if (!canvas.value || isDestroyed) return
 
-    // Defensive check — ensure name ref has a value
     const animationName = options.name?.value
     if (!animationName) {
       return
     }
 
-    // Cleanup existing player
     player.value?.destroy()
 
     // Increment playback ID to invalidate any pending callbacks
@@ -133,9 +124,6 @@ export function useVapPlayer(
     }
   }
 
-  /**
-   * Restart the animation from the beginning
-   */
   function restart() {
     if (player.value) {
       // Increment playback ID to invalidate any pending onEnd callbacks
@@ -151,9 +139,6 @@ export function useVapPlayer(
     }
   }
 
-  /**
-   * Stop the animation
-   */
   function stop() {
     player.value?.stop()
     isPlaying.value = false
@@ -181,16 +166,13 @@ export function useVapPlayer(
       })
     : null
 
-  // Watch for option changes and reload
   watch(
     [options.name, options.loop ?? ref(), options.autoplay ?? ref()],
     load,
   )
 
-  // Initialize on mount
   onMounted(load)
 
-  // Cleanup on unmount
   onBeforeUnmount(() => {
     isDestroyed = true
     if (registryId !== null) motionPauseRegistry.unregister(registryId)

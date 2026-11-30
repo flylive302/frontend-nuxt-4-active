@@ -1,14 +1,9 @@
-// ========================================
-// Profile Props Composable
-// ========================================
-
 import type { ProfilePropItem } from '~/types/user/user-profile'
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useProfileProps]')
 
 interface UseProfilePropsOptions {
-  /** Number of props per pagination page */
   perPage?: number
 }
 
@@ -27,23 +22,12 @@ export function useProfileProps(
   const { api } = useApi()
   const { perPage = 20 } = options
 
-  // ========================================
-  // State
-  // ========================================
-
   const items = ref<ProfilePropItem[]>([])
   const loading = ref(false)
   const hasMore = ref(true)
   const loaded = ref(false)
   const cursor = ref<string | null>(null)
 
-  // ========================================
-  // Actions
-  // ========================================
-
-  /**
-   * Fetch the next page of props.
-   */
   async function fetchMore(): Promise<void> {
     // GATE
     const sig = toValue(signature)
@@ -75,17 +59,11 @@ export function useProfileProps(
     }
   }
 
-  /**
-   * Fetch the first page once (called on tab activation).
-   */
   async function ensureLoaded(): Promise<void> {
     if (loaded.value || loading.value) return
     await fetchMore()
   }
 
-  /**
-   * Reset pagination state (on signature change).
-   */
   function reset(): void {
     items.value = []
     loading.value = false

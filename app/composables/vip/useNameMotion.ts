@@ -1,6 +1,4 @@
 /**
- * useNameMotion (android-client-performance/17 fix 3)
- *
  * Whether name motion (the VIP name glint and scrolling name/badge marquees)
  * runs on this device right now: device tier × the user's "Names" switch
  * (`stores/fxPreferences.ts`, tier cut in `utils/fx-tier-defaults.ts` —
@@ -12,7 +10,6 @@ import { computed } from 'vue'
 export function useNameMotion() {
   const fxPrefs = useFxPreferencesStore()
 
-  /** Whether names may animate (glint + marquees) on this device right now. */
   const nameMotionEnabled = computed(() => fxPrefs.nameMotionEnabled)
 
   /**

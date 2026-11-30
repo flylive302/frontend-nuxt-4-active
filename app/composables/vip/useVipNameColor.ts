@@ -1,16 +1,8 @@
 import { VIP_GLINT_MIN_CHROMA, VIP_GLINT_MIN_LIGHTNESS } from '~/constants/vip'
 import { glintColour } from '~/utils/vip-glint'
 
-// ========================================
-// State
-// ========================================
-
 /** Raw backend hex → glint hex. A handful of entries (one per VIP colour). */
 const glintByHex = new Map<string, string>()
-
-// ========================================
-// Composable
-// ========================================
 
 /**
  * Resolve the VIP accent colour for a level — the colour of the glint that

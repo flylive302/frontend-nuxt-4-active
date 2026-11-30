@@ -1,6 +1,4 @@
 /**
- * useVipGlint
- *
  * State for the VIP name glint shared by `<VipName>` and `<MarqueeName>`:
  * the accent colour, whether the glint should be mounted right now, and the
  * CSS variables that drive it (markup + keyframes: `assets/css/main.css`

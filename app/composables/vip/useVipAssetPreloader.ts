@@ -1,13 +1,6 @@
 /**
- * VIP Asset Preloader Composable
- *
- * Progressively preloads all VIP-level animation assets into their
- * respective plugin caches (SVGA plugin for .svga, VAP plugin for .mp4).
- *
  * Reads asset URLs from bootstrapStore.vipLevels so the URLs stay in
  * sync with the backend without a separate constants block.
- *
- * Priority order: active level → adjacent levels → remaining.
  */
 import type { VipLevel } from '~/types/vip/vip-level'
 import type { SvgaPlugin } from '~/types/asset/svga'
@@ -17,26 +10,13 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[VipAssetPreloader]')
 
-// ========================================
-// Types
-// ========================================
-
 interface UseVipAssetPreloaderReturn {
-  /** Whether preloading is still in progress */
   isPreloading: Readonly<Ref<boolean>>
-  /** Number of assets preloaded so far */
   preloadedCount: Readonly<Ref<number>>
-  /** Total number of assets to preload */
   totalCount: Readonly<Ref<number>>
 }
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Preload all VIP animation assets into their respective plugin caches.
- *
  * For each VIP level, preloads:
  * - card_animated_url: .svga → SVGA plugin cache, .mp4 → VAP JSON config cache
  * - emblem_animated_url: always .svga → SVGA plugin cache
@@ -48,7 +28,6 @@ export function useVipAssetPreloader(
   levels: Ref<VipLevel[]>,
   activeIndex: Ref<number>,
 ): UseVipAssetPreloaderReturn {
-  // SSR guard
   if (!import.meta.client) {
     return {
       isPreloading: ref(false) as Readonly<Ref<boolean>>,
@@ -63,14 +42,6 @@ export function useVipAssetPreloader(
   const preloadedCount = ref(0)
   const totalCount = ref(0)
 
-  // ========================================
-  // Helpers
-  // ========================================
-
-  /**
-   * Build a priority-ordered list of level indices:
-   * active → next → previous → remaining (ascending).
-   */
   function buildPriorityOrder(count: number, active: number): number[] {
     const seen = new Set<number>()
     const order: number[] = []
@@ -91,10 +62,6 @@ export function useVipAssetPreloader(
     return order
   }
 
-  /**
-   * Get the asset URLs to preload for a given VIP level number.
-   * Reads from bootstrapStore.vipLevels to get the correct URLs per level.
-   */
   function getAssetsForLevel(levelNum: number): { url: string, type: 'svga' | 'vap' }[] {
     const bootstrapLevel = bootstrapStore.vipLevels.find(l => l.level === levelNum)
     if (!bootstrapLevel) return []
@@ -134,7 +101,6 @@ export function useVipAssetPreloader(
 
     const orderedIndices = buildPriorityOrder(levelList.length, activeIndex.value)
 
-    // Build asset list in priority order, skipping already-cached items
     const toPreload: { url: string, type: 'svga' | 'vap' }[] = []
 
     for (const idx of orderedIndices) {
@@ -176,13 +142,6 @@ export function useVipAssetPreloader(
     isPreloading.value = false
   }
 
-  // ========================================
-  // Lifecycle
-  // ========================================
-
-  /**
-   * Watch for levels to become available, then trigger preload once.
-   */
   const stopWatch = watch(
     () => levels.value.length,
     (count) => {
