@@ -1,20 +1,8 @@
-// ========================================
-// Transaction Constants
-// ========================================
-// Static values and configuration maps.
 // No imports from stores or composables.
-// ========================================
 
 import type { IapStore } from '~/types/economy/iap'
 import type { RareIdTransactionType, TransactionType, TransactionTypeFilter } from '~/types/economy/wallet'
 
-// ========================================
-// Display Labels
-// ========================================
-
-/**
- * Human-readable labels for transaction types.
- */
 export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
   gift: 'Gift',
   room_commission: 'Room Commission',
@@ -45,9 +33,6 @@ export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
   diamond_handover: 'Diamond Handover',
 }
 
-// ========================================
-// Store-specific labels (store_purchase / store_refund)
-// ========================================
 // TRANSACTION_TYPE_LABELS above is generic ("Coin Pack", "Store Refund") and
 // has no way to name the store. These are looked up by `transaction.metadata.store`
 // in getTransactionLabel() (utils/economy/transactionHelpers.ts) so history rows
@@ -65,9 +50,6 @@ export const STORE_REFUND_LABELS: Record<IapStore, string> = {
   google: 'Refunded by Google Play',
 }
 
-// ========================================
-// Rare ID auction labels (rare_id_*)
-// ========================================
 // The backend's stored `description` already names the Rare ID. These are the
 // fallback when it is empty: getTransactionLabel() builds
 // "Rare ID <metadata.rare_id> <suffix>" so the row still names the Rare ID.
@@ -80,13 +62,6 @@ export const RARE_ID_LABEL_SUFFIXES: Record<RareIdTransactionType, string> = {
   rare_id_entry_refund: 'entry fee refund',
 }
 
-// ========================================
-// Display Colors
-// ========================================
-
-/**
- * Colors for transaction types (Tailwind classes).
- */
 export const TRANSACTION_TYPE_COLORS: Record<TransactionType, string> = {
   gift: 'text-pink-500',
   room_commission: 'text-blue-500',
@@ -117,15 +92,10 @@ export const TRANSACTION_TYPE_COLORS: Record<TransactionType, string> = {
   diamond_handover: 'text-secondary-200',
 }
 
-// ========================================
-// Filter Configuration
-// ========================================
-
 export interface FilterTab {
   label: string
   value: TransactionTypeFilter
   icon: string
-  /** Shown in the empty state when the tab has no rows. */
   emptyHint: string
 }
 
