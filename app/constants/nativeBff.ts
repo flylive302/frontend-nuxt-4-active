@@ -1,6 +1,4 @@
 /**
- * Native BFF Constants
- *
  * Route suffixes and the third-party endpoint `~/utils/native-bff` uses to
  * repoint same-origin Nitro BFF routes when running inside the Capacitor
  * native shell (no Nitro server there). See that file for the full mechanism.

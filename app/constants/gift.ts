@@ -1,13 +1,5 @@
-/**
- * Gift System Constants
- *
- * Centralized configuration for gift-related features.
- */
-
-/** Available quantity options for sending gifts */
 export const GIFT_QUANTITY_OPTIONS = [1, 7, 17, 77, 177] as const;
 
-/** Duration to display static image gifts (in milliseconds) */
 export const STATIC_DISPLAY_DURATION_MS = 3000;
 
 /** Time before combo button hides after last interaction (in milliseconds) */
@@ -17,8 +9,8 @@ export const COMBO_BUTTON_TIMEOUT_MS = 5000;
 export const MAX_PLAYBACK_QUEUE_SIZE = 30;
 
 /**
- * Backlog depth at which burst-mode load-shedding activates (msab-load-stability
- * 11). Below this the queue behaves as today. At/above it, non-critical gifts
+ * Backlog depth at which burst-mode load-shedding activates.
+ * Below this the queue behaves as today. At/above it, non-critical gifts
  * are shed (not queued) instead of piling up — balances/XP are already booked
  * by the caller before enqueue, so shedding here only skips the full-screen
  * animation, keeping main-thread decode/render work bounded during a burst.
@@ -30,7 +22,7 @@ export const BURST_SHED_QUEUE_DEPTH = 12;
 export const MAX_PLAYBACK_REPEATS = 99;
 
 /**
- * gift-backlog-and-lag 06 — number of concurrent side lanes for non-critical
+ * number of concurrent side lanes for non-critical
  * gifts. Critical gifts (`gift.is_critical`) always play full-screen in the
  * center lane, one at a time; everything else fills up to this many side
  * lanes so interleaved senders don't wait on a single FIFO.
@@ -38,7 +30,7 @@ export const MAX_PLAYBACK_REPEATS = 99;
 export const SIDE_LANES = 3;
 
 /**
- * gift-backlog-and-lag 06 — how far back `enqueuePlayback` searches a lane's
+ * how far back `enqueuePlayback` searches a lane's
  * queue for the newest matching (gift, sender) item to merge repeats onto.
  * Bounded so a long interleaved queue doesn't scan its full depth on every
  * enqueue.
@@ -65,7 +57,7 @@ export const LUCKY_FLY_THUMBNAIL_SIZE = 58;
  * there is no concurrency cap and nothing is ever dropped — every tap flies.
  * Before the canvas, each fly was its own <img> + Web Animation + two forced
  * layouts; a 500-tap combo into a 3-seat room jammed a low-end phone for over
- * a minute and it missed the Socket.IO heartbeat (prod 2026-08-23, "ping
+ * a minute and it missed the Socket.IO heartbeat (prod, "ping
  * timeout" with giftSendCount 502). The stream below is how a burst is paced.
  */
 
@@ -80,7 +72,7 @@ export const LUCKY_FLY_STAGGER_MS = 40;
 export const LUCKY_FLY_MAX_STREAM_MS = 8000;
 
 /**
- * gift-backlog-and-lag 01 — a fly that has waited longer than this in the
+ * a fly that has waited longer than this in the
  * launch backlog is dropped, not launched. Inside a live burst the compressed
  * stream never holds a fly longer than `LUCKY_FLY_MAX_STREAM_MS`, so this only
  * bites when the frame loop was stalled (tab hidden, app backgrounded): the
@@ -91,7 +83,7 @@ export const LUCKY_FLY_MAX_STREAM_MS = 8000;
 export const LUCKY_FLY_MAX_AGE_MS = LUCKY_FLY_MAX_STREAM_MS * 1.5;
 
 /**
- * gift-backlog-and-lag 01 — fold under frame pressure. When the fly loop is
+ * fold under frame pressure. When the fly loop is
  * missing frames (a frame gap above `LUCKY_FLY_SLOW_FRAME_MS` for
  * `LUCKY_FLY_SLOW_FRAMES_TO_FOLD` frames in a row) or more than
  * `LUCKY_FLY_FOLD_ACTIVE_THRESHOLD` flies are in flight, a queued batch item's
@@ -102,7 +94,7 @@ export const LUCKY_FLY_SLOW_FRAME_MS = 48;
 export const LUCKY_FLY_SLOW_FRAMES_TO_FOLD = 3;
 export const LUCKY_FLY_FOLD_ACTIVE_THRESHOLD = 40;
 /**
- * gift-backlog-and-lag 07 — many senders at once. Launches already rotate
+ * many senders at once. Launches already rotate
  * across queued entries (one per sender+recipient); once this many entries are
  * queued, each launch folds its entry's whole count into one "×N" fly so every
  * sender is on screen within one round (entries × stagger) instead of each
@@ -111,7 +103,7 @@ export const LUCKY_FLY_FOLD_ACTIVE_THRESHOLD = 40;
 export const LUCKY_FLY_FOLD_QUEUED_ENTRIES = 6;
 
 /**
- * gift-backlog-and-lag 01 — a queued full-screen gift older than this is
+ * a queued full-screen gift older than this is
  * skipped when its turn comes. Balances/XP/chat were booked at arrival, so
  * skipping only drops a visual the viewer has already moved past.
  */
@@ -161,7 +153,7 @@ export const GIFT_SEND_ERROR = {
 export const GIFT_FAILURE_TOAST_COOLDOWN_MS = 2000;
 
 /**
- * Combo-tap coalescing window, in milliseconds (gift-burst-seat-drop). Rapid
+ * Combo-tap coalescing window, in milliseconds. Rapid
  * NORMAL combo taps within this window merge into ONE `gift:send` emit with a
  * summed quantity instead of one emit per tap. Optimistic coin debit and the
  * visual combo counter still happen per tap; only the network emit and its
@@ -182,8 +174,8 @@ export const GIFT_COMBO_COALESCE_MS = 600;
 export const GIFT_COMBO_MAX_BURST_QUANTITY = 9999;
 
 /**
- * `gift:send` ack REFUSAL messages under the `ackBalance` contract
- * (gift-authority-tick-fanout ticket 13). Keyed by `GiftSendAck.code` — one
+ * `gift:send` ack REFUSAL messages under the `ackBalance` contract.
+ * Keyed by `GiftSendAck.code` — one
  * message per code, plus `GIFT_REFUSAL_TOAST_GENERIC` for anything unmapped.
  * Reuses `GIFT_FAILURE_TOAST_COOLDOWN_MS` for throttling (a rejected combo
  * still emits one refusal per tap).
@@ -196,11 +188,10 @@ export const GIFT_REFUSAL_TOAST_MESSAGES: Record<string, string> = {
   MONEY_UNAVAILABLE: 'The server is busy — try again in a moment.',
 };
 
-/** Fallback refusal message for an unmapped/missing `code`. */
 export const GIFT_REFUSAL_TOAST_GENERIC = 'Gift not sent. Please try again.';
 
 /**
- * gift-cashback-latency 06 — how long the floating lucky combo button stays
+ * how long the floating lucky combo button stays
  * disabled after the server refuses a lucky tap. Long enough that a frantic
  * finger stops tapping into refusals; short enough that a transient refusal
  * (busy ledger, a rate-limit window) does not feel like a locked-out combo.
@@ -223,7 +214,7 @@ export const LUCKY_COMBO_PAUSING_REFUSAL_CODES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * `gift:error` after acceptance (ackBalance-only, ticket 13): the refund
+ * `gift:error` after acceptance (ackBalance-only): the refund
  * itself arrives via `balance.updated` — this toast only announces it, it
  * never touches the balance directly.
  */

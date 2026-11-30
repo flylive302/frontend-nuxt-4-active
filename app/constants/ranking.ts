@@ -1,9 +1,4 @@
-// ========================================
-// Ranking Constants
-// ========================================
-// Static configuration for the global rankings page.
 // No imports from stores or composables.
-// ========================================
 
 export const RANKING_CATEGORIES = ['wealth', 'charm', 'room', 'agency'] as const
 export const RANKING_PERIODS = ['daily', 'weekly', 'monthly'] as const
@@ -40,7 +35,6 @@ export const CATEGORY_ICONS: Record<RankingCategory, string> = {
   agency: 'i-lucide-building-2',
 }
 
-/** Composite key used in store maps. */
 export function rankingKey(category: RankingCategory, period: RankingPeriod): string {
   return `${category}:${period}`
 }

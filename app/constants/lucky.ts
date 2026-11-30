@@ -1,7 +1,3 @@
-// ========================================
-// Lucky Draw Constants
-// ========================================
-
 export const LUCKY_DRAW_STORAGE_PREFIX = 'lucky_odds_ack_'
 
 export const LUCKY_DRAW_COPY = {
@@ -12,9 +8,6 @@ export const LUCKY_DRAW_COPY = {
   checkbox: 'I understand that Lucky Draw prizes are virtual and have no real-world monetary value.',
 }
 
-// ========================================
-// Cashback float SVGA
-// ========================================
 // Every winning multiplier renders as an SVGA animation (one file per prize
 // tier) instead of plain HTML text. ×0 (bust) renders nothing at all.
 
@@ -28,12 +21,9 @@ export const LUCKY_CASHBACK_SVGA_TIERS = [5, 10, 20, 50, 100, 250, 500, 1000] as
 export const LUCKY_CASHBACK_LABEL_KEY = 'test-a'
 export const LUCKY_CASHBACK_COINS_KEY = 'test-b'
 
-/** Rendered height of a cashback float, in px. */
 export const LUCKY_CASHBACK_SVGA_HEIGHT_PX = 170
 
-// ----------------------------------------
 // Cashback text placeholders
-// ----------------------------------------
 // Dedicated to the cashback SVGA — deliberately NOT the slide overlay's
 // SLIDE_TEXT_* values. Tune these freely; slides are unaffected.
 
@@ -41,7 +31,6 @@ export const LUCKY_CASHBACK_SVGA_HEIGHT_PX = 170
 export const LUCKY_CASHBACK_TEXT_CANVAS_WIDTH = 130
 export const LUCKY_CASHBACK_TEXT_CANVAS_HEIGHT = 100
 
-/** Font used when drawing cashback text onto the canvas. */
 export const LUCKY_CASHBACK_TEXT_FONT_FAMILY = 'Inter, sans-serif'
 export const LUCKY_CASHBACK_TEXT_FONT_WEIGHT = 'bold'
 export const LUCKY_CASHBACK_TEXT_COLOR = '#ffffff'
@@ -61,10 +50,6 @@ export const LUCKY_CASHBACK_COINS_MIN_FONT_SIZE = 32
 export const LUCKY_CASHBACK_TEXT_MAX_LINES = 1
 export const LUCKY_CASHBACK_TEXT_LINE_HEIGHT = 1
 export const LUCKY_CASHBACK_TEXT_PADDING_X = 0
-
-// ----------------------------------------
-// Cashback float placement
-// ----------------------------------------
 
 /**
  * Horizontal lanes (percent of the float container) a burst of wins cycles

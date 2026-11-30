@@ -1,12 +1,5 @@
-// ========================================
-// Centralized Asset Constants
-// ========================================
 // Single source of truth for all static asset URLs.
 // To switch CDN, change the base URL constants below.
-
-// ========================================
-// CDN Base URLs
-// ========================================
 
 /** Cloudflare R2 — binary assets (SVGA, video, large images) */
 const R2 = 'https://assets.flyliveapp.com'
@@ -24,13 +17,8 @@ export const REACTION_ASSET_BASE = `${IK}/emojis`
 /** Google's Noto CDN — origin of the mirror, and the drawer thumbnail's retry target. */
 export const REACTION_ASSET_FALLBACK_BASE = 'https://fonts.gstatic.com/s/e/notoemoji/latest'
 
-// ========================================
-// Static Assets
-// ========================================
-
 export const ASSETS = {
 
-  // ── Music player disc (animated GIF → animated WebP via `tr`) ──
   /**
    * Source is a 1300x1300 / 12-frame animated GIF: **6.55 MB** raw, 943 KB even to a
    * WebP-capable client. `f-auto` converts it to an animated WebP and `w-` resizes it,
@@ -41,21 +29,20 @@ export const ASSETS = {
    * ⚠️ Do NOT drop `f-auto` — without it this stays a multi-megabyte GIF.
    */
   MUSIC_PLAYER: `${IK}/placeholders/music-player.gif?tr=w-112,q-75,f-auto`,
-  // ── Logos (self-hosted, critical path) ──
+  // Logos (self-hosted, critical path)
   LOGO_MAIN: '/logos/flylive-logo-wide.png',
   LOGO_XL: '/logos/logo-full.webp',
 
-  // ── R2 CDN — Binary / Animations ──
+  // R2 CDN — Binary / Animations
   MICE_WAVE_SVGA: `${R2}/vip/1/mice-wave.svga`,
 
-  // ── Bundled static UI (boot-and-asset-delivery, ticket 02) ──
+  // Bundled static UI
   // These never change per-user, so they ship inside the app bundle instead of the CDN —
   // see `scripts/export-static-ui-images.mjs` for provenance (source URL, chosen width, and
   // why) and re-run it to refresh a file. Local paths pass through `withImageKitTransform`
   // untouched (it only rewrites `ik.imagekit.io` hosts), so every helper that sizes these via
   // `tr` at runtime is a safe no-op on the exported file.
 
-  // Level badge fallbacks
   /**
    * Widest real render is the profile page's `w-7/12` badge row (~240 CSS px) x 2.5 DPR,
    * which exceeds the 512x158 native wealth badge, so the export is capped at native — see
@@ -67,7 +54,6 @@ export const ASSETS = {
   DEFAULT_CHARM_BADGE: '/images/ui/badge-charm-default.webp',
   DEFAULT_TRANSACTION_THUMB: '/images/ui/transaction-thumb-default.webp',
 
-  // UI images
   GIFT_DRAWER_ICON: '/images/ui/gift-drawer-icon.webp',
   DEFAULT_SEAT_IMG: '/images/ui/seat-default.webp',
   LOCK_SEAT_IMG: '/images/ui/seat-locked.webp',
@@ -83,7 +69,7 @@ export const ASSETS = {
   COIN_ICON: '/images/ui/coin-icon.webp',
   /** Reward-hero coin icon for `w-14`/`w-20`/`w-24` renders (56-96 CSS px) at 2x DPR. */
   COIN_ICON_LARGE: '/images/ui/coin-icon-large.webp',
-  /** Full-bleed hero on /coins/exchange (`min-w-full`, 412 CSS px); HERO_TERTIARY is no longer rendered (coins page redesign, 2026-11-27). w-1024 matches the charm/wealth heroes below. */
+  /** Full-bleed hero on /coins/exchange (`min-w-full`, 412 CSS px); HERO_TERTIARY is no longer rendered. w-1024 matches the charm/wealth heroes below. */
   HERO_SECONDARY: '/images/ui/hero-secondary.webp',
   HERO_TERTIARY: '/images/ui/hero-tertiary.webp',
   /**
@@ -96,7 +82,7 @@ export const ASSETS = {
   DEFAULT_ROOM_BADGE: '/images/ui/badge-room-default.webp',
   /**
    * ⚠️ Old CDN source (`${IK}/profile-1.webp`) 404s — verified against the live CDN
-   * 2026-09-26 (`ik-error: ENOENT`), a pre-existing bug predating this ticket. The real asset
+   * (`ik-error: ENOENT`), a pre-existing bug predating this ticket. The real asset
    * is `badges/profile-1.webp` (same `badges/<name>` convention as the room/wealth/charm
    * badges above) — see `scripts/export-static-ui-images.mjs`. Flagged for confirmation.
    */
@@ -106,7 +92,6 @@ export const ASSETS = {
   DEFAULT_CHARM_LEVEL_BADGE: '/images/ui/badge-charm-default.webp',
   DEFAULT_WEALTH_LEVEL_BADGE: '/images/ui/badge-wealth-default.webp',
 
-  // ── Auth page cards (mobile-optimized: 250px wide, q70, WebP) ──
   AUTH_CARD_1: `${IK}/placeholders/1.webp?tr=w-250,q-70,f-webp`,
   AUTH_CARD_2: `${IK}/placeholders/2.webp?tr=w-250,q-70,f-webp`,
   AUTH_CARD_3: `${IK}/placeholders/3.webp?tr=w-250,q-70,f-webp`,
@@ -116,11 +101,10 @@ export const ASSETS = {
 
   COVER_PLACEHOLDER: '/images/ui/cover-placeholder.webp',
 
-  // ── Gender (onboarding cards, ~200 CSS px wide → w-400 at 2x DPR) ──
+  // Gender (onboarding cards, ~200 CSS px wide → w-400 at 2x DPR)
   GENDER_FEMALE: '/images/ui/gender-female.webp',
   GENDER_MALE: '/images/ui/gender-male.webp',
 
-  // ── Placeholders & Fallbacks ──
   /**
    * Width is baked in deliberately, and `w-256` deliberately matches
    * `AVATAR_DEFAULT_WIDTH` in `~/utils/imagekit` so the constant and the helper agree.
@@ -136,15 +120,12 @@ export const ASSETS = {
   /** Full-bleed profile cover. w-1200 covers a 412 CSS px viewport to ~2.9x DPR. */
   PROFILE_COVER_PLACEHOLDER: '/images/ui/profile-cover-placeholder.webp',
 
-  // ── Videos (on ImageKit; migration to R2 tracked in docs/issues/cdn-bandwidth ticket 03) ──
   /** 1.65 MB x 241 requests = ~397 MB/mo. `tr` does not apply to video delivery. */
   MALL_BG_VIDEO: `${IK}/mall/mall-bg.mp4`,
 
-  // VIP UI ASSETS
   VIP_BACKGROUND: `${IK}/vip/background.png?tr=w-800,q-70,c-maintain_ratio,f-auto`,
 
 
-  // --- CP event Assets
   CP_HEADER: '/images/cp-event/header.webp',
   CP_FERRIS_WHEEL_BOTTOM: '/images/cp-event/ferris-wheel-bottom.webp',
   CP_FERRIS_WHEEL_BASE: '/images/cp-event/wheel-base.webp',
@@ -169,25 +150,15 @@ export const ASSETS = {
   CP_USER_STATS_DECOR: '/images/cp-event/user-stats-decor.webp',
 } as const
 
-// ========================================
-// Avatar Frame Visibility (capacitor-performance issue 02)
-// ========================================
-
 /** IntersectionObserver rootMargin for deferred avatar-frame animation (pre-warm before entering viewport). */
 export const DEFERRED_VISIBILITY_ROOT_MARGIN = '100px'
 
 /** IntersectionObserver threshold for deferred avatar-frame animation. */
 export const DEFERRED_VISIBILITY_THRESHOLD = 0.01
 
-// ========================================
-// Dynamic URL Builders
-// ========================================
-
-/** R2 base for VIP level assets */
 export const vipAssetUrl = (level: number, file: string) =>
   `${R2}/vip/${level}/${file}`
 
-/** Ranking page background image */
 export const rankingBgUrl = (category: string) =>
   `${R2}/ranking/${category}.webp`
 
@@ -195,15 +166,12 @@ export const rankingBgUrl = (category: string) =>
 export const rankingPodiumFrame = (rank: number) =>
   `${R2}/frames/events/top_${rank}.svga`
 
-/** VIP emblem SVGA animation */
 export const vipEmblemSvga = (level: number) =>
   `${R2}/vip/${level}/emblem.svga`
 
-/** VIP badge static image */
 export const vipBadgeImg = (level: number) =>
   `${R2}/vip/${level}/badge.webp`
 
-/** VIP border decoration image */
 export const vipBorderImg = (level: number) =>
   `${R2}/vip/${level}/border.webp`
 
@@ -218,7 +186,7 @@ export const vipUIAssetBase = (level: number) =>
  * VIP level badge served from ImageKit (distinct from `vipBadgeImg`, which is the R2 path).
  *
  * ⚠️ The extension is NOT cosmetic and NOT interchangeable. Verified against the CDN
- * 2026-07-30 — every level publishes exactly one of the two, and the other 404s:
+ * — every level publishes exactly one of the two, and the other 404s:
  *
  * | level | badge.png | badge.webp |
  * |-------|-----------|------------|
@@ -228,32 +196,22 @@ export const vipUIAssetBase = (level: number) =>
  * `pages/profile/index.vue` had this conditional right; `room/chat-message.vue`,
  * `common/minimal-user-list.vue` and `room/seat-drawer.vue` hardcoded `.png` and were
  * therefore serving a broken image to every VIP 1-2 user on every chat message — a
- * contributor to the 4.16% CDN error rate (24.4 K failed requests in July).
+ * contributor to the 4.16% CDN error rate (24.4 K failed requests).
  *
  * Route ALL ImageKit VIP-badge reads through here so the split lives in one place.
  */
 export const vipBadgeUIImg = (level: number | null | undefined): string =>
     level ? `${IK}/vip/${level}/badge.${level > 2 ? 'png' : 'webp'}` : ''
 
-// ========================================
-// Event Banners (ImageKit)
-// ========================================
-
 /**
  * ~360px max card width on mobile; avoids overserving w-400 vs painted box.
  *
- * Quality lowered 95 -> 85 (2026-07-30, CDN bandwidth audit): q-95 was an unexplained
+ * Quality lowered 95 -> 85: q-95 was an unexplained
  * outlier — every comparable surface in this file uses 70-85, and q-95 costs
  * disproportionately more bytes for a difference that is not visible at this size.
  * 85 still protects any text baked into admin-uploaded promo art.
  */
 export const BANNER_BG_TR = 'tr=w-360,q-85,c-maintain_ratio,f-auto'
-
-// ========================================
-// Missions Assets (ImageKit)
-// ========================================
-
-/** Recharge Activity */
 
 /**
  * Transform for the large recharge-activity background art only.
@@ -294,10 +252,6 @@ export const RECHARGE_ACTIVITY = {
   honarWallUserDisplayBgTop3: `${IK}/missions/recharge-activity/honor_top3.png`,
 }
 
-// ========================================
-// Pretty ID event (/pretty-id)
-// ========================================
-
 /**
  * Bundled event art (`public/images/pretty-id/`), produced from the design
  * sources by a one-off sharp pass: WebP, sized to the largest CSS slot x 2.5
@@ -323,7 +277,6 @@ export const PRETTY_ID_ASSETS = {
   heroPoster: `${PID}/hero-poster.webp`,
   heroPlain: `${PID}/hero-plain.webp`,
 
-  // Frames & chrome
   marble: `${PID}/marble.webp`,
   panelBorder: `${PID}/panel-border.webp`,
   finial: `${PID}/finial.webp`,
@@ -338,14 +291,12 @@ export const PRETTY_ID_ASSETS = {
   slip: `${PID}/slip.webp`,
   badge: `${PID}/badge.webp`,
 
-  // Tier shields (Choose tab filters)
   shieldLucky: `${PID}/shield-lucky.webp`,
   shieldSequence: `${PID}/shield-sequence.webp`,
   shieldLegend: `${PID}/shield-legend.webp`,
   shieldMirror: `${PID}/shield-mirror.webp`,
   shieldCouple: `${PID}/shield-couple.webp`,
 
-  // Animations
   heroSvga: `${PID_SVGA}/hero-purple.svga`,
   lockedSvga: `${PID_SVGA}/locked-accent.svga`,
   unlockLv17Svga: `${PID_SVGA}/unlock-lv17-accent.svga`,

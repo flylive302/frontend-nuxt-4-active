@@ -1,15 +1,7 @@
-// ========================================
-// Mall Constants
-// ========================================
-// Static configuration values for the mall/prop feature.
 // No imports from stores or composables.
-// ========================================
 
 import type { PropType } from '~/types/mall/prop'
 
-/**
- * Icons for prop types.
- */
 export const PROP_TYPE_ICONS: Record<PropType, string> = {
   frame: 'i-lucide-square',
   signature: 'i-lucide-fingerprint',
@@ -21,9 +13,6 @@ export const PROP_TYPE_ICONS: Record<PropType, string> = {
   slides: 'i-lucide-presentation',
 }
 
-/**
- * Colors for prop types.
- */
 export const PROP_TYPE_COLORS: Record<PropType, string> = {
   frame: 'text-amber-500',
   signature: 'text-purple-500',
@@ -35,9 +24,6 @@ export const PROP_TYPE_COLORS: Record<PropType, string> = {
   slides: 'text-violet-500',
 }
 
-/**
- * Labels for prop types.
- */
 export const PROP_TYPE_LABELS: Record<PropType, string> = {
   frame: 'Frames',
   signature: 'Unique ID',
@@ -70,7 +56,7 @@ export const PROP_TYPE_ORDER: PropType[] = [
 export const MALL_STALE_TIME = 5 * 60 * 1000
 
 /**
- * Decorative mall background video (capacitor-performance issue 08): how long
+ * Decorative mall background video: how long
  * after the last scroll event to wait before resuming playback. Keeps the
  * video paused for the duration of an active scroll gesture without flapping
  * play/pause on every frame.

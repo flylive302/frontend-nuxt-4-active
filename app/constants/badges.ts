@@ -1,14 +1,5 @@
-// ========================================
-// Badge Constants
-// ========================================
-// Static values and configuration for badges.
-// Moved from types/progression/badge.ts (types must have no runtime code).
-
 import type { BadgeCategory } from '~/types/progression/badge'
 
-/**
- * Icons for badge categories.
- */
 export const BADGE_CATEGORY_ICONS: Record<BadgeCategory, string> = {
   wealth: 'i-lucide-wallet',
   charm: 'i-lucide-sparkles',
@@ -17,9 +8,6 @@ export const BADGE_CATEGORY_ICONS: Record<BadgeCategory, string> = {
   special: 'i-lucide-star',
 }
 
-/**
- * Colors for badge categories.
- */
 export const BADGE_CATEGORY_COLORS: Record<BadgeCategory, string> = {
   wealth: 'text-yellow-500',
   charm: 'text-pink-500',
@@ -28,9 +16,6 @@ export const BADGE_CATEGORY_COLORS: Record<BadgeCategory, string> = {
   special: 'text-amber-500',
 }
 
-/**
- * Labels for badge categories.
- */
 export const BADGE_CATEGORY_LABELS: Record<BadgeCategory, string> = {
   wealth: 'Wealth',
   charm: 'Charm',
@@ -39,9 +24,6 @@ export const BADGE_CATEGORY_LABELS: Record<BadgeCategory, string> = {
   special: 'Special',
 }
 
-/**
- * Rarity colors.
- */
 export const BADGE_RARITY_COLORS: Record<string, string> = {
   common: 'text-gray-400',
   rare: 'text-blue-500',

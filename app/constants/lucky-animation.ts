@@ -1,16 +1,9 @@
-// ============================================
-// Lucky Gift Animation Configuration
-// ============================================
 // THE single configuration area for every Lucky Gift animation timing.
 // No lucky animation timing may live anywhere else — components import from
 // here. Units: durations/timeouts in milliseconds, distances in px, easing as
 // CSS easing strings.
 
 export const LUCKY_ANIMATION = {
-  // ----------------------------------------
-  // Center cashback animation (the win SVGA)
-  // ----------------------------------------
-
   /**
    * How long the center cashback animation remains fully visible after the
    * most recent win before beginning its fade-out.
@@ -66,10 +59,6 @@ export const LUCKY_ANIMATION = {
    * (must exist in LUCKY_CASHBACK_SVGA_TIERS).
    */
   cashbackPrewarmTiers: [5, 10, 20, 50] as readonly number[],
-
-  // ----------------------------------------
-  // Sender activity band
-  // ----------------------------------------
 
   /**
    * How long the band's fly-in (from bandEnterFromLeftPx to bandRestLeftPx)
@@ -145,10 +134,6 @@ export const LUCKY_ANIMATION = {
    */
   bandMaxVisible: 4,
 
-  // ----------------------------------------
-  // Floating lucky combo button
-  // ----------------------------------------
-
   /**
    * Vertical position of the floating lucky combo button, measured from the
    * BOTTOM of the screen. The gift drawer closes while a lucky combo runs and
@@ -157,10 +142,6 @@ export const LUCKY_ANIMATION = {
    * Affects: the lucky combo float in RoomGiftDrawer. Unit: % of viewport height.
    */
   comboFloatBottomPct: 10,
-
-  // ----------------------------------------
-  // Gift fan-out (sender → center → recipients)
-  // ----------------------------------------
 
   /**
    * How long the flying gift image pauses at screen center before fanning

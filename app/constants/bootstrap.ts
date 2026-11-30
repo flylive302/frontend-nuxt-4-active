@@ -1,7 +1,3 @@
-// ========================================
-// Bootstrap Constants
-// ========================================
-
 /**
  * Shape version of the persisted bootstrap catalog (`stores/bootstrap.ts`).
  *
@@ -11,7 +7,7 @@
  * field is interpreted), the server keeps answering 304 and the persisted
  * catalog never gains that field. Bump this number in that release: a persisted
  * catalog with any other version is discarded and refetched without a
- * validator (boot-and-asset-delivery 07).
+ * validator.
  *
  * Persisted state written before this existed has no version → one cold fetch.
  */

@@ -1,6 +1,4 @@
 /**
- * Android hardware back-button constants.
- *
  * Kept separate from `room.ts` / `keyboard.ts` because the back button is an
  * app-wide concern — the room is its busiest consumer, not its only one.
  */

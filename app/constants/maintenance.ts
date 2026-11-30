@@ -1,7 +1,3 @@
-// ========================================
-// Maintenance Wall Constants
-// ========================================
-
 /**
  * The single route reachable while the maintenance wall is up.
  *

@@ -1,6 +1,4 @@
 /**
- * On-screen (soft) keyboard constants.
- *
  * Kept out of `room.ts` because `useKeyboardInset` is a shared composable — the
  * room chat composer is its first consumer, not its only possible one.
  */

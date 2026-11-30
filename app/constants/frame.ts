@@ -1,7 +1,3 @@
-// ========================================
-// Avatar Frame Constants
-// ========================================
-
 import type { FrameDisplayConfig } from '~/types/user/bootstrap'
 
 /**
@@ -18,10 +14,6 @@ export const DEFAULT_FRAME_DISPLAY: FrameDisplayConfig = {
 
 /** Padding applied to the avatar box when no frame is equipped. */
 export const NO_FRAME_PADDING = '16%'
-
-// ----------------------------------------
-// Dynamic text baked into a frame's SVGA
-// ----------------------------------------
 
 /**
  * Text canvases are sized to the SVGA sprite's own slot at render time — the

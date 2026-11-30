@@ -1,6 +1,4 @@
 /**
- * JoyPlay third-party games — static values.
- *
  * Design: docs/reference/joyplay/joyplay-integration-design.md
  * postMessage contract: docs/reference/joyplay/vendor-doc/joyplay-iframe-integration-CN.txt
  */
@@ -10,7 +8,7 @@ import type { GameLayout } from '~/types/room/games';
  * Messages the GAME sends up to us.
  *
  * They are bare strings, not objects — `parent.postMessage("recharge", "*")`. We
- * have asked JoyPlay for structured JSON payloads (vendor question C3) and they
+ * have asked JoyPlay for structured JSON payloads and they
  * invite change requests, but until that lands, string equality is the contract.
  */
 export const GAME_MESSAGE_IN = {
@@ -38,7 +36,7 @@ export const GAME_MESSAGE_OUT = {
 } as const;
 
 /*
- * ⛔ `GAME_LOAD_TIMEOUT_MS` was removed on 2026-08-04 along with the load-failure
+ * ⛔ `GAME_LOAD_TIMEOUT_MS` was removed along with the load-failure
  * timeout it fed. Do not reintroduce either.
  *
  * No duration works. The signals that would clear it are both unusable —

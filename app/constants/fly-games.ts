@@ -1,6 +1,4 @@
 /**
- * Fly Games (Ludo first) — static values.
- *
  * postMessage protocol: docs/reference/fly-games/vendor-messages.md §4 (the Fly
  * team's, already built on their side — do not rename anything here without them).
  */
@@ -19,11 +17,9 @@ export const FLY_GAME_MESSAGE_IN = {
   LAUNCH_RESULT: 'launch_result',
   /** The player left the game. */
   RETURN_TO_ROOM: 'return_to_room',
-  /** The game wants the full-screen layout. */
   REQUEST_FULLSCREEN: 'request_fullscreen',
 } as const;
 
-/** Message types we send down. */
 export const FLY_GAME_MESSAGE_OUT = {
   LAUNCH: 'launch',
   /** Sent after `launch`, only when the game was opened from a Room. */

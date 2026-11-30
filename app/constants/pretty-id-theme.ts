@@ -1,6 +1,4 @@
 /**
- * Pretty ID theme — image custom properties.
- *
  * `<PrettyIdTheme>` spreads this onto its root as inline style, which is how
  * assets/css/pretty-id.css and the primitives' scoped styles get their frame
  * art (`background: var(--pid-img-panel-border)` …) without a single URL being

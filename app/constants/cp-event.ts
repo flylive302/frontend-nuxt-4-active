@@ -47,15 +47,13 @@ export const CP_PROFILE_FRAME_SVGA = 'https://assets.flyliveapp.com/events/cp/3.
 export const CP_PROFILE_FRAME_BINDER_KEY = 'avatar1'
 export const CP_PROFILE_FRAME_PARTNER_KEY = 'avatar2'
 
-/** Seconds → ms. */
 export const CP_MS_PER_SECOND = 1000
 
-/** Hours in a day, for the Days/Hours countdown split. */
 export const CP_HOURS_PER_DAY = 24
 
 /**
  * Seat heart shown between adjacent CP partners in a room (tier-gated SVGA; still frame elsewhere).
- * The final URL is launch content (wayfinder ticket 11 item 5) — a failed load renders nothing.
+ * The final URL is launch content — a failed load renders nothing.
  */
 export const CP_SEAT_HEART_SVGA = 'https://assets.flyliveapp.com/events/cp/heart.svga'
 
@@ -71,7 +69,6 @@ export const CP_SEAT_HEARTS_SLOW_REFETCH_MS = 120_000
 /** Max seat hearts running a live SVGA at once (the rest render the still). */
 export const CP_SEAT_HEARTS_MAX_ANIMATED = 2
 
-/** Rendered heart size in CSS px. */
 export const CP_SEAT_HEART_SIZE_PX = 28
 
 /**
