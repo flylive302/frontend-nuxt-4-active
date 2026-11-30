@@ -1,28 +1,14 @@
 <script setup lang="ts">
-// ========================================
-// Download Progress Bar
-// ========================================
-
 import type { DownloadProgress } from '~/types/asset/asset'
 
-// ========================================
-// Props
-// ========================================
-
 interface Props {
-  /** Download progress data */
   progress: DownloadProgress | null
-  /** Whether to show the progress bar */
   visible?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   visible: true,
 })
-
-// ========================================
-// Computed
-// ========================================
 
 const percentComplete = computed(() => {
   if (!props.progress || props.progress.total === 0) return 0
@@ -51,7 +37,6 @@ const statusText = computed(() => {
       v-if="visible && progress && !isComplete"
       class="fixed left-0 right-0 top-0 z-50"
     >
-      <!-- Progress Bar -->
       <div class="h-1 w-full bg-neutral-800">
         <div
           class="h-full bg-linear-to-r from-primary to-secondary transition-all duration-100 ease-out"

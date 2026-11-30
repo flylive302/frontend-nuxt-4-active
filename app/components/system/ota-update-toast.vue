@@ -1,14 +1,8 @@
 <script setup lang="ts">
-// ========================================
 // OTA Update Toast (Capacitor native only)
-// ========================================
 // INTENT-only: shows when a downloaded OTA bundle is staged and lets the user
 // apply it instantly instead of waiting for the next kill + relaunch.
 // All logic lives in useOtaUpdate(); this component just binds to it.
-
-// ========================================
-// State
-// ========================================
 
 const { pendingUpdate, applyPendingUpdate } = useOtaUpdate()
 
@@ -16,10 +10,6 @@ const isDismissed = ref(false)
 const isApplying = ref(false)
 
 const isVisible = computed(() => !!pendingUpdate.value && !isDismissed.value)
-
-// ========================================
-// Handlers
-// ========================================
 
 async function handleUpdate(): Promise<void> {
   isApplying.value = true
@@ -47,12 +37,10 @@ function handleDismiss(): void {
       class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md rounded-xl bg-neutral-900 p-4 shadow-xl ring-1 ring-neutral-800"
     >
       <div class="flex items-center gap-3">
-        <!-- Icon -->
         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success/10">
           <UIcon name="i-heroicons-arrow-path" class="h-5 w-5 text-success" />
         </div>
 
-        <!-- Content -->
         <div class="flex-1">
           <h4 class="text-sm font-medium text-white">
             Update Ready
@@ -62,7 +50,6 @@ function handleDismiss(): void {
           </p>
         </div>
 
-        <!-- Actions -->
         <div class="flex gap-2">
           <UButton
             size="sm"

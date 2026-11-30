@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /**
- * Global slide overlay layer (app shell). Renders one SvgaPlayer per active
- * slide, positioned by its `top` px. Fixed + pass-through so it never blocks the
+ * Fixed + pass-through so it never blocks the
  * UI underneath; only a clickable slide captures pointer events (handled in the
  * item). Mounted in the global shell so app-scope slides reach users in no room.
  *

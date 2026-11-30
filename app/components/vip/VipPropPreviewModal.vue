@@ -1,17 +1,10 @@
 <script setup lang="ts">
-// ========================================
-// VIP Prop/Badge Preview Modal
-// ========================================
 // View-only modal for previewing VIP props and badges with animation.
 
 import type { VipPreviewItem } from '~/types/vip/vip-level'
 import { resolveMiceWaveRingColor } from '~/utils/mice-wave-ring-color'
 import { useMallStore } from '~/stores/mall'
 import { propPreviewThumbnailSrc } from '~/utils/imagekit'
-
-// ========================================
-// Props & Emits
-// ========================================
 
 defineOptions({ name: 'VipPropPreviewModal' })
 
@@ -24,25 +17,14 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-// ========================================
-// Stores
-// ========================================
-
 const authStore = useAuthStore()
 const mallStore = useMallStore()
 
-// ========================================
-// Computed
-// ========================================
-
-/**
- * Whether this is a frame type prop.
- */
 const isFrame = computed(() => props.item?.kind === 'prop' && props.item.data.type === 'frame')
 
 /**
  * Whether this is a mice-wave type prop — rendered as a pulsing ring
- * instead of the SVGA/VAP asset (svga-removal 05).
+ * instead of the SVGA/VAP asset.
  */
 const isMiceWave = computed(() => props.item?.kind === 'prop' && props.item.data.type === 'mice_wave')
 
@@ -56,9 +38,6 @@ const miceWaveRingColor = computed(() => {
   return resolveMiceWaveRingColor(mallStore.propIndex[props.item.data.id]?.metadata)
 })
 
-/**
- * Display name for the current preview item.
- */
 const itemName = computed(() => props.item?.data.name ?? '')
 
 /**
@@ -66,17 +45,11 @@ const itemName = computed(() => props.item?.data.name ?? '')
  */
 const frameId = computed(() => (props.item?.kind === 'prop' ? props.item.data.id : undefined))
 
-/**
- * Animated asset URL — prop's `asset_url` or badge's `animated_url`.
- */
 const animatedUrl = computed(() => {
   if (!props.item) return null
   return props.item.kind === 'prop' ? props.item.data.asset_url : props.item.data.animated_url
 })
 
-/**
- * Static thumbnail — prop's `thumbnail_url` or badge's `icon_url`.
- */
 const thumbnailUrl = computed(() => {
   if (!props.item) return null
   return props.item.kind === 'prop' ? props.item.data.thumbnail_url : props.item.data.icon_url
@@ -85,16 +58,9 @@ const thumbnailUrl = computed(() => {
 /** Preview box below is `max-w-60` (240 CSS px) — same slot as `common/prop-preview-modal.vue`. */
 const thumbnailSrc = computed(() => propPreviewThumbnailSrc(thumbnailUrl.value))
 
-/**
- * Footer label depending on item kind.
- */
 const exclusiveLabel = computed(() =>
   props.item?.kind === 'badge' ? 'VIP Exclusive Badge' : 'VIP Exclusive Prop',
 )
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleClose(): void {
   emit('close')
@@ -111,7 +77,6 @@ function handleClose(): void {
   >
     <template #content>
       <UCard v-if="item" class="bg-surface">
-        <!-- Header -->
         <template #header>
           <div class="flex items-center justify-between">
             <span class="text-lg font-bold">{{ itemName }}</span>
@@ -125,7 +90,6 @@ function handleClose(): void {
           </div>
         </template>
 
-        <!-- Preview -->
         <div class="flex items-center justify-center py-4">
           <div class="max-w-60">
             <!-- Frame: UserAvatar with frame overlay -->
@@ -139,7 +103,7 @@ function handleClose(): void {
               />
             </template>
 
-            <!-- Mice wave: animated ring pulse (svga-removal 05) -->
+            <!-- Mice wave: animated ring pulse -->
             <!-- No `overflow-hidden` — the pulse's box-shadow extends past the -->
             <!-- ring's own box and would get clipped. -->
             <template v-else-if="isMiceWave">
@@ -162,7 +126,6 @@ function handleClose(): void {
               </div>
             </template>
 
-            <!-- Thumbnail-only fallback -->
             <template v-else-if="thumbnailUrl">
               <img
                 :src="thumbnailSrc"
@@ -171,7 +134,6 @@ function handleClose(): void {
               >
             </template>
 
-            <!-- Icon fallback -->
             <template v-else>
               <div class="aspect-square bg-muted/20 rounded-xl flex items-center justify-center">
                 <UIcon name="i-heroicons-gift" class="size-16 text-white/40" />
@@ -180,7 +142,6 @@ function handleClose(): void {
           </div>
         </div>
 
-        <!-- Footer: VIP exclusive badge -->
         <template #footer>
           <div class="flex items-center justify-center gap-2 text-amber-400 text-sm">
             <UIcon name="i-heroicons-shield-check-solid" class="size-4" />

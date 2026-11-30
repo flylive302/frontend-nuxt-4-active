@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// ========================================
-// Offline Banner (frontend-offline-resilience/01 — ADR 0026)
-// ========================================
+// Offline Banner (ADR 0026)
 //
 // INTENT layer: shows the connectivity state and offers a manual retry.
 //
@@ -19,17 +17,9 @@ const store = useConnectivityStore()
 const { isOffline, isProbing } = storeToRefs(store)
 const { retryNow } = useConnectivityMonitor()
 
-// ========================================
-// Computed
-// ========================================
-
 // `/offline` is already a full-screen statement of the same fact, with its own
 // Retry — a banner on top of it would be the message twice.
 const isVisible = computed(() => isOffline.value && route.path !== '/offline')
-
-// ========================================
-// Handlers
-// ========================================
 
 async function handleRetry(): Promise<void> {
   await retryNow()

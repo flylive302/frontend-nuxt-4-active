@@ -1,13 +1,8 @@
 <script setup lang="ts">
-// ========================================
-// Slide Track-Confirm Modal
-// ========================================
-//
 // Shown when a user taps a clickable `track` slide, before navigating into the
 // sender's room. INTENT-only: emits confirm/cancel; the gating + navigation live
 // in useSlideOverlay. The slide payload carries only the sender's userId, so the
 // copy is intentionally generic (no name to display).
-// ========================================
 
 const emit = defineEmits<{
   (e: 'confirm' | 'cancel'): void

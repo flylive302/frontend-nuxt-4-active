@@ -1,37 +1,19 @@
 <script setup lang="ts">
-// ========================================
-// Storage Permission Banner
-// ========================================
-
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[StorageBanner]')
 
-// ========================================
-// Constants
-// ========================================
-
 const STORAGE_BANNER_KEY = 'flylive_storage_permission_asked'
-
-// ========================================
-// State
-// ========================================
 
 const isVisible = ref(false)
 const isRequesting = ref(false)
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(async () => {
-  // Check if we already asked the user
   const alreadyAsked = localStorage.getItem(STORAGE_BANNER_KEY)
   if (alreadyAsked) {
     return
   }
 
-  // Only show if storage API is available and not already persisted
   if (!navigator.storage?.persist || !navigator.storage?.persisted) {
     return
   }
@@ -41,10 +23,6 @@ onMounted(async () => {
     isVisible.value = true
   }
 })
-
-// ========================================
-// Actions
-// ========================================
 
 async function handleAllow(): Promise<void> {
   isRequesting.value = true
@@ -64,7 +42,6 @@ async function handleAllow(): Promise<void> {
 
 function handleDismiss(): void {
   isVisible.value = false
-  // Remember that user dismissed the banner
   localStorage.setItem(STORAGE_BANNER_KEY, 'dismissed')
 }
 </script>
@@ -83,12 +60,10 @@ function handleDismiss(): void {
       class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md rounded-xl bg-neutral-900 p-4 shadow-xl ring-1 ring-neutral-800"
     >
       <div class="flex items-start gap-3">
-        <!-- Icon -->
         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
           <UIcon name="i-heroicons-cloud-arrow-down" class="h-5 w-5 text-primary" />
         </div>
 
-        <!-- Content -->
         <div class="flex-1">
           <h4 class="text-sm font-medium text-white">
             Keep data for offline use?
@@ -97,7 +72,6 @@ function handleDismiss(): void {
             Allow FlyLive to store data permanently for faster loading and offline access.
           </p>
 
-          <!-- Actions -->
           <div class="mt-3 flex gap-2">
             <UButton
               size="xs"
@@ -118,7 +92,6 @@ function handleDismiss(): void {
           </div>
         </div>
 
-        <!-- Close -->
         <button
           class="text-neutral-500 hover:text-neutral-300"
           aria-label="Dismiss"

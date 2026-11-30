@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Reusable "Track" button.
- *
  * INTENT (click) → GATE/EXECUTE (useTrackUser: socket lookup + room entry) →
  * REACT (toasts inside the composable).
  *
@@ -54,7 +52,6 @@ async function handleClick(): Promise<void> {
     {{ label }}
   </UButton>
 
-  <!-- Password Prompt Modal (for password-protected rooms) -->
   <RoomPasswordPromptModal
       v-if="showPasswordPrompt && pendingRoom"
       v-model:open="showPasswordPrompt"

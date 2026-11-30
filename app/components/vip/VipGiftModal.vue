@@ -1,16 +1,6 @@
 <script setup lang="ts">
-// ========================================
-// VIP Gift Modal
-// ========================================
-// Follower/following picker for VIP gifting flow.
-// Allows selecting a recipient from the user's social connections.
-
 import type { MinimalUser } from '~/types/user/bootstrap'
 import { avatarImageSrc } from '~/utils/imagekit'
-
-// ========================================
-// Props & Emits
-// ========================================
 
 const props = defineProps<{
   open: boolean
@@ -23,24 +13,12 @@ const emit = defineEmits<{
   'confirm': [recipient: MinimalUser]
 }>()
 
-// ========================================
-// Composables
-// ========================================
-
 const { filteredRecipients, selectedRecipient, isLoading, searchQuery, selectRecipient, fetchRecipients } = useVipGift()
-
-// ========================================
-// Computed
-// ========================================
 
 const isOpen = computed({
   get: () => props.open,
   set: (val: boolean) => emit('update:open', val),
 })
-
-// ========================================
-// Lifecycle
-// ========================================
 
 watch(() => props.open, (open) => {
   if (open) {
@@ -49,10 +27,6 @@ watch(() => props.open, (open) => {
     fetchRecipients()
   }
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleConfirm() {
   if (selectedRecipient.value) {
@@ -70,7 +44,6 @@ function handleConfirm() {
   >
     <template #content>
       <div class="p-4">
-        <!-- Header -->
         <div class="mb-4 flex items-center justify-between">
           <h3 class="text-lg font-bold text-white">
             Gift {{ levelName }}
@@ -89,7 +62,6 @@ function handleConfirm() {
           Choose a friend to gift VIP to for <span class="font-semibold text-amber-400">{{ price.toLocaleString() }} coins</span>
         </p>
 
-        <!-- Search Bar -->
         <UInput
           v-model="searchQuery"
           placeholder="Search followers..."
@@ -100,7 +72,6 @@ function handleConfirm() {
           variant="soft"
         />
 
-        <!-- Recipient List -->
         <div class="max-h-64 overflow-y-auto rounded-lg">
           <div
             v-if="isLoading"
@@ -149,7 +120,6 @@ function handleConfirm() {
           </button>
         </div>
 
-        <!-- Confirm Button -->
         <UButton
           size="xl"
           variant="solid"

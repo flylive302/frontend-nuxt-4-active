@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Follow List Item Component.
- * Displays a user using MinimalUserList and provides a follow toggle button.
  * Follows the INTENT (click) -> GATE (useFollow) -> EXECUTE (api) -> REACT (toast/state) flow.
  */
 import type { FollowListUser } from '~/types/user/bootstrap'
@@ -14,13 +12,11 @@ const props = defineProps<{
   user: FollowListUser
 }>()
 
-// ========================================
 // Follow Logic (GATE/EXECUTE/REACT encapsulated)
-// ========================================
 
 
 // Seed from the list row's viewer-relative flags so a page of N rows does not
-// fire N `/users/{id}/follow-status` calls (Sentry JAVASCRIPT-VUE-4Y). The getter
+// fire N `/users/{id}/follow-status` calls. The getter
 // re-reads props so a refetch that patches the row in place re-seeds too.
 const { isFollowing, isToggling, statusLoaded, buttonLabel, buttonIcon, isSelf, toggleFollow } = useFollow(
   () => props.user.id,
@@ -47,7 +43,6 @@ async function handleFollowClick(): Promise<void> {
   <div class="px-2 py-1">
     <MinimalUserList :user="user">
       <template #actions>
-        <!-- Follow Action (only for other users) -->
         <div class="flex items-center">
           <UButton
               v-if="!isSelf"

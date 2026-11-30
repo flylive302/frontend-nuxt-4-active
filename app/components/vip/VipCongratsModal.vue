@@ -1,19 +1,9 @@
 <script setup lang="ts">
-// ========================================
-// VIP Congratulations Modal
-// ========================================
-// Full-screen modal celebrating VIP achievement.
-// Shows VIP badge animation and unlocked props.
-
 import type { VipBadge, VipProp } from '~/types/vip/vip-level'
 import { vipAssetBase } from '~/constants/assets'
 import { resolveMiceWaveRingColor } from '~/utils/mice-wave-ring-color'
 import { useMallStore } from '~/stores/mall'
 import { withImageKitTransform } from '~/utils/imagekit'
-
-// ========================================
-// Props & Emits
-// ========================================
 
 defineOptions({ name: 'VipCongratsModal' })
 
@@ -35,19 +25,8 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-// ========================================
-// Stores
-// ========================================
-
 const mallStore = useMallStore()
 
-// ========================================
-// Computed
-// ========================================
-
-/**
- * Asset base path for VIP level animations.
- */
 const assetBasePath = computed(() =>
   vipAssetBase(props.vipLevel),
 )
@@ -71,10 +50,6 @@ function catalogTileSrc(url: string | null | undefined): string {
   return withImageKitTransform(url, { w: 256, q: 75 })
 }
 
-// ========================================
-// Handlers
-// ========================================
-
 function handleClose(): void {
   emit('close')
 }
@@ -91,7 +66,6 @@ function handleClose(): void {
         class="relative flex h-full flex-col items-center justify-center px-6 py-8"
         :style="{ backgroundColor: vipColor }"
       >
-        <!-- Close -->
         <UButton
           icon="i-lucide-x"
           color="neutral"
@@ -101,7 +75,6 @@ function handleClose(): void {
           @click="handleClose"
         />
 
-        <!-- VIP Badge Animation -->
         <div class="relative z-10 w-48 h-48 mb-4">
           <SvgaPlayer
             :key="`congrats-badge-${vipLevel}`"
@@ -110,7 +83,6 @@ function handleClose(): void {
           />
         </div>
 
-        <!-- Congratulations Text -->
         <div class="relative z-10 text-center space-y-2 mb-6">
           <h1 class="text-3xl font-black text-white drop-shadow-lg">
             🎉 Congratulations! 🎉
@@ -120,7 +92,6 @@ function handleClose(): void {
           </p>
         </div>
 
-        <!-- Unlocked Props -->
         <div
           v-if="vipProps.length > 0"
           class="relative z-10 w-full max-w-sm min-h-48 overflow-scroll"
@@ -135,7 +106,7 @@ function handleClose(): void {
               class="flex flex-col items-center gap-1.5"
             >
               <div class="w-full aspect-square rounded-lg bg-white/10 flex items-center justify-center p-1" :class="{ 'overflow-hidden': vipProp.type !== 'mice_wave' }">
-                <!-- Mice wave: static ring (svga-removal 05), not the SVGA thumbnail -->
+                <!-- Mice wave: static ring, not the SVGA thumbnail -->
                 <MiceWaveRing v-if="vipProp.type === 'mice_wave'" :color="miceWaveRingColor(vipProp)" :animated="false" />
                 <img
                   v-else-if="vipProp.thumbnail_url"
@@ -180,7 +151,6 @@ function handleClose(): void {
 
         </div>
 
-        <!-- CTA -->
         <UButton
           size="xl"
           color="tertiary"

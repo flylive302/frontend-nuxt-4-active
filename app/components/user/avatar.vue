@@ -15,10 +15,6 @@ import {
 } from '~/constants/frame'
 import { renderSvgaTextCanvas } from '~/utils/svga-text-canvas'
 
-// ========================================
-// Props
-// ========================================
-
 const props = withDefaults(defineProps<{
   /**
    * Preferred API: the equipped frame prop's ID. Resolves both the SVGA URL
@@ -76,10 +72,6 @@ const props = withDefaults(defineProps<{
   imgWidth: undefined,
 });
 
-// ========================================
-// State
-// ========================================
-
 const rootRef = ref<HTMLElement | null>(null)
 
 // Track load errors so we can fall back to AVATAR_PLACEHOLDER.
@@ -87,16 +79,8 @@ const rootRef = ref<HTMLElement | null>(null)
 const hasImgError = ref(false)
 watch(() => props.img, () => { hasImgError.value = false })
 
-// ========================================
-// Composables
-// ========================================
-
 const { isVisible: svgaAllowed } = useDeferredVisibility(rootRef, () => props.deferFrameAnimation)
 const { resolveFrameConfig } = usePropLookup()
-
-// ========================================
-// Computed
-// ========================================
 
 const resolvedImgSrc = computed(() => {
   if (hasImgError.value) return avatarImageSrc(ASSETS.AVATAR_PLACEHOLDER)  // occupied + failed → person silhouette
@@ -206,10 +190,6 @@ const frameTextSignature = computed(() => {
 
 const staticFrameUrl = computed(() => (props.staticFrame ? frameConfig.value?.name : undefined))
 const { stillUrl } = useAvatarStillFrame(staticFrameUrl)
-
-// ========================================
-// Handlers
-// ========================================
 
 function onImgError() { hasImgError.value = true }
 </script>

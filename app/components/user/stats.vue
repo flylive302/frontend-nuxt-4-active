@@ -25,10 +25,6 @@ const props = withDefaults(defineProps<{
  */
 const isClickable = computed(() => props.isOwnProfile || props.isFollowListPublic)
 
-/**
- * Compute the specific links for followers and following tabs.
- * Includes the target user ID and the specific tab to activate.
- */
 const followersLink = computed(() => {
   if (!isClickable.value || !props.userId) return undefined
   return `/profile/follows?user=${props.userId}&tab=followers`
@@ -50,7 +46,6 @@ const visitsLink = computed(() => {
   <div class="grid grid-cols-5 text-sm text-center font-bold leading-none pb-2">
     <p> {{ formatCurrency(charmXp) }} <br> Gifts In </p>
 
-    <!-- Following Stat -->
     <NuxtLink
       v-if="followingLink"
       :to="followingLink"
@@ -62,7 +57,6 @@ const visitsLink = computed(() => {
       {{ formatCurrency(following) }} <br> Following
     </p>
 
-    <!-- Visits Stat -->
     <NuxtLink
       v-if="visitsLink"
       :to="visitsLink"
@@ -72,7 +66,6 @@ const visitsLink = computed(() => {
     </NuxtLink>
     <p v-else> {{ formatCurrency(visits) }} <br> Visits </p>
 
-    <!-- Followers Stat -->
     <NuxtLink
       v-if="followersLink"
       :to="followersLink"
