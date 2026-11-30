@@ -1,11 +1,6 @@
-// ========================================
-// Reload telemetry
-// ========================================
-//
 // Tuning for `utils/reload-telemetry.ts`. Kept out of `constants/room.ts`
 // deliberately: these bound a *measurement*, not room behaviour, and must be
 // re-tunable without touching the rehydration path they observe.
-// ========================================
 
 /**
  * How long a recorded reload cause stays trustworthy.
@@ -56,20 +51,13 @@ export const SESSION_AGE_OVERFLOW_LABEL = '>1h';
 /** Bucket label when session age could not be determined. */
 export const SESSION_AGE_UNKNOWN_LABEL = 'unknown';
 
-// ========================================
-// Silent-join detection
-// ========================================
-//
 // Tuning for `utils/silent-join.ts` + `composables/room/useSilentJoinDetection.ts`.
 //
-// ⚠️ Ticket 13's AC says these belong "with the other room constants". They are
+// ⚠️ They are
 // here instead, deliberately, following this file's own rule: these bound a
 // *measurement*, not room behaviour, and must be re-tunable without touching
 // the join path they observe. `constants/room.ts` holds the values that decide
-// what the app DOES (`TRANSPORT_DISCONNECTED_GRACE_MS` and friends); moving
-// these in beside them is what let the stall thresholds sit in
-// `constants/gift.ts` until 2026-07-26. The AC's intent — a named constant, not
-// a magic number — is met either way.
+// what the app DOES (`TRANSPORT_DISCONNECTED_GRACE_MS` and friends).
 
 /**
  * How long after a completed join to wait before audio is considered overdue.
@@ -101,9 +89,6 @@ export const SILENT_JOIN_LATE_WINDOW_MS = 8_000;
  */
 export const SILENT_JOIN_ADVANCE_SAMPLE_MS = 500;
 
-// ========================================
-// Device classification
-// ========================================
 // `navigator.deviceMemory` reports GB, rounded to a power of two (0.25 … 8),
 // and is Chromium-only — which covers the Android WebView this app ships in.
 // `hardwareConcurrency` is the cross-engine fallback.
@@ -120,19 +105,14 @@ export const DEVICE_CORES_LOW = 4;
 /** `hardwareConcurrency` at or below this is mid-tier; above it is high-end. */
 export const DEVICE_CORES_MID = 6;
 
-// ========================================
-// Main-thread stall telemetry
-// ========================================
-//
-// Tuning for `utils/stall-telemetry.ts` + `services/stallMonitor.ts`. These used
-// to live in `constants/gift.ts` back when the monitor was believed to be a
-// gift-playback instrument. It is app-wide — it observes every route — so the
+// Tuning for `utils/stall-telemetry.ts` + `services/stallMonitor.ts`.
+// It is app-wide — it observes every route — so the
 // tuning belongs with the other measurement constants, not inside one feature.
 
 /**
  * Reportable stall thresholds (ms), by device tier.
  *
- * Reviewed 2026-07-26 against the real device mix (predominantly low-end to
+ * Reviewed against the real device mix (predominantly low-end to
  * mid-tier Android). The previous flat 200ms was set for a gift-burst freeze
  * that pinned the thread for 1–2 *minutes*; applied app-wide it also catches
  * ordinary boot hydration, which routinely exceeds 200ms on a 2GB Android and

@@ -1,6 +1,4 @@
 /**
- * View Transition Constants
- *
  * `view-transition-name` is a global namespace: at most ONE element may carry a
  * given name per snapshot, or the browser aborts the transition outright. The
  * home page renders many room cards, so ownership is arbitrated by

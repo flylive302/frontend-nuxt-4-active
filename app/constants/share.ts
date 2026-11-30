@@ -1,7 +1,3 @@
-// ========================================
-// Sharing constants
-// ========================================
-
 /**
  * Public Play Store listing for the Android shell (`appId: com.flylive.app`).
  *

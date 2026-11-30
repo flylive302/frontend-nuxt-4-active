@@ -1,6 +1,3 @@
-// ========================================
-// Image Upload Caps (cdn-bandwidth/02)
-// ========================================
 // Per-asset-class ceilings applied client-side before an image is sent to
 // ImageKit. Keyed by upload folder because that is the only discriminator
 // `uploadImage()` receives — deriving the cap from it means every caller,

@@ -1,6 +1,3 @@
-// ========================================
-// VIP Constants
-// ========================================
 // Tuning for the VIP name glint (`<VipName>` / `<MarqueeName>`, CSS in
 // `assets/css/main.css` § VIP display name).
 

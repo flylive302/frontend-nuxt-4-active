@@ -1,8 +1,3 @@
-/**
- * Recharge activity (/recharge) constants — shared by the `recharge` layout's
- * chrome components, the mission pages and the nav-direction plugin.
- */
-
 /** Mission timeframes the API knows (GET /missions/recharge/{timeframe}). */
 export type RechargeTimeframe = 'daily' | 'weekly' | 'monthly'
 
