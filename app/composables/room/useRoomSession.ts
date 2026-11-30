@@ -11,7 +11,7 @@ export function useRoomSession() {
   const roomStore = useRoomStore()
   const session = useRoomSessionStore()
 
-  /** Enter a room. `fromRoute` is kept for back-navigation. */
+  /** `fromRoute` is kept for back-navigation. */
   function setCurrentRoom(room: Room | null, fromRoute?: string) {
     if (fromRoute) session.setPreviousRoute(fromRoute)
     roomStore.setCurrentRoom(room)
@@ -19,7 +19,7 @@ export function useRoomSession() {
     session.setActiveRoom(room ? room.id : null)
   }
 
-  /** Minimize — flag + persisted snapshot. Caller handles navigateTo(). */
+  /** Caller handles navigateTo(). */
   function minimizeRoom() {
     if (!roomStore.currentRoom) return
     roomStore.setMinimized(true)
@@ -33,7 +33,7 @@ export function useRoomSession() {
   }
 
   /**
-   * Clear local room session state. Audio/mediasoup teardown is handled by
+   * Audio/mediasoup teardown is handled by
    * useRoomLifecycle watching currentRoom or by useRoomAudio.leaveRoom().
    * A genuine leave must invalidate the marker immediately — otherwise a
    * reload moments later would rehydrate a room the user deliberately left.

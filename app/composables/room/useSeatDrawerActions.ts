@@ -1,8 +1,4 @@
-// ========================================
-// Seat Drawer Action Eligibility
-// ========================================
-//
-// Role: Data/derived. The seat drawer opens in two modes — seat management
+// The seat drawer opens in two modes — seat management
 // (a seat slot was tapped) and view-only profile (an avatar was tapped in
 // chat). Which *per-user* actions are offered depends on the TARGET USER's
 // state, never on which mode opened the drawer, so all of that gating lives
@@ -10,26 +6,14 @@
 //
 // Seat-*slot* actions (take / leave / lock / mute / invite-to-this-seat) are
 // not modelled here — they act on a slot, and profile mode has no slot.
-// ========================================
-
-// ========================================
-// Imports
-// ========================================
 
 import { canModerateRoomMember, type RoomRank } from '~/utils/room-hierarchy'
-
-// ========================================
-// Types
-// ========================================
 
 export interface SeatDrawerActionState {
   /** User shown on the card, or null (empty seat / participant already gone). */
   targetUserId: number | null
-  /** Authenticated user's id. */
   selfUserId: number | null
-  /** Target is still a live participant of this room. */
   isTargetInRoom: boolean
-  /** Target currently occupies a seat. */
   isTargetSeated: boolean
   /** Viewer's rank in this room — owner and admin may moderate. */
   viewerRank: RoomRank
@@ -49,13 +33,9 @@ export interface SeatDrawerActions {
   canInviteToSeat: boolean
 }
 
-// ========================================
 // Pure Helper (unit-testable without Nuxt runtime)
-// ========================================
 
 /**
- * Resolve which per-user actions the drawer may offer.
- *
  * Each flag encodes the *real* precondition of the action it guards, so an
  * offered button is always one that can actually complete:
  *
@@ -93,10 +73,6 @@ export function resolveSeatDrawerActions(state: SeatDrawerActionState): SeatDraw
     canInviteToSeat: canModerate && !isTargetSeated && freeSeatIndex !== null,
   }
 }
-
-// ========================================
-// Composable
-// ========================================
 
 /**
  * Reactive action eligibility for the drawer's current target user.

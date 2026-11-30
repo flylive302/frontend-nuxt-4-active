@@ -1,5 +1,5 @@
 /**
- * Seat Reaction Player Composable (ADR 0015 / seat-reactions slice 01)
+ * Seat Reaction Player Composable (ADR 0015)
  *
  * Owns the `@lottiefiles/dotlottie-web` instance lifecycle so the player
  * component stays INTENT-only. Implements the playback rule from
@@ -11,12 +11,12 @@
  * loops are counted manually via the `loop` event and `setLoop(false)` is
  * called on the final pass so `complete` fires exactly once, at the end.
  *
- * boot-and-asset-delivery/08: `dotlottie-web` is lazy-loaded on first use
+ * `dotlottie-web` is lazy-loaded on first use
  * (mirrors `useMediasoupDevice`'s `getDeviceClass` / `svga-player.client.ts`'s
  * `ensureSvga` pattern) so it never ships in the room bundle for a session
  * that never plays a seat reaction.
  *
- * android-client-performance/17 fix 2: playback runs in `DotLottieWorker`
+ * playback runs in `DotLottieWorker`
  * (OffscreenCanvas, one shared worker) where the WebView supports it. The
  * main-thread `DotLottie` ran a wasm render inside a `requestAnimationFrame`
  * loop (~3 s of main-thread time per 41 s in a reacting room on the A6x), and
@@ -65,9 +65,8 @@ export interface UseSeatReactionPlayerOptions {
 }
 
 export interface UseSeatReactionPlayerReturn {
-  /** Create the DotLottie instance against the bound canvas and start playback. */
   init: () => void;
-  /** Tear down the DotLottie instance. Safe to call multiple times. */
+  /** Safe to call multiple times. */
   destroy: () => void;
 }
 

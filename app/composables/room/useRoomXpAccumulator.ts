@@ -13,9 +13,7 @@
 import { createFrameCoalescer } from '~/utils/frame-batcher';
 import { bumpPeriodTotalXp } from './useRoomGiftLeaderboard';
 
-// ========================================
 // Module-Level State
-// ========================================
 
 /** Pending XP per recipient for the next flush. */
 const pendingBySeat = new Map<number, number>();
@@ -41,10 +39,6 @@ function flush(): void {
   pendingBySeat.clear();
   pendingRoomXp = 0;
 }
-
-// ========================================
-// Composable
-// ========================================
 
 export function useRoomXpAccumulator() {
   /**

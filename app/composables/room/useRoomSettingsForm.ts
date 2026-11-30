@@ -1,14 +1,9 @@
 import { DEFAULT_SEAT_COUNT } from '~/constants/room'
 
-// ========================================
-// Room Settings Form (Action composable)
-// ========================================
-//
 // Shared GATE → EXECUTE → REACT pipeline behind the Theme and Privacy
 // sub-drawers. Each drawer instantiates its own copy, binds only its
 // field subset, and calls save() — the diff builder only PATCHes fields
 // that actually changed, so unbound fields are no-ops.
-// ========================================
 
 export function useRoomSettingsForm() {
   const roomStore = useRoomStore()
@@ -18,7 +13,6 @@ export function useRoomSettingsForm() {
 
   const thisRoom = computed(() => roomStore.currentRoom)
 
-  // ---- Form state ----
   const editName = ref('')
   const editPassword = ref('')
   const editType = ref<'public' | 'private'>('public')
@@ -26,7 +20,6 @@ export function useRoomSettingsForm() {
   const editMaxSeats = ref(DEFAULT_SEAT_COUNT)
   const saving = ref(false)
 
-  // ---- Image state (logo + background) ----
   const logoUpload = createUploadState()
   const logoPreview = ref<string | null>(null)
   const logoFile = ref<File | null>(null)
@@ -69,14 +62,13 @@ export function useRoomSettingsForm() {
     if (bgPreview.value && bgFile.value) URL.revokeObjectURL(bgPreview.value)
   }
 
-  /** Save changed fields. Returns true on success. */
   async function save(): Promise<boolean> {
     // GATE
     if (!thisRoom.value || saving.value) return false
 
     saving.value = true
     try {
-      // EXECUTE — build diff, upload images, PATCH
+      // EXECUTE
       const body = buildDiff()
 
       if (logoFile.value) {
@@ -132,8 +124,6 @@ export function useRoomSettingsForm() {
     }
   }
 
-  // ---- Private stage helpers ----
-
   function buildDiff(): Record<string, unknown> {
     const room = thisRoom.value
     const body: Record<string, unknown> = {}
@@ -166,14 +156,12 @@ export function useRoomSettingsForm() {
 
   return {
     thisRoom,
-    // form state
     editName,
     editPassword,
     editType,
     editColor,
     editMaxSeats,
     saving,
-    // images
     logoUpload,
     logoPreview,
     isLogoUploading,
@@ -182,7 +170,6 @@ export function useRoomSettingsForm() {
     bgPreview,
     isBgUploading,
     selectBgFile,
-    // pipeline
     syncFromRoom,
     releasePreviews,
     save,

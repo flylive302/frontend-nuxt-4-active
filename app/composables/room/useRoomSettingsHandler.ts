@@ -1,16 +1,5 @@
-// ========================================
-// Room Settings Handler Composable
-// ========================================
-// Role: Event Handler / Reactor — processes room.updated relay events.
-// Owns the business logic that the events layer delegates to.
-// Per ARCHITECTURE.md: "Events are REACT handlers … No business logic."
-
 import type { RoomUpdatedPayload } from '~/types/room/socket-events'
 
-
-// ========================================
-// Constants
-// ========================================
 
 /**
  * Security-sensitive fields that should trigger disconnection of non-owner users
@@ -19,12 +8,7 @@ import type { RoomUpdatedPayload } from '~/types/room/socket-events'
  */
 const SECURITY_FIELDS = ['type', 'password'] as const
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Handles business logic for room.updated relay events.
  * Called by room.events.ts — keeps the events layer thin.
  */
 export function useRoomSettingsHandler() {
@@ -35,17 +19,10 @@ export function useRoomSettingsHandler() {
   const seatsStore = useRoomSeatsStore()
   const toast = useToast()
 
-  /**
-   * Handle room.updated event.
-   *
-   * GATE: check if event applies to current room
-   * EXECUTE: merge updated fields or disconnect if security changed
-   * REACT: show toast for security disconnection
-   */
   function handleRoomUpdated(payload: RoomUpdatedPayload): void {
     if (roomStore.currentRoom?.id !== payload.room.id) return
 
-    // GATE — detect security-sensitive changes
+    // GATE
     const securityChanged = payload.updated_fields.some(
       f => (SECURITY_FIELDS as readonly string[]).includes(f),
     )
@@ -58,7 +35,7 @@ export function useRoomSettingsHandler() {
         : '/'
       navigateTo(target, { replace: true })
 
-      // REACT — notify user
+      // REACT
       toast.add({
         title: 'Room settings changed',
         description: 'The room security settings were updated. You have been disconnected.',
@@ -74,7 +51,7 @@ export function useRoomSettingsHandler() {
     }
     Object.assign(roomStore.currentRoom, payload.room, preserved)
 
-    // EXECUTE — resize the seat array to a live max_seats change (realtime-12),
+    // EXECUTE — resize the seat array to a live max_seats change,
     // so seats added beyond the previous count exist before occupancies target
     // them. The seats grid re-renders reactively off the same max_seats.
     if (payload.updated_fields.includes('max_seats')) {

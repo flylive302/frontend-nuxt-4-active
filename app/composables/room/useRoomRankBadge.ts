@@ -1,15 +1,7 @@
-// ========================================
-// Room Rank Badge (Data composable)
-// ========================================
-//
-// Role: Data/derived. The emoji shown before a user's name on seats and in
-// the participant list: owner 🏠, admin 🛡️, member ⭐, visitor nothing.
-//
 // Zero-cost on the seat hot path: reads two in-memory fields, no requests.
 //   owner → `currentRoom.owner_id` (always serialized; instant, no MSAB wait)
 //   admin/member → `participant.room_role`, resolved by MSAB once per join and
 //                  pushed via `room:userRole` on membership changes
-// ========================================
 
 import { ROOM_RANK_BADGE } from '~/constants/room'
 import type { RoomParticipant } from '~/types/room/audio'

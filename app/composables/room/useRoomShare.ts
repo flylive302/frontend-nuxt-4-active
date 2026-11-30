@@ -1,7 +1,3 @@
-// ========================================
-// Room Share Composable
-// ========================================
-
 import { Share } from '@capacitor/share';
 import {
   buildRoomSharePayload,
@@ -13,12 +9,9 @@ import { createLogger } from '~/utils/logger';
 
 const log = createLogger('[RoomShare]');
 
-/** How the share was ultimately delivered. */
 type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
 
 /**
- * Share the current room.
- *
  * Transport chain — first one that works wins:
  *   Capacitor Share sheet → Web Share API → clipboard copy
  *
@@ -37,19 +30,19 @@ export function useRoomShare() {
    * INTENT + GATE + REACT for sharing the room the user is currently in.
    */
   async function shareRoom(): Promise<void> {
-    // ---- GATE ----
+    // GATE
     const room = roomStore.currentRoom;
     if (!room || sharing.value) return;
 
     sharing.value = true;
 
-    // ---- EXECUTE ----
+    // EXECUTE
     const payload = buildRoomSharePayload({ id: room.id, name: room.name });
     const outcome = await deliverShare(payload);
 
     sharing.value = false;
 
-    // ---- REACT ----
+    // REACT
     if (outcome === 'copied') {
       toast.add({ title: 'Link copied', description: 'Paste it anywhere to invite friends.', color: 'success' });
       return;
@@ -66,13 +59,6 @@ export function useRoomShare() {
   return { shareRoom, sharing: readonly(sharing) };
 }
 
-// ========================================
-// Helpers
-// ========================================
-
-/**
- * Walk the transport chain until one delivers.
- */
 async function deliverShare(payload: RoomSharePayload): Promise<ShareOutcome> {
   // Called directly rather than behind a `Share.canShare()` probe: the Web Share
   // API needs the click's transient activation, and an extra awaited round-trip
@@ -91,9 +77,6 @@ async function deliverShare(payload: RoomSharePayload): Promise<ShareOutcome> {
   return copyToClipboard(payload);
 }
 
-/**
- * Last-resort transport: put the message on the clipboard.
- */
 async function copyToClipboard(payload: RoomSharePayload): Promise<ShareOutcome> {
   try {
     await navigator.clipboard.writeText(formatShareForClipboard(payload));

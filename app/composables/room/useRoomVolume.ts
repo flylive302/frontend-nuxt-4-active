@@ -1,15 +1,7 @@
-// ========================================
-// Room Playback Volume
-// ========================================
-//
-// Owns the listener-side volume for a room: the level, its persistence, and the
-// mute toggle. The page only binds to it.
-//
 // Mute is DERIVED (`volume === 0`), not a second flag. The previous page-local
 // version carried an `isMuted` ref alongside the level, so the slider read
 // `isMuted ? 0 : volume` and the two could disagree after any path that wrote
 // one without the other.
-// ========================================
 
 import type { Ref, ComputedRef } from 'vue';
 import {
@@ -20,16 +12,11 @@ import {
   VOLUME_PERSIST_DEBOUNCE_MS,
 } from '~/constants/room';
 
-// ============================================
-// Types
-// ============================================
-
 export interface UseRoomVolumeReturn {
   /** Current playback level, 0–1. Zero means muted. */
   volume: Ref<number>;
   /** Derived from `volume` — never stored separately. */
   isMuted: ComputedRef<boolean>;
-  /** Speaker icon matching the current level. */
   volumeIcon: ComputedRef<string>;
   /** Set the level from the slider (GATE: clamps, rejects NaN). */
   setLevel: (value: number | undefined) => void;
@@ -38,10 +25,6 @@ export interface UseRoomVolumeReturn {
   /** Push the persisted level into the audio pipeline (call on mount). */
   applyStoredLevel: () => void;
 }
-
-// ============================================
-// Helpers
-// ============================================
 
 /** Read the persisted level, falling back on absent/corrupt/out-of-range values. */
 function readStoredVolume(): number {
@@ -72,10 +55,6 @@ function writeStoredVolume(value: number): void {
 function clampVolume(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
-
-// ============================================
-// Composable
-// ============================================
 
 /**
  * @param applyVolume Sink that pushes a level into the audio pipeline

@@ -1,16 +1,10 @@
 /**
- * Seat Picker Options Composable
- *
  * Derives the progression-aware seat-count picker options for the room
- * settings drawer (room-seat-caps PRD, slice 05). Pure derivation lives here
+ * settings drawer. Pure derivation lives here
  * so the settings-drawer component stays INTENT-only (template + display).
  */
 import { MIN_SEAT_COUNT, MAX_SEAT_COUNT, SEAT_COUNT_STEP, DEFAULT_SEAT_COUNT } from '~/constants/room'
 import type { SeatLadderLevel } from '~/types/user/bootstrap'
-
-// ========================================
-// Types
-// ========================================
 
 export interface SeatPickerOption {
   label: string
@@ -20,9 +14,7 @@ export interface SeatPickerOption {
   unlockLabel?: string
 }
 
-// ========================================
 // Pure Helper (unit-testable without Nuxt runtime)
-// ========================================
 
 /**
  * Lowest ladder level whose cap covers `value` (i.e. the level a room must
@@ -54,10 +46,6 @@ export function buildSeatPickerOptions(seatCap: number, seatLadder: SeatLadderLe
   }
   return options
 }
-
-// ========================================
-// Composable
-// ========================================
 
 /**
  * Reactive seat picker options bound to the given room's live `seat_cap` /

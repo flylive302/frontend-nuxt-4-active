@@ -1,5 +1,5 @@
 /**
- * Seat Reactions Composable (ADR 0015 / seat-reactions slice 01)
+ * Seat Reactions Composable (ADR 0015)
  *
  * Orchestrator: GATE (seated + own reaction not already playing) → EXECUTE
  * (socket emit) → no REACT. The sender renders its own reaction from the
@@ -12,7 +12,6 @@ export interface UseSeatReactionsReturn {
   sendReaction: (code: string) => void;
   /** True while the current user holds a Seat — gates the drawer trigger. */
   isSelfSeated: ComputedRef<boolean>;
-  /** True while the current user's own Reaction is still playing. */
   isSelfReactionPlaying: ComputedRef<boolean>;
 }
 

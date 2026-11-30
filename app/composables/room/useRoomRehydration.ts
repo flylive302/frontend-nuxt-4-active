@@ -1,7 +1,3 @@
-// ========================================
-// Room Rehydration Composable
-// ========================================
-//
 // Recovers a room session that a full page reload destroyed.
 //
 // The defect: `currentRoom` is in-memory only, so any reload nulls it, and the
@@ -14,7 +10,6 @@
 // naming *this* room. A cold `/room/:id` open with no marker is left exactly as
 // it behaves today — auto-joining a live audio room from a link alone would
 // broadcast the visitor's presence, which is a product decision, not a bug fix.
-// ========================================
 
 import type { BootstrapRoom as Room } from '~/types/user/bootstrap'
 import { ACTIVE_ROOM_MARKER_TTL_MS } from '~/constants/room'
@@ -37,8 +32,6 @@ export function useRoomRehydration() {
   const rehydrating = ref(false)
 
   /**
-   * Rehydrate the room named by the route, if a recent marker authorises it.
-   *
    * Returns whether the caller should stand down: `true` means rehydration is
    * handling this mount (in flight or succeeded), `false` means there is nothing
    * to recover and the normal redirect should proceed.
@@ -76,9 +69,7 @@ export function useRoomRehydration() {
     }
   }
 
-  // ========================================
   // GATE
-  // ========================================
 
   /**
    * A rehydrate is authorised only by a marker that names this room and whose
@@ -102,9 +93,7 @@ export function useRoomRehydration() {
     return true
   }
 
-  // ========================================
   // REACT
-  // ========================================
 
   /**
    * Failure must be legible. The silent disappearance is the defect being fixed,

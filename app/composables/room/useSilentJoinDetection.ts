@@ -1,6 +1,4 @@
 /**
- * Silent-join detection orchestrator (observability-audio-quality 13).
- *
  * GATE    — only observe a join that completed, on the client, in a room the
  *           user is still in.
  * EXECUTE — watch for the one piece of evidence that audio is genuinely
@@ -57,9 +55,7 @@ const NO_WATCH: SilentJoinWatchHandle = { cancel: () => {} };
 export function useSilentJoinDetection() {
   const session = useMediasoupSessionStore();
 
-  // ========================================
   // EXECUTE
-  // ========================================
 
   /**
    * Whether any attached audio element's playback position moved.
@@ -93,9 +89,7 @@ export function useSilentJoinDetection() {
     return false;
   }
 
-  // ========================================
   // REACT
-  // ========================================
 
   /** Emit the record. Never throws — telemetry does not get to break a room. */
   function emit(
@@ -137,13 +131,7 @@ export function useSilentJoinDetection() {
     }
   }
 
-  // ========================================
-  // Orchestrator
-  // ========================================
-
   /**
-   * Start observing a completed join.
-   *
    * Fire-and-forget by design — the caller is the join path and must never wait
    * on, or fail because of, telemetry. The returned handle exists so the room
    * lifecycle can abandon the observation on leave.
@@ -170,9 +158,7 @@ export function useSilentJoinDetection() {
     roomId: number;
     seated: boolean;
   }): SilentJoinWatchHandle {
-    // ========================================
     // GATE
-    // ========================================
     if (!import.meta.client) return NO_WATCH;
 
     let cancelled = false;

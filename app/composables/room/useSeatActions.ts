@@ -1,16 +1,6 @@
-/**
- * Seat Actions Composable
- *
- * Handles all seat-related operations for room audio.
- * Extracted from useRoomAudio.ts for modularity.
- */
 import type { SeatResponse } from '~/types/room/audio';
 import { userToParticipant } from '~/types/room/audio';
 import type { MinimalUser } from '~/types/user/bootstrap';
-
-// ============================================
-// Types
-// ============================================
 
 export interface UseSeatActionsParams {
   emitAsync: <TPayload, TResponse>(event: string, payload: TPayload) => Promise<TResponse>;
@@ -24,9 +14,7 @@ export interface UseSeatActionsParams {
 }
 
 export interface UseSeatActionsReturn {
-  /** Take an available seat */
   takeSeat: (seatIndex: number) => Promise<boolean>;
-  /** Leave current seat */
   leaveSeat: () => Promise<boolean>;
   /** Owner: Assign user to seat */
   assignUserToSeat: (userId: number, seatIndex: number) => Promise<boolean>;
@@ -42,20 +30,10 @@ export interface UseSeatActionsReturn {
   unlockSeat: (seatIndex: number) => Promise<boolean>;
   /** Owner: Invite user to a seat */
   inviteToSeat: (userId: number, seatIndex: number) => Promise<boolean>;
-  /** Accept pending invite */
   acceptInvite: () => Promise<boolean>;
-  /** Decline pending invite */
   declineInvite: () => Promise<boolean>;
 }
 
-// ============================================
-// Composable
-// ============================================
-
-/**
- * Seat management actions for room audio.
- * Handles taking, leaving, assigning, and managing seats.
- */
 export function useSeatActions({
   emitAsync,
   getCurrentRoomId,
@@ -66,9 +44,6 @@ export function useSeatActions({
   toast,
   stopAudio,
 }: UseSeatActionsParams): UseSeatActionsReturn {
-  /**
-   * Take an available seat.
-   */
   async function takeSeat(seatIndex: number): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -113,9 +88,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Leave current seat.
-   */
   async function leaveSeat(): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -144,9 +116,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Owner: Assign a user to a seat.
-   */
   async function assignUserToSeat(userId: number, seatIndex: number): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -164,9 +133,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Owner: Remove a user from their seat.
-   */
   async function removeUserFromSeat(userId: number): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -184,9 +150,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Owner: Mute a user.
-   */
   async function muteUser(userId: number): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -204,9 +167,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Owner: Unmute a user.
-   */
   async function unmuteUser(userId: number): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -224,9 +184,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Owner: Lock a seat.
-   */
   async function lockSeat(seatIndex: number): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -239,9 +196,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Owner: Unlock a seat.
-   */
   async function unlockSeat(seatIndex: number): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -254,9 +208,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Owner: Invite user to a seat.
-   */
   async function inviteToSeat(userId: number, seatIndex: number): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -274,9 +225,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Accept pending invite.
-   */
   async function acceptInvite(): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
@@ -293,9 +241,6 @@ export function useSeatActions({
     return response.success ?? false;
   }
 
-  /**
-   * Decline pending invite.
-   */
   async function declineInvite(): Promise<boolean> {
     const roomId = getCurrentRoomId();
     if (!roomId) return false;
