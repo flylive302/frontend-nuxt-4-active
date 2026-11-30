@@ -1,12 +1,5 @@
 <script setup lang="ts">
 import { ASSETS, vipUIAssetBase } from '~/constants/assets'
-// ========================================
-// VIP Page
-// ========================================
-// API-driven VIP membership page with level browsing,
-// purchase, gift, prop previews, recharge progress,
-// and congratulations modal.
-
 import type { VipLevel, VipPreviewItem, VipProp, VipTileItem } from '~/types/vip/vip-level'
 import type { MinimalUser } from '~/types/user/bootstrap'
 import { VIP_PRIVILEGE_LABELS, VIP_PRIVILEGE_ICONS } from '~/types/vip/vip-level'
@@ -16,17 +9,9 @@ import { resolveMiceWaveRingColor } from '~/utils/mice-wave-ring-color'
 import { useMallStore } from '~/stores/mall'
 import MarqueeName from "~/components/common/marquee-name.vue";
 
-// ========================================
-// Page Configuration
-// ========================================
-
 definePageMeta({
   middleware: 'auth',
 })
-
-// ========================================
-// Constants
-// ========================================
 
 /**
  * Privileges that correspond to props (shown as thumbnails, not icons).
@@ -40,17 +25,9 @@ const PROP_PRIVILEGE_KEYS = new Set([
   'mice_wave',
 ])
 
-// ========================================
-// Composables
-// ========================================
-
 const { currentLevel, isVip, expiresAt, fetchLevels, purchaseVip, giftVip, normalizeError } = useVip()
 const bootstrapStore = useBootstrapStore()
 const mallStore = useMallStore()
-
-// ========================================
-// State
-// ========================================
 
 // Note: levels & activeIndex declared below, preloader watches reactively
 
@@ -64,33 +41,18 @@ const isGiftModalOpen = ref(false)
 // Preload all VIP animation assets (SVGA + VAP) into plugin caches
 useVipAssetPreloader(levels, activeIndex)
 
-// Prop/badge preview modal
 const selectedPreviewItem = ref<VipPreviewItem | null>(null)
 const isPropPreviewOpen = ref(false)
 
-// Congratulations modal
 const isCongratsOpen = ref(false)
 const congratsLevel = ref(0)
 
-// ========================================
-// Computed
-// ========================================
-
-/**
- * Currently viewed VIP level.
- */
 const activeLevel = computed(() => levels.value[activeIndex.value] ?? null)
 
-/**
- * Background color style derived from level color.
- */
 const bgColor = computed(() => ({
   backgroundColor: activeLevel.value?.color ?? '#1a1a2e',
 }))
 
-/**
- * Styled privilege box with gradient and shadow.
- */
 const privilegeBoxStyle = computed(() => {
   const color = activeLevel.value?.color ?? '#1a1a2e'
   return {
@@ -121,10 +83,6 @@ const isBelowActiveLevel = computed(() =>
   && currentLevel.value > activeLevel.value.level,
 )
 
-/**
- * Purchase button label — "Extend" on the active tier, the active tier on a
- * lower one, "OWN" otherwise.
- */
 const purchaseLabel = computed(() => {
   if (!activeLevel.value) return 'OWN'
   if (isBelowActiveLevel.value) return `Active: VIP ${currentLevel.value}`
@@ -132,17 +90,11 @@ const purchaseLabel = computed(() => {
   return 'OWN'
 })
 
-/**
- * Formatted price for the active level.
- */
 const formattedPrice = computed(() => {
   if (!activeLevel.value) return ''
   return `${activeLevel.value.price.toLocaleString()} / ${activeLevel.value.duration_days} Days`
 })
 
-/**
- * Formatted expiry date for user's VIP.
- */
 const formattedExpiry = computed(() => {
   if (!expiresAt.value) return null
   return new Date(expiresAt.value).toLocaleDateString(undefined, {
@@ -152,9 +104,6 @@ const formattedExpiry = computed(() => {
   })
 })
 
-/**
- * Entry animation prop for the active level (if any).
- */
 const entryAnimationProp = computed(() =>
   (activeLevel.value?.props ?? []).find(p => p.type === 'entry_animation') ?? null,
 )
@@ -180,15 +129,11 @@ const activeLevelTiles = computed<VipTileItem[]>(() => [
   ...activeLevelBadges.value.map((badge): VipTileItem => ({ kind: 'badge', data: badge })),
 ])
 
-/**
- * Privileges that are NOT prop-based (shown as icon grid).
- */
 const nonPropPrivileges = computed(() =>
   (activeLevel.value?.privileges ?? []).filter(p => !PROP_PRIVILEGE_KEYS.has(p)),
 )
 
 /**
- * VIP level data for the congrats modal.
  * Props and badges are both scoped to the purchased tier's own items, matching
  * how the browse grid presents them — the grant itself stays cumulative.
  */
@@ -202,17 +147,12 @@ const congratsLevelData = computed(() => {
   }
 })
 
-// ========================================
-// Data Fetching
-// ========================================
-
 async function loadLevels() {
   isLoadingLevels.value = true
 
   try {
     levels.value = await fetchLevels()
 
-    // Set active to user's current level if they have one
     if (currentLevel.value > 0) {
       const idx = levels.value.findIndex(l => l.level === currentLevel.value)
       if (idx >= 0) activeIndex.value = idx
@@ -230,10 +170,6 @@ async function loadLevels() {
     isLoadingLevels.value = false
   }
 }
-
-// ========================================
-// Handlers
-// ========================================
 
 function setActiveLevel(index: number) {
   activeIndex.value = index
@@ -318,10 +254,6 @@ function handleCongratsClose() {
   isCongratsOpen.value = false
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(() => {
   loadLevels()
 })
@@ -333,7 +265,6 @@ onMounted(() => {
   cleanupCongrats = vipCongratsEvent.on((newLevel: number) => {
     congratsLevel.value = newLevel
     isCongratsOpen.value = true
-    // Refresh data
     loadLevels()
   })
 })
@@ -378,12 +309,10 @@ const isVap = computed(() => url.value.endsWith('.mp4'))
 
 <template>
   <main>
-    <!-- Navigation -->
     <NavAlt back-to="/profile">
       VIP
     </NavAlt>
 
-    <!-- Loading State -->
     <div v-if="isLoadingLevels" class="flex h-full items-center justify-center">
       <UIcon name="i-heroicons-arrow-path" class="h-8 w-8 animate-spin text-white/60" />
     </div>
@@ -392,7 +321,6 @@ const isVap = computed(() => url.value.endsWith('.mp4'))
 
       <div class="fixed w-full top-0 min-h-screen">
 
-        <!-- User VIP Status Banner -->
         <div
             v-if="isVip"
             class="absolute w-7/8 ml-7 mt-12 z-50 px-2 flex items-center gap-2 rounded-lg bg-white/60 py-2"
@@ -424,14 +352,11 @@ const isVap = computed(() => url.value.endsWith('.mp4'))
           <VapPlayer v-else-if="isVap" :key="`vip-vap-${activeLevel?.level}`" :name="url" :muted="false" class="-mt-26" />
         </div>
 
-        <!-- Main Content -->
         <div class="absolute top-30 z-10 max-h-10/12 pb-46 overflow-y-auto">
           <div class="pt-12 px-14">
-            <!-- VIP Props Section (props + badges rendered as identical tiles) -->
             <div v-if="activeLevelTiles.length > 0" class="px-3">
               <h3 class="text-xl font-bold text-white mb-2 uppercase tracking-wide text-center">VIP Props</h3>
 
-              <!-- Entry Animation (full-width above grid) -->
               <div v-if="entryAnimationProp" @click="handlePropPreview(entryAnimationProp)">
                 <NuxtImg
                     v-if="entryAnimationProp.thumbnail_url"
@@ -459,7 +384,7 @@ const isVap = computed(() => url.value.endsWith('.mp4'))
                       :class="{ 'overflow-hidden': !(tile.kind === 'prop' && tile.data.type === 'mice_wave') }"
                       :style="privilegeBoxStyle"
                   >
-                    <!-- Mice wave: static ring (svga-removal 05), not the SVGA thumbnail -->
+                    <!-- Mice wave: static ring, not the SVGA thumbnail -->
                     <MiceWaveRing
                         v-if="tile.kind === 'prop' && tile.data.type === 'mice_wave'"
                         :color="tileMiceWaveRingColor(tile.data)"
@@ -482,7 +407,6 @@ const isVap = computed(() => url.value.endsWith('.mp4'))
               </div>
             </div>
 
-            <!-- Privileges Grid (non-prop privileges) -->
             <div v-if="nonPropPrivileges.length > 0" class="px-3 pt-4">
               <h3 class="text-xl font-bold text-white mb-2 uppercase tracking-wide text-center">
                 Privileges
@@ -507,7 +431,6 @@ const isVap = computed(() => url.value.endsWith('.mp4'))
 
     </template>
 
-    <!-- VIP Gift Modal -->
     <VipGiftModal
         v-if="activeLevel"
         v-model:open="isGiftModalOpen"
@@ -517,23 +440,19 @@ const isVap = computed(() => url.value.endsWith('.mp4'))
         @confirm="handleGiftConfirm"
     />
 
-    <!-- VIP Prop/Badge Preview Modal -->
     <VipPropPreviewModal
         :item="selectedPreviewItem"
         :open="isPropPreviewOpen"
         @close="handlePropPreviewClose"
     />
 
-    <!-- VIP Congratulations Modal -->
     <VipCongratsModal
         :open="isCongratsOpen" :vip-level="congratsLevel" :vip-name="congratsLevelData.name"
         :vip-color="congratsLevelData.color" :vip-props="congratsLevelData.props"
         :vip-badges="congratsLevelData.badges" @close="handleCongratsClose"
     />
 
-    <!-- Footer Controls -->
     <footer aria-label="VIP Level Selection" class="fixed inset-x-0 bottom-0 z-50">
-      <!-- VIP Level Tabs -->
       <div class="flex w-full overflow-x-auto scrollbar-hide py-1">
         <UButton
             v-for="(level, index) in levels" :key="`vip-tab-${level.level}`" variant="soft"
@@ -552,7 +471,6 @@ const isVap = computed(() => url.value.endsWith('.mp4'))
           <p class="text-success text-2xl font-bold">{{ formattedPrice }}</p>
         </div>
 
-        <!-- Action Buttons -->
         <div class="flex gap-2 px-3 pt-2 pb-4">
           <UButton
               size="md" variant="soft" color="tertiary" class="w-full justify-center rounded-xl shadow-md"
@@ -575,7 +493,6 @@ const isVap = computed(() => url.value.endsWith('.mp4'))
 </template>
 
 <style scoped>
-/* Hide scrollbar for VIP tabs */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }

@@ -1,19 +1,11 @@
 <script setup lang="ts">
 import { ASSETS } from '~/constants/assets'
-// ========================================
-// Imports & Types
-// ========================================
-
 import { useInfiniteScroll } from '@vueuse/core'
 import type { UserProfile, PropPreviewItem } from '~/types/user/user-profile'
 import type { ProfileImageType } from '~/composables/auth/useProfileImageUpload'
 import {computed} from "vue";
 import MarqueeName from "~/components/common/marquee-name.vue";
 import UserTrackButton from "~/components/user/track-button.vue";
-
-// ========================================
-// Page Configuration
-// ========================================
 
 definePageMeta({
   layout: 'profile',
@@ -22,10 +14,6 @@ definePageMeta({
   // via the generic directional root slide (no avatar morph on this pair, since the
   // signature page skeletons before its header avatar mounts) — see main.css.
 })
-
-// ========================================
-// Constants
-// ========================================
 
 const TAB_ITEMS = [
   {
@@ -54,16 +42,8 @@ const TAB_ITEMS = [
   },
 ]
 
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
-
 const route = useRoute()
 const authStore = useAuthStore()
-
-// ========================================
-// State
-// ========================================
 
 const signature = computed(() => route.params.UserSignature as string)
 const profileScrollRef = ref<HTMLElement | null>(null)
@@ -71,10 +51,6 @@ const activeTab = ref('gifts')
 
 // Shared follow celebration (styles live globally in assets/css/main.css)
 const { followAnimating, burst } = useFollowBurst()
-
-// ========================================
-// User Profile Composable
-// ========================================
 
 const {
   profile: readonlyProfile,
@@ -104,10 +80,6 @@ watch(readonlyProfile, (v) => {
   }
 })
 
-// ========================================
-// Follow Composable
-// ========================================
-
 const profileId = computed(() => profileWritable.value?.id ?? null)
 const {
   isFollowing,
@@ -120,9 +92,6 @@ const {
   statusLoaded,
 } = useFollow(profileId, profileWritable)
 
-/**
- * Whether the current profile is the auth user's own profile.
- */
 const isOwnProfile = computed(() => {
   return authStore.user?.id === profileWritable.value?.id
 })
@@ -138,22 +107,14 @@ const followingCount = computed(() => {
   return isOwnProfile.value ? (authStore.user?.following_count ?? 0) : (profileWritable.value?.following_count ?? 0)
 })
 
-/**
- * Handle follow button click with the animation trigger.
- */
 async function handleFollowClick(): Promise<void> {
   const wasFollowing = isFollowing.value
   await toggleFollow()
 
-  // Trigger particle burst on successful follow (not unfollow)
   if (!wasFollowing && isFollowing.value) {
     burst()
   }
 }
-
-// ========================================
-// Profile Props (Entries / Frames tabs)
-// ========================================
 
 const entriesProps = useProfileProps(signature, 'entry_animation')
 const framesProps = useProfileProps(signature, 'frame')
@@ -166,10 +127,6 @@ watch(activeTab, (tab) => {
   if (tab === 'badges') profileBadges.ensureLoaded()
 })
 
-// ========================================
-// Prop / Gift Preview Modal
-// ========================================
-
 const previewItem = ref<PropPreviewItem | null>(null)
 const previewOpen = ref(false)
 
@@ -177,10 +134,6 @@ function openPreview(item: PropPreviewItem): void {
   previewItem.value = item
   previewOpen.value = true
 }
-
-// ========================================
-// Image Preview (cover / avatar)
-// ========================================
 
 const imagePreviewType = ref<ProfileImageType>('avatar')
 const imagePreviewOpen = ref(false)
@@ -216,7 +169,6 @@ function openImagePreview(type: ProfileImageType): void {
 
 async function handlePreviewFileSelected(file: File): Promise<void> {
   const ok = await uploadProfileImage(imagePreviewType.value, file)
-  // Sync the local writable profile copy with the freshly stored URL
   if (ok && profileWritable.value && authStore.user) {
     profileWritable.value = {
       ...profileWritable.value,
@@ -225,10 +177,6 @@ async function handlePreviewFileSelected(file: File): Promise<void> {
     }
   }
 }
-
-// ========================================
-// Infinite Scroll for Active Tab
-// ========================================
 
 // Bound to the profile body — the element that actually scrolls. Binding this to
 // the History block instead made `scrollHeight - scrollTop - clientHeight` a
@@ -278,18 +226,11 @@ useInfiniteScroll(
   }
 )
 
-// ========================================
-// User Tracking
-// ========================================
-
 const { enterRoom, showPasswordPrompt, pendingRoom, onPasswordSuccess } = useRoomEntry()
 // Tracking now lives in <UserTrackButton>; this page keeps only room joining.
 const { isJoiningRoom, goToRoom } = useProfileRoomActions(readonlyProfile, enterRoom)
 const { resolvePropAsset } = usePropLookup()
 
-// ========================================
-// Report User
-// ========================================
 const showReportModal = ref(false)
 
 const dataCardAsset = computed(() =>
@@ -298,9 +239,6 @@ const dataCardAsset = computed(() =>
 
 const isVap = computed(() => dataCardAsset.value?.endsWith('.mp4') ?? false)
 
-// ========================================
-// Header motion pause (capacitor-performance issue 08)
-// ========================================
 // Cover zoom + marquees pause via animation-play-state, and the data-card
 // player defers mount, while the header is scrolled out of view.
 
@@ -310,7 +248,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
 
 <template>
   <div>
-    <!-- Loading State -->
     <div v-if="loading" class="pt-14 px-3 space-y-4">
       <div class="flex flex-col justify-center min-h-[55vw] bg-linear-to-br to-primary/30 rounded-lg p-3">
         <div class="flex gap-3">
@@ -331,7 +268,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
       <USkeleton class="h-32 rounded-lg" />
     </div>
 
-    <!-- Error State -->
     <div v-else-if="error" class="pt-14 px-3">
       <UAlert
         color="error"
@@ -349,7 +285,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
       </UButton>
     </div>
 
-    <!-- Profile Content -->
     <div v-else-if="hasProfile" ref="headerRef">
       <ProfileHeader>
         <template #cover>
@@ -440,7 +375,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
       </ProfileHeader>
 
       <div v-if="hasProfile && !isOwnProfile" class="relative flex justify-center gap-2 m-3 z-50 touch-manipulation select-none">
-        <!-- Follow Button (hidden for own profile) -->
         <UButton
             v-if="!isSelf && statusLoaded"
             :loading="isToggling"
@@ -488,7 +422,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
     <div ref="profileScrollRef" class="max-h-[56vh] overflow-scroll relative scrollbar-none z-50 mt-2" :class="dataCardAsset ? 'px-[8vw]' : 'px-6'">
 
       <ProfileCpSection :signature="signature" />
-      <!-- Agency Section (conditional) -->
       <div v-if="profileWritable?.agency" class="mt-4">
         <SectionTitle>Agency</SectionTitle>
         <NuxtLink
@@ -523,7 +456,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
         </NuxtLink>
       </div>
 
-      <!-- History Section -->
       <div class="mb-24 mt-4">
         <SectionTitle>History</SectionTitle>
 
@@ -538,15 +470,12 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
               trigger: 'min-w-fit mr-2 data-[state=active]:bg-primary/10 rounded-none inset-shadow-sm'
             }"
         >
-          <!-- Gifts Tab -->
           <template #gifts>
-            <!-- Empty State -->
             <div v-if="allGifts.length === 0 && !giftsLoading" class="py-8 text-center text-muted">
               <Icon name="i-lucide-gift" class="size-10 mx-auto mb-2 opacity-50" />
               <p>No gifts received yet</p>
             </div>
 
-            <!-- Gifts Grid -->
             <div v-else class="grid grid-cols-4 gap-2 mt-4">
               <ProfileHistoryCard
                   v-for="(gift, index) in allGifts"
@@ -560,26 +489,21 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
               />
             </div>
 
-            <!-- Loading More Indicator -->
             <div v-if="giftsLoading" class="py-4 text-center">
               <UButton loading variant="ghost" disabled>Loading more...</UButton>
             </div>
 
-            <!-- End of List -->
             <div v-else-if="allGifts.length > 0 && !giftsHasMore" class="py-4 text-center text-muted text-sm">
               You've seen all gifts
             </div>
           </template>
 
-          <!-- Entries Tab -->
           <template #entries>
-            <!-- Empty State -->
             <div v-if="entriesProps.items.value.length === 0 && !entriesProps.loading.value" class="py-8 text-center text-muted">
               <Icon name="i-lucide-door-open" class="size-10 mx-auto mb-2 opacity-50" />
               <p>No entries yet</p>
             </div>
 
-            <!-- Entries Grid -->
             <div v-else class="grid grid-cols-4 gap-2 mt-4">
               <ProfileHistoryCard
                   v-for="entry in entriesProps.items.value"
@@ -591,21 +515,17 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
               />
             </div>
 
-            <!-- Loading More Indicator -->
             <div v-if="entriesProps.loading.value" class="py-4 text-center">
               <UButton loading variant="ghost" disabled>Loading more...</UButton>
             </div>
           </template>
 
-          <!-- Frames Tab -->
           <template #frames>
-            <!-- Empty State -->
             <div v-if="framesProps.items.value.length === 0 && !framesProps.loading.value" class="py-8 text-center text-muted">
               <Icon name="i-lucide-frame" class="size-10 mx-auto mb-2 opacity-50" />
               <p>No frames yet</p>
             </div>
 
-            <!-- Frames Grid -->
             <div v-else class="grid grid-cols-4 gap-2 mt-4">
               <ProfileHistoryCard
                   v-for="frame in framesProps.items.value"
@@ -617,21 +537,17 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
               />
             </div>
 
-            <!-- Loading More Indicator -->
             <div v-if="framesProps.loading.value" class="py-4 text-center">
               <UButton loading variant="ghost" disabled>Loading more...</UButton>
             </div>
           </template>
 
-          <!-- Badges Tab -->
           <template #badges>
-            <!-- Empty State -->
             <div v-if="profileBadges.items.value.length === 0 && !profileBadges.loading.value" class="py-8 text-center text-muted">
               <Icon name="i-lucide-award" class="size-10 mx-auto mb-2 opacity-50" />
               <p>No badges yet</p>
             </div>
 
-            <!-- Badges Grid -->
             <div v-else class="grid grid-cols-4 gap-2 mt-4">
               <ProfileHistoryCard
                   v-for="badge in profileBadges.items.value"
@@ -643,7 +559,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
               />
             </div>
 
-            <!-- Loading Indicator -->
             <div v-if="profileBadges.loading.value" class="py-4 text-center">
               <UButton loading variant="ghost" disabled>Loading...</UButton>
             </div>
@@ -652,7 +567,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
       </div>
     </div>
 
-    <!-- Action Footer -->
     <footer
       v-if="hasProfile && !isOwnProfile"
       aria-label="Primary"
@@ -672,7 +586,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
       </div>
     </footer>
 
-    <!-- Cover / Avatar Image Preview -->
     <ImagePreviewModal
       :src="imagePreviewSrc"
       :open="imagePreviewOpen"
@@ -684,14 +597,12 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
       @file-selected="handlePreviewFileSelected"
     />
 
-    <!-- Prop / Gift Preview Modal -->
     <PropPreviewModal
       :item="previewItem"
       :open="previewOpen"
       @close="previewOpen = false"
     />
 
-    <!-- Report User Modal -->
     <ReportModal
       v-if="profileId && profileId !== authStore.user?.id"
       v-model:open="showReportModal"
@@ -699,7 +610,6 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
       :reportable-id="profileId"
     />
 
-    <!-- Password Prompt Modal (for password-protected rooms) -->
     <RoomPasswordPromptModal
       v-if="showPasswordPrompt && pendingRoom"
       v-model:open="showPasswordPrompt"

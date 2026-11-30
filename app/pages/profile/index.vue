@@ -1,17 +1,9 @@
 <script setup lang="ts">
 import { ASSETS } from '~/constants/assets'
 import type { ProfileImageType } from '~/composables/auth/useProfileImageUpload'
-// ========================================
-// Imports & Types
-// ========================================
-
 import {computed, onMounted} from 'vue'
 import MarqueeName from "~/components/common/marquee-name.vue";
 import {formatCurrency} from "~/utils/currency";
-
-// ========================================
-// Page Configuration
-// ========================================
 
 definePageMeta({
   layout: 'profile',
@@ -20,10 +12,6 @@ definePageMeta({
   // profile footer-avatar morph is activated per-nav by profile-transition.global.ts
   // (rides on top of the generic directional root slide) — see main.css.
 })
-
-// ========================================
-// Composables / Injected Dependencies
-// ========================================
 
 const authStore = useAuthStore()
 const balanceStore = useBalanceStore()
@@ -45,10 +33,6 @@ const showIncomeLink = computed(() => agencyStore.isAgencyMember || incomeStore.
 const CURRENT_WEALTH_BADGE = computed(() => getBadgeFromXp(balanceStore.wealthXp, 'wealth'))
 const CURRENT_CHARM_BADGE = computed(() => getBadgeFromXp(balanceStore.charmXp, 'charm'))
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(() => {
   // Membership must be known before deciding whether to look for past runs.
   void fetchUserAgency().then(() => checkPastRuns(agencyStore.isAgencyMember))
@@ -62,7 +46,7 @@ onMounted(() => {
   // when others view us). Re-sync the auth user so the stats reflect visits that
   // landed since bootstrap. Fire-and-forget: the stale value renders instantly
   // and snaps to fresh when this resolves (also self-heals balance/xp/badges).
-  // balance is in-memory (lucky-tap-balance-store); refresh from server on open so a money page never shows a stale number.
+  // balance is in-memory; refresh from server on open so a money page never shows a stale number.
   void syncUser()
 })
 
@@ -93,10 +77,6 @@ const vipBadgeSrc = computed(() =>
   vip.value ? withImageKitTransform(`https://ik.imagekit.io/flylive/vip/${vip.value}/badge.${vip.value > 2 ? 'png' : 'webp'}`, { w: 256 }) : ''
 )
 
-// ========================================
-// Image Preview (cover / avatar)
-// ========================================
-
 const imagePreviewType = ref<ProfileImageType>('avatar')
 const imagePreviewOpen = ref(false)
 const { isUploading, progress, uploadProfileImage } = useProfileImageUpload()
@@ -117,9 +97,6 @@ async function handlePreviewFileSelected(file: File): Promise<void> {
   await uploadProfileImage(imagePreviewType.value, file)
 }
 
-// ========================================
-// Header motion pause (capacitor-performance issue 08)
-// ========================================
 // Cover zoom + marquees pause via animation-play-state, and the data-card
 // player defers mount, while the header is scrolled out of view.
 
@@ -248,30 +225,22 @@ const { isVisible: headerVisible } = useDeferredVisibility(headerRef, true)
       <NavProfileItem to="/vip" icon="i-lucide-crown" txt="VIP" />
       <NavProfileItem to="/profile/follows" icon="i-lucide-users" txt="Followers & Following" />
 
-      <!-- Agency Section -->
       <SectionTitle class="mt-4 mb-2 border-b-2 border-primary pb-2">Agency</SectionTitle>
 
-      <!-- Browse Agencies (always visible) -->
       <NavProfileItem to="/agency/list" icon="i-lucide-building-2" txt="Browse Agencies" />
 
-      <!-- My Agency (visible if member/owner) -->
       <NavProfileItem v-if="agencyStore.isAgencyMember" to="/agency/my-agency" icon="i-lucide-home" txt="My Agency" />
 
-      <!-- My Income (visible if agency member, or ex-member with past runs) -->
       <NavProfileItem v-if="showIncomeLink" to="/agency/my-income" icon="i-lucide-dollar-sign" txt="My Agency Income" />
 
-      <!-- Agency Invitations (visible if not agency member) -->
       <NavProfileItem v-if="!agencyStore.isAgencyMember" to="/agency/invitations" icon="i-lucide-mail" txt="Agency Invitations" :badge="agencyStore.receivedInvitations.items.length || undefined" />
 
-      <!-- My Join Requests (visible if not agency member) -->
       <NavProfileItem v-if="!agencyStore.isAgencyMember" to="/agency/my-requests" icon="i-lucide-user-plus" txt="My Join Requests" :badge="agencyStore.pendingJoinRequestCount || undefined" />
 
-      <!-- Create Agency (visible if not in agency) -->
       <NavProfileItem v-if="!agencyStore.isAgencyMember" to="/agency/create" icon="i-lucide-plus-circle" txt="Create Agency" />
 
     </div>
 
-    <!-- Cover / Avatar Image Preview -->
     <ImagePreviewModal
       :src="imagePreviewSrc"
       :open="imagePreviewOpen"

@@ -3,18 +3,10 @@ import { ASSETS } from '~/constants/assets'
 import { onMounted } from 'vue'
 import { useAuthStore } from '~/stores/auth'
 
-// ========================================
-// Page Meta
-// ========================================
-
 definePageMeta({
   layout: 'alt',
   middleware: 'auth',
 })
-
-// ========================================
-// Dependencies
-// ========================================
 
 const mallStore = useMallStore()
 const authStore = useAuthStore()
@@ -29,33 +21,18 @@ const {
   fetchCatalog,
 } = useMallPage()
 
-// ========================================
-// Computed
-// ========================================
-
-/** Props for current tab. */
 const currentProps = computed(() => mallStore.catalog.items)
-
-// ========================================
-// Decorative bg video motion pause (capacitor-performance issue 08)
-// ========================================
 
 const bgVideoRef = ref<HTMLVideoElement | null>(null)
 useVideoMotionPause(bgVideoRef, () => !!mallStore.selectedProp)
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(() => {
-  // balance is in-memory (lucky-tap-balance-store); refresh from server on open so a money page never shows a stale number.
+  // balance is in-memory; refresh from server on open so a money page never shows a stale number.
   void useUserSync().syncUser()
   initializeCatalog()
 })
 
-// ========================================
 // Handlers (INTENT — delegate to composables)
-// ========================================
 
 async function handlePurchase(propId: number): Promise<void> {
   await purchaseProp(propId)
@@ -82,12 +59,10 @@ async function handlePurchase(propId: number): Promise<void> {
     />
 
     <div class="px-3 mb-32 overflow-hidden">
-      <!-- Loading Skeleton for Tabs -->
       <div v-if="mallStore.typesLoading" class="mt-6 flex gap-2">
         <USkeleton v-for="i in 4" :key="i" class="h-8 w-20 rounded-full" />
       </div>
 
-      <!-- Tabs -->
       <UTabs
         v-else-if="tabItems.length > 0"
         v-model="selectedTab"
@@ -117,12 +92,10 @@ async function handlePurchase(propId: number): Promise<void> {
         </template>
       </UTabs>
 
-      <!-- Loading Skeleton for Props -->
       <div v-if="mallStore.catalog.loading && currentProps.length === 0" class="grid grid-cols-2 gap-2 mt-4">
         <USkeleton v-for="i in 6" :key="i" class="aspect-3/4 rounded-xl" />
       </div>
 
-      <!-- Error State -->
       <div v-else-if="mallStore.catalog.error" class="mt-8 text-center">
         <icon name="i-lucide-alert-circle" class="size-12 text-error mx-auto mb-2" />
         <p class="text-muted">{{ mallStore.catalog.error }}</p>
@@ -137,13 +110,11 @@ async function handlePurchase(propId: number): Promise<void> {
         </UButton>
       </div>
 
-      <!-- Empty State -->
       <div v-else-if="currentProps.length === 0" class="mt-8 text-center py-8">
         <icon name="i-lucide-package" class="size-12 text-muted mx-auto mb-2" />
         <p class="text-muted">No props available in this category</p>
       </div>
 
-      <!-- Props Grid -->
       <div v-else class="grid grid-cols-2 gap-2 mt-4">
         <MallPropCard
           v-for="prop in currentProps"
@@ -153,7 +124,6 @@ async function handlePurchase(propId: number): Promise<void> {
         />
       </div>
 
-      <!-- Load More -->
       <div v-if="mallStore.catalog.hasMore && currentProps.length > 0" class="mt-4 text-center">
         <UButton
           color="neutral"
@@ -166,7 +136,6 @@ async function handlePurchase(propId: number): Promise<void> {
       </div>
     </div>
 
-    <!-- Detail Modal -->
     <MallPropDetailModal
       :prop="mallStore.selectedProp"
       :open="!!mallStore.selectedProp"

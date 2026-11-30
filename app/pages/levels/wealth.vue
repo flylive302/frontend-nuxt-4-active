@@ -1,9 +1,5 @@
 <script setup lang="ts">
 import { ASSETS } from '~/constants/assets'
-// ========================================
-// Wealth Level Page
-// ========================================
-// Route binding only — delegates all UI to LevelPage component.
 
 definePageMeta({ layout: 'alt', middleware: 'auth' })
 </script>

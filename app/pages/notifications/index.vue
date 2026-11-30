@@ -1,19 +1,16 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'alt', middleware: 'auth' })
 
-// ── Stores & composables ──────────────────────────────
 const notificationStore = useNotificationStore()
 const inboxStore = useInboxStore()
 const { fetchNotifications } = useNotificationActions()
 const { fetchThreads } = useInboxActions()
 
-// ── Init ──────────────────────────────────────────────
 onMounted(() => {
   if (notificationStore.items.length === 0) void fetchNotifications(true)
   if (!inboxStore.threadsLoaded) void fetchThreads()
 })
 
-// ── Derived ───────────────────────────────────────────
 const lastNotification = computed(() => notificationStore.items[0] ?? null)
 const allDmThreads = computed(() => [...inboxStore.dmThreads, ...inboxStore.requestThreads])
 </script>
@@ -25,7 +22,6 @@ const allDmThreads = computed(() => [...inboxStore.dmThreads, ...inboxStore.requ
     </NavAlt>
 
     <div class="pt-14 pb-24">
-      <!-- Loading skeleton -->
       <div v-if="inboxStore.threadsLoading && !inboxStore.threadsLoaded" class="divide-y divide-muted/10">
         <div v-for="i in 6" :key="i" class="flex items-center gap-3 px-4 py-3 animate-pulse">
           <div class="size-12 rounded-full bg-muted/30 shrink-0" />
@@ -37,7 +33,6 @@ const allDmThreads = computed(() => [...inboxStore.dmThreads, ...inboxStore.requ
       </div>
 
       <template v-else>
-        <!-- Pinned: System / Official thread -->
         <NuxtLink to="/notifications/system">
           <InboxSystemThreadItem
             :unread-count="notificationStore.unreadCount"
@@ -45,7 +40,6 @@ const allDmThreads = computed(() => [...inboxStore.dmThreads, ...inboxStore.requ
           />
         </NuxtLink>
 
-        <!-- DM threads -->
         <div v-if="allDmThreads.length > 0" class="divide-y divide-muted/10">
           <NuxtLink
             v-for="thread in allDmThreads"
@@ -56,7 +50,6 @@ const allDmThreads = computed(() => [...inboxStore.dmThreads, ...inboxStore.requ
           </NuxtLink>
         </div>
 
-        <!-- Empty state -->
         <div
           v-if="allDmThreads.length === 0"
           class="flex flex-col items-center justify-center py-20 text-center px-6"

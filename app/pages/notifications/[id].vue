@@ -5,12 +5,10 @@ import {useInboxActions} from "~/composables/inbox/useInboxActions";
 
 definePageMeta({ layout: 'alt', middleware: 'auth' })
 
-// ── Route ──────────────────────────────────────────────
 const route = useRoute()
 const threadId = computed(() => route.params.id as string)
 const isSystem = computed(() => threadId.value === 'system')
 
-// ── Stores & composables ──────────────────────────────
 const notificationStore = useNotificationStore()
 const inboxStore = useInboxStore()
 const { markAsRead, fetchNotifications } = useNotificationActions()
@@ -18,15 +16,12 @@ const { openThread, closeThread, sendMessage } = useInboxActions()
 const { reconcileInbox } = useInboxReconcile()
 const { isOtherTyping, sendTyping, listenForTyping, stopListening } = useTypingIndicator()
 
-// ── Active thread meta (DM only) ──────────────────────
 const thread = computed(() => inboxStore.threadById(threadId.value))
 
-// ── Header props ──────────────────────────────────────
 const headerName = computed(() => isSystem.value ? 'Official' : (thread.value?.participant.name ?? ''))
 const headerAvatar = computed(() => thread.value?.participant.avatar ?? null)
 const headerFrameId = computed(() => thread.value?.participant.frame_id ?? null)
 
-// ── Scroll container ──────────────────────────────────
 const scrollEl = ref<HTMLElement | null>(null)
 
 function scrollToBottom(smooth = false): void {
@@ -36,7 +31,6 @@ function scrollToBottom(smooth = false): void {
   })
 }
 
-// ── System thread: notifications as message list ──────
 const systemMessages = computed(() => notificationStore.items)
 
 watch(
@@ -44,7 +38,6 @@ watch(
   () => { if (isSystem.value) scrollToBottom() },
 )
 
-// ── DM thread ──────────────────────────────────────────
 watch(
   () => inboxStore.messages.length,
   () => { if (!isSystem.value) scrollToBottom(true) },
@@ -59,13 +52,11 @@ async function handleNotificationClick(id: string, readAt: string | null, action
   if (actionUrl) navigateTo(actionUrl)
 }
 
-// ── Init ──────────────────────────────────────────────
 onMounted(async () => {
   if (isSystem.value) {
     if (notificationStore.items.length === 0) await fetchNotifications(true)
     scrollToBottom()
   } else {
-    // Thread-open reconcile trigger (issue 03, dm-realtime-platform).
     openThread(threadId.value)
     await reconcileInbox('thread-open')
     listenForTyping(threadId.value)
@@ -83,7 +74,6 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="flex flex-col h-screen overflow-hidden">
-    <!-- Header -->
     <InboxThreadHeader
       :name="headerName"
       :avatar="headerAvatar"
@@ -91,13 +81,11 @@ onBeforeUnmount(() => {
       :is-system="isSystem"
     />
 
-    <!-- ── SYSTEM THREAD ─────────────────────────────── -->
     <div
       v-if="isSystem"
       ref="scrollEl"
       class="flex-1 overflow-y-auto pt-14 pb-4 space-y-2"
     >
-      <!-- Loading skeleton -->
       <div v-if="notificationStore.loading && notificationStore.items.length === 0" class="space-y-3 px-3 pt-4">
         <div v-for="i in 5" :key="i" class="animate-pulse flex gap-3">
           <div class="size-10 rounded-full bg-muted/30 shrink-0" />
@@ -108,7 +96,6 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <!-- Empty -->
       <div v-else-if="notificationStore.items.length === 0" class="flex flex-col items-center justify-center py-16 text-center px-6">
         <div class="size-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
           <icon name="i-lucide-bell-off" class="size-8 text-primary" />
@@ -116,7 +103,6 @@ onBeforeUnmount(() => {
         <p class="text-sm text-muted">No official messages yet.</p>
       </div>
 
-      <!-- Notification items as chat bubbles -->
       <template v-else>
         <div
           v-for="n in notificationStore.items"
@@ -125,7 +111,6 @@ onBeforeUnmount(() => {
           @click="handleNotificationClick(n.id, n.read_at, n.action_url)"
         >
           <div class="flex gap-2.5 cursor-pointer group">
-            <!-- Icon -->
             <div
               class="size-9 rounded-full shrink-0 flex items-center justify-center mt-0.5"
               :class="NOTIFICATION_TINT_CLASS[NOTIFICATION_TYPE_CONFIG[n.type]?.color ?? 'neutral']"
@@ -137,7 +122,6 @@ onBeforeUnmount(() => {
               />
             </div>
 
-            <!-- Bubble -->
             <div
               class="flex-1 rounded-2xl rounded-tl-sm px-3 py-2 transition-colors"
               :class="n.read_at ? 'bg-elevated' : 'bg-primary/10 border border-primary/20'"
@@ -154,20 +138,17 @@ onBeforeUnmount(() => {
       </template>
     </div>
 
-    <!-- ── DM THREAD ─────────────────────────────────── -->
     <div
       v-else
       ref="scrollEl"
       class="flex-1 overflow-y-auto pt-14 pb-2"
     >
-      <!-- Loading -->
       <div v-if="inboxStore.messagesLoading" class="space-y-3 px-3 pt-6">
         <div v-for="i in 4" :key="i" class="animate-pulse flex justify-start">
           <div class="h-10 bg-muted/30 rounded-2xl w-48" />
         </div>
       </div>
 
-      <!-- Empty -->
       <div v-else-if="inboxStore.messages.length === 0" class="flex flex-col items-center justify-center py-16 text-center px-6">
         <div class="size-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
           <icon name="i-lucide-message-circle" class="size-8 text-primary" />
@@ -175,7 +156,6 @@ onBeforeUnmount(() => {
         <p class="text-sm text-muted">No messages yet. Say hello!</p>
       </div>
 
-      <!-- Messages -->
       <template v-else>
         <InboxMessageBubble
           v-for="msg in inboxStore.messages"
@@ -185,7 +165,6 @@ onBeforeUnmount(() => {
         />
       </template>
 
-      <!-- Typing indicator -->
       <div v-if="isOtherTyping" class="flex justify-start px-3 mb-1.5">
         <div class="bg-elevated rounded-2xl rounded-bl-sm px-4 py-2.5 flex items-center gap-1">
           <span class="size-1.5 bg-muted rounded-full animate-bounce" style="animation-delay: 0ms" />
@@ -195,7 +174,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Send input — DM only -->
     <InboxMessageInput v-if="!isSystem" @send="handleSend" @typing="sendTyping" />
   </main>
 </template>

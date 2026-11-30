@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { rankingBgUrl } from '~/constants/assets'
 /**
- * /rank — Global rankings page.
- *
  * Outer tabs select category (wealth/charm/room/agency); inner tabs
  * select time window (daily/weekly/monthly). Selection is reflected
  * in the URL query string so links are shareable.
@@ -23,10 +21,6 @@ definePageMeta({ layout: 'alt', middleware: 'auth' })
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-
-// ========================================
-// Selection (URL-driven)
-// ========================================
 
 function isCategory(value: unknown): value is RankingCategory {
   return typeof value === 'string'
@@ -52,10 +46,6 @@ function setCategory(value: RankingCategory): void {
 function setPeriod(value: RankingPeriod): void {
   void router.replace({ query: { ...route.query, period: value } })
 }
-
-// ========================================
-// Data
-// ========================================
 
 const { ensureLoaded, refresh, bindToSelection } = useRankingData()
 const { entries, currentUser, isLoading, error } = bindToSelection(

@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Room Page — Full-screen room UI
- *
  * Pure presentation page. Room lifecycle (join/leave/reconnect) is managed
  * by useRoomLifecycle composable in app.vue. State comes from Pinia store.
  */
@@ -18,10 +16,6 @@ definePageMeta({
   // the generic root slide for this nav — see main.css.
 });
 
-// ========================================
-// State
-// ========================================
-
 const settingsOpen = ref(false);
 // Held on the page (not inside the drawer) so the games iframe is torn down
 // with the page: the room page remounts on every room switch and unmounts on
@@ -29,10 +23,6 @@ const settingsOpen = ref(false);
 // programmatically today.
 const gamesOpen = ref(false);
 const volumePopoverOpen = ref(false);
-
-// ========================================
-// Composables
-// ========================================
 
 const route = useRoute();
 const roomStore = useRoomStore();
@@ -47,10 +37,6 @@ const { floatingMultipliers } = useLuckyGift();
 const { canPick: showLuckyNumberPickStrip } = useLuckyNumber();
 const { volume, isMuted, volumeIcon, setLevel, toggleMute, applyStoredLevel } = useRoomVolume(setVolume);
 const { rehydrateFromRoute, rehydrating } = useRoomRehydration();
-
-// ========================================
-// Derived room shape
-// ========================================
 
 /**
  * Authoritative seat count. Read once here so the grid class and the `v-for`
@@ -69,7 +55,7 @@ const seatGridClass = computed(() =>
   seatGridCols(seatCount.value) === 6 ? 'grid-cols-6' : 'grid-cols-5',
 );
 
-// room-video-player/06: the Room Video panel sits above the seats (beside them on
+// the Room Video panel sits above the seats (beside them on
 // `md`+). While it is expanded on a phone the seat box shrinks so the 16:9 panel,
 // the seats and the chat all fit; `seatGridCols` is untouched, so the grid keeps
 // its columns and scrolls more. The min height drops too — min-height overrides
@@ -121,9 +107,7 @@ function writeRoomThemeVar(color: string | null): void {
 watch(roomColor, writeRoomThemeVar, { immediate: true });
 onUnmounted(() => writeRoomThemeVar(null));
 
-// ========================================
 // Route Guard — rehydrate on cold mount, redirect only on a genuine leave
-// ========================================
 
 /**
  * A full reload nulls `currentRoom` (it is in-memory only), which is
@@ -151,10 +135,6 @@ watch(
   },
   { immediate: true },
 );
-
-// ========================================
-// Lifecycle — body scroll lock + stored volume
-// ========================================
 
 onMounted(() => {
   // Being on the room page means the room is open, never minimized
@@ -211,22 +191,20 @@ onUnmounted(() => {
              visibility internally (isPlayerVisible / isWaiting). -->
         <RoomAudioPlayer />
 
-        <!-- Room Video (room-video-player/06) above the seats; beside them on md+.
+        <!-- Room Video above the seats; beside them on md+.
              OUTSIDE the seat wrapper, so the overlays anchored to it (CP hearts,
              Lucky Number center) keep covering only the seats. -->
         <div class="flex flex-col gap-2 md:flex-row md:items-start">
           <LazyRoomVideoPanel v-if="roomVideoStore.isActive" class="shrink-0 md:w-[55%]" />
 
-          <!-- Seats Grid -->
           <div class="relative min-w-0 md:flex-1">
             <div class="scrollbar-hide overflow-y-auto rounded-xl" :class="seatBoxClass">
               <main class="grid gap-x-1" :class="seatGridClass">
                 <RoomSeat v-for="i in seatCount" :key="i" :seat-id="i" />
               </main>
             </div>
-            <!-- CP hearts between adjacent partner seats (cp-event/12); chunk never loads with the flag off -->
+            <!-- CP hearts between adjacent partner seats; chunk never loads with the flag off -->
             <LazyCpEventSeatHearts v-if="cpEnabled" />
-            <!-- Lucky Number: countdown / drawn-number reveal over the grid (lucky-number/01) -->
             <RoomLuckyNumberCenter />
           </div>
         </div>
@@ -234,16 +212,13 @@ onUnmounted(() => {
         <LazyRoomSeatDrawer />
         <LazyRoomChatDrawer />
 
-        <!-- Bottom Section: Chat + Controls -->
         <div class="flex grow gap-1 min-h-0 pl-2 pt-2">
-          <!-- Chat Panel -->
           <div class="size-full flex flex-col">
             <RoomChatPanel />
 
-            <!-- Lucky Number (lucky-number/02): seated users pick 1–9 here while a round is live -->
+            <!-- Lucky Number: seated users pick 1–9 here while a round is live -->
             <RoomLuckyNumberPickStrip v-if="showLuckyNumberPickStrip" />
             <div class="flex justify-between py-2 mb-2">
-              <!-- Room Settings Button -->
               <UButton
                   size="xl"
                   variant="solid"
@@ -259,7 +234,6 @@ onUnmounted(() => {
               <!-- Lucky Number start (owner/admin only; hidden when MSAB flag is off) -->
               <RoomLuckyNumberStartButton />
 
-              <!-- Mic Mute/Unmute - only show when producing audio -->
               <UButton
                   v-if="isProducing"
                   size="xl"
@@ -274,13 +248,10 @@ onUnmounted(() => {
                 <UIcon class="size-8" name="i-lucide-mic" />
               </UButton>
 
-              <!-- Chat composer trigger — opens the keyboard-pinned message bar -->
               <RoomChatComposer />
 
-              <!-- Users Inbox Model View -->
               <LazyRoomInboxDrawer />
 
-              <!-- Volume Control with Popover -->
               <UPopover v-model:open="volumePopoverOpen" :ui="{content: 'bg-neutral-950/80 ring-0'}">
                 <UButton
                     size="xl"
@@ -315,22 +286,16 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <!-- Side Controls & Gifting -->
           <div class="flex flex-col items-center gap-3 justify-end pb-3">
-            <!-- Games Panel -->
             <LazyRoomGamesDrawer v-model:open="gamesOpen" />
-            <!-- Games Panel End-->
 
-            <!-- Gift Drawer -->
             <LazyRoomGiftDrawer />
-            <!-- Gift Drawer End -->
           </div>
 
         </div>
 
       </div>
 
-      <!-- Settings Drawer -->
       <LazyRoomSettingsDrawer v-model:open="settingsOpen" />
 
       <!-- Gift Playback Modal (full-screen, outside content area) -->
@@ -338,9 +303,8 @@ onUnmounted(() => {
 
       <!-- Entry/gift/lucky slide banners now render through the global
            SlideOverlayLayer (app shell); the room-scoped RoomSlideBroadcast was
-           retired in the unified-slide-overlay fold-in (ADR 0009). -->
+           retired (ADR 0009). -->
 
-      <!-- Lucky Gift Fly Animation (thumbnail: sender → center → receiver) -->
       <LuckyGiftFly />
 
       <!-- Lucky Gift Animations: no-draw notices, the single center cashback

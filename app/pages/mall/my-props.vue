@@ -3,18 +3,10 @@ import { ASSETS } from '~/constants/assets'
 import { onMounted } from 'vue'
 import { useAuthStore } from '~/stores/auth'
 
-// ========================================
-// Page Meta
-// ========================================
-
 definePageMeta({
   layout: 'alt',
   middleware: 'auth',
 })
-
-// ========================================
-// Dependencies
-// ========================================
 
 const mallStore = useMallStore()
 const authStore = useAuthStore()
@@ -29,32 +21,18 @@ const {
   fetchUserProps,
 } = useMallPage()
 
-// ========================================
-// Computed
-// ========================================
-
 /** User props from store (already filtered by API). */
 const currentUserProps = computed(() => mallStore.userProps.items)
 
-// ========================================
-// Decorative bg video motion pause (capacitor-performance issue 08)
-// ========================================
-
 const bgVideoRef = ref<HTMLVideoElement | null>(null)
 useVideoMotionPause(bgVideoRef, () => !!mallStore.selectedUserProp)
-
-// ========================================
-// Lifecycle
-// ========================================
 
 // `?type=signature` opens the page on that tab (Pretty ID's "View in My Props").
 const route = useRoute()
 
 onMounted(() => initializeUserProps(route.query.type))
 
-// ========================================
 // Handlers (INTENT — delegate to composables)
-// ========================================
 
 async function handleEquip(userPropId: number): Promise<void> {
   await equipProp(userPropId)
@@ -85,12 +63,10 @@ async function handleUnequip(userPropId: number): Promise<void> {
     />
 
     <div class="px-3 mb-32 overflow-hidden">
-      <!-- Loading Skeleton for Tabs -->
       <div v-if="mallStore.typesLoading" class="mt-6 flex gap-2">
         <USkeleton v-for="i in 4" :key="i" class="h-8 w-20 rounded-full" />
       </div>
 
-      <!-- Tabs -->
       <UTabs
         v-else-if="tabItems.length > 0"
         v-model="selectedTab"
@@ -107,12 +83,10 @@ async function handleUnequip(userPropId: number): Promise<void> {
         @update:model-value="(val: string | number) => handleUserPropsTabChange(val)"
       />
 
-      <!-- Loading Skeleton for Props -->
       <div v-if="mallStore.userProps.loading && currentUserProps.length === 0" class="grid grid-cols-3 gap-2 mt-4">
         <USkeleton v-for="i in 6" :key="i" class="aspect-3/4 rounded-xl" />
       </div>
 
-      <!-- Error State -->
       <div v-else-if="mallStore.userProps.error" class="mt-8 text-center">
         <icon name="i-lucide-alert-circle" class="size-12 text-error mx-auto mb-2" />
         <p class="text-muted">{{ mallStore.userProps.error }}</p>
@@ -127,7 +101,6 @@ async function handleUnequip(userPropId: number): Promise<void> {
         </UButton>
       </div>
 
-      <!-- Empty State -->
       <div v-else-if="currentUserProps.length === 0" class="mt-8 text-center py-8">
         <icon name="i-lucide-package-open" class="size-12 text-muted mx-auto mb-2" />
         <p class="text-muted mb-4">You don't have any props yet</p>
@@ -140,7 +113,6 @@ async function handleUnequip(userPropId: number): Promise<void> {
         </UButton>
       </div>
 
-      <!-- Props Grid -->
       <div v-else class="grid grid-cols-2 gap-2 mt-4">
         <MallMyPropCard
           v-for="userProp in currentUserProps"
@@ -153,7 +125,6 @@ async function handleUnequip(userPropId: number): Promise<void> {
         />
       </div>
 
-      <!-- Load More -->
       <div v-if="mallStore.userProps.hasMore && currentUserProps.length > 0" class="mt-4 text-center">
         <UButton
           color="neutral"
@@ -166,7 +137,6 @@ async function handleUnequip(userPropId: number): Promise<void> {
       </div>
     </div>
 
-    <!-- Detail Modal -->
     <MallMyPropDetailModal
       :user-prop="mallStore.selectedUserProp"
       :open="!!mallStore.selectedUserProp"

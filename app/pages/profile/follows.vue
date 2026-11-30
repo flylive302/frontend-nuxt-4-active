@@ -1,20 +1,8 @@
 <script setup lang="ts">
-// ========================================
-// Follows Page — Followers / Following / Viewers Tabs
-// ========================================
-
 import type { FollowListUser, VisitorUser } from '~/types/user/bootstrap'
 import { formatVisitTime } from '~/utils/date'
 
-// ========================================
-// Page Configuration
-// ========================================
-
 definePageMeta({ layout: 'alt', middleware: 'auth' })
-
-// ========================================
-// Dependencies
-// ========================================
 
 const route = useRoute()
 const router = useRouter()
@@ -22,10 +10,6 @@ const { fetchPage: fetchFollowsPage, normalizeError: normalizeFollowsError } = u
 const { fetchPage: fetchVisitorsPage, normalizeError: normalizeVisitorsError } = useVisitorsList()
 const authStore = useAuthStore()
 const toast = useToast()
-
-// ========================================
-// State
-// ========================================
 
 const targetUserId = computed(() => {
   const q = route.query.user
@@ -64,7 +48,6 @@ const TAB_ITEMS = computed(() => {
   return items
 })
 
-// ── Per-tab cursor lists ──
 const followers = useCursorUserList<FollowListUser>(
   cursor => fetchFollowsPage('followers', targetUserId.value!, cursor),
   normalizeFollowsError,
@@ -84,10 +67,6 @@ const viewers = useCursorUserList<VisitorUser>(
 // self-only and never restricted.
 const isAccessRestricted = computed(() => followers.accessRestricted.value || following.accessRestricted.value)
 
-// ========================================
-// Load orchestration
-// ========================================
-
 function loadAll(reset = true): void {
   if (targetUserId.value) {
     void followers.load(reset, message => toast.add({ title: 'Failed to load followers', description: message, color: 'error' }))
@@ -98,17 +77,9 @@ function loadAll(reset = true): void {
   }
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(() => loadAll(true))
 onActivated(() => loadAll(true))
 watch(targetUserId, () => loadAll(true))
-
-// ========================================
-// Helpers
-// ========================================
 
 function visitLabel(count: number): string {
   return `×${count} visit${count === 1 ? '' : 's'}`
@@ -122,7 +93,6 @@ function visitLabel(count: number): string {
     </NavAlt>
 
     <div class="px-3 pt-14 pb-24">
-      <!-- ═══ Restricted Access State ═══ -->
       <div v-if="isAccessRestricted" class="flex flex-col items-center justify-center py-24 text-center">
         <div class="size-24 rounded-full bg-muted/20 flex items-center justify-center mb-6">
           <Icon name="i-lucide-lock-keyhole" class="size-12 text-muted" />
@@ -140,7 +110,6 @@ function visitLabel(count: number): string {
         </UButton>
       </div>
 
-      <!-- ═══ Normal State (Tabs & Content) ═══ -->
       <template v-else>
         <UTabs
           v-model="activeTab"
@@ -149,11 +118,9 @@ function visitLabel(count: number): string {
           class="w-full"
         />
 
-        <!-- ═══ Tab Content (Rendered outside UTabs for Nuxt UI 4 compatibility) ═══ -->
+        <!-- Tab Content (Rendered outside UTabs for Nuxt UI 4 compatibility) -->
         <div class="mt-4">
-          <!-- Followers Tab Content -->
           <div v-if="activeTab === 'followers'">
-            <!-- Loading State -->
             <div v-if="followers.loading.value && followers.items.value.length === 0" class="space-y-3">
               <div v-for="i in 6" :key="i" class="animate-pulse flex gap-3 p-3 bg-elevated rounded-lg">
                 <div class="size-12 bg-muted rounded-full shrink-0" />
@@ -164,7 +131,6 @@ function visitLabel(count: number): string {
               </div>
             </div>
 
-            <!-- Empty State -->
             <div
               v-else-if="!followers.loading.value && followers.items.value.length === 0"
               class="flex flex-col items-center justify-center py-16 text-center"
@@ -178,7 +144,6 @@ function visitLabel(count: number): string {
               </p>
             </div>
 
-            <!-- Followers List -->
             <div v-else :ref="followers.containerRef" class="space-y-1">
               <UserFollowListItem
                 v-for="user in followers.items.value"
@@ -186,12 +151,10 @@ function visitLabel(count: number): string {
                 :user="user"
               />
 
-              <!-- Load More Spinner -->
               <div v-if="followers.loading.value" class="py-4 text-center">
                 <UButton loading variant="ghost" disabled>Loading more...</UButton>
               </div>
 
-              <!-- End of List -->
               <div
                 v-else-if="!followers.nextCursor.value && followers.items.value.length > 0"
                 class="py-4 text-center text-muted text-sm"
@@ -201,9 +164,7 @@ function visitLabel(count: number): string {
             </div>
           </div>
 
-          <!-- Following Tab Content -->
           <div v-else-if="activeTab === 'following'">
-            <!-- Loading State -->
             <div v-if="following.loading.value && following.items.value.length === 0" class="space-y-3">
               <div v-for="i in 6" :key="i" class="animate-pulse flex gap-3 p-3 bg-elevated rounded-lg">
                 <div class="size-12 bg-muted rounded-full shrink-0" />
@@ -214,7 +175,6 @@ function visitLabel(count: number): string {
               </div>
             </div>
 
-            <!-- Empty State -->
             <div
               v-else-if="!following.loading.value && following.items.value.length === 0"
               class="flex flex-col items-center justify-center py-16 text-center"
@@ -228,7 +188,6 @@ function visitLabel(count: number): string {
               </p>
             </div>
 
-            <!-- Following List -->
             <div v-else :ref="following.containerRef" class="space-y-1">
               <UserFollowListItem
                 v-for="user in following.items.value"
@@ -236,12 +195,10 @@ function visitLabel(count: number): string {
                 :user="user"
               />
 
-              <!-- Load More Spinner -->
               <div v-if="following.loading.value" class="py-4 text-center">
                 <UButton loading variant="ghost" disabled>Loading more...</UButton>
               </div>
 
-              <!-- End of List -->
               <div
                 v-else-if="!following.nextCursor.value && following.items.value.length > 0"
                 class="py-4 text-center text-muted text-sm"
@@ -251,9 +208,7 @@ function visitLabel(count: number): string {
             </div>
           </div>
 
-          <!-- Viewers Tab Content (own profile only) -->
           <div v-else-if="activeTab === 'viewers' && isOwnProfile">
-            <!-- Loading State -->
             <div v-if="viewers.loading.value && viewers.items.value.length === 0" class="space-y-3">
               <div v-for="i in 6" :key="i" class="animate-pulse flex gap-3 p-3 bg-elevated rounded-lg">
                 <div class="size-12 bg-muted rounded-full shrink-0" />
@@ -264,7 +219,6 @@ function visitLabel(count: number): string {
               </div>
             </div>
 
-            <!-- Empty State -->
             <div
               v-else-if="!viewers.loading.value && viewers.items.value.length === 0"
               class="flex flex-col items-center justify-center py-16 text-center"
@@ -278,7 +232,6 @@ function visitLabel(count: number): string {
               </p>
             </div>
 
-            <!-- Viewers List -->
             <div v-else :ref="viewers.containerRef" class="space-y-1">
               <div v-for="visitor in viewers.items.value" :key="visitor.id" class="px-2 py-1">
                 <MinimalUserList :user="visitor">
@@ -291,12 +244,10 @@ function visitLabel(count: number): string {
                 </MinimalUserList>
               </div>
 
-              <!-- Load More Spinner -->
               <div v-if="viewers.loading.value" class="py-4 text-center">
                 <UButton loading variant="ghost" disabled>Loading more...</UButton>
               </div>
 
-              <!-- End of List -->
               <div
                 v-else-if="!viewers.nextCursor.value && viewers.items.value.length > 0"
                 class="py-4 text-center text-muted text-sm"

@@ -25,7 +25,6 @@ onMounted(async () => {
 
 <template>
   <main class="flex flex-col h-dvh overflow-hidden">
-    <!-- Header -->
     <div class="fixed top-0 left-0 right-0 z-10 safe-area-top flex items-center gap-3 px-4 bg-background/90 border-b border-muted/20">
       <UButton
         icon="i-lucide-arrow-left"
@@ -45,16 +44,13 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Messages -->
     <div ref="scrollEl" class="flex-1 overflow-y-auto pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] px-4 space-y-3">
-      <!-- Loading skeleton -->
       <div v-if="loading && messages.length === 0" class="space-y-3 pt-4">
         <div v-for="i in 5" :key="i" class="animate-pulse">
           <div class="max-w-xs mx-auto h-12 bg-muted/30 rounded-2xl" />
         </div>
       </div>
 
-      <!-- Empty -->
       <div
         v-else-if="messages.length === 0 && !loading"
         class="flex flex-col items-center justify-center py-20 text-center"
@@ -65,7 +61,6 @@ onMounted(async () => {
         <p class="text-sm text-muted">No official messages yet.</p>
       </div>
 
-      <!-- Load older button -->
       <div v-if="nextCursor" class="flex justify-center pt-2">
         <UButton
           size="xs"
@@ -91,13 +86,11 @@ onMounted(async () => {
           :class="msg.linkUrl ? 'cursor-pointer transition hover:bg-elevated/70 active:scale-[0.99] ring-1 ring-primary/20' : ''"
           @click="openMessageLink(msg.linkUrl)"
         >
-          <!-- Targeted badge -->
           <div v-if="msg.isTargeted" class="flex items-center gap-1 mb-1.5">
             <UIcon name="i-lucide-at-sign" class="size-3 text-primary" />
             <span class="text-xs font-medium text-primary">For you</span>
           </div>
           <p class="text-sm leading-relaxed whitespace-pre-wrap">{{ msg.content }}</p>
-          <!-- CTA affordance (only when the message carries a link) -->
           <div v-if="msg.linkUrl" class="flex items-center gap-1 mt-2 text-primary">
             <span class="text-xs font-medium">View</span>
             <UIcon name="i-lucide-chevron-right" class="size-3.5" />

@@ -53,11 +53,8 @@ const formSchema = z.object({
             // This avoids timezone issues by comparing calendar dates directly
             const now = today(getLocalTimeZone())
 
-            // Calculate age based on year difference
             let age = now.year - selectedDate.year
 
-            // Adjust if birthday hasn't occurred yet this year
-            // Compare (month, day) tuples
             if (
                 now.month < selectedDate.month ||
                 (now.month === selectedDate.month && now.day < selectedDate.day)
@@ -112,7 +109,6 @@ const showDeleteModal = ref(false)
 const isFollowListPublic = ref(authStore.user?.is_follow_list_public ?? true)
 const isSavingPrivacy = ref(false)
 
-// ── Block list ────────────────────────────────────────
 const showBlockList = ref(false)
 const { blockList, blockListLoading, loadBlockList, unblock } = useBlockedUsers()
 
@@ -132,9 +128,6 @@ const dateOfBirthError = computed(() => getFieldError('dateOfBirth') || getField
 const countryError = computed(() => getFieldError('country'))
 const phoneError = computed(() => getFieldError('phone'))
 
-/**
- * Determines the icon to display based on the selected gender option.
- */
 const selectedGenderIcon = computed<string>(() => {
   const matchedOption = genderOptions.find(
       (option) => option.value === formState.gender
@@ -144,16 +137,8 @@ const selectedGenderIcon = computed<string>(() => {
 
 const toast = useToast()
 
-// ========================================
-// Asset Management
-// ========================================
-
 const showAssetModal = ref(false)
 
-/**
- * Handles form submission by validating data, preparing the API payload,
- * and updating the user's profile information.
- */
 async function handleFormSubmit(): Promise<void> {
   await handleSubmit(async () => {
     const profilePayload = buildProfileUpdatePayload(formState as FormSchema)
@@ -162,9 +147,6 @@ async function handleFormSubmit(): Promise<void> {
   })
 }
 
-/**
- * Builds the profile update payload from validated form data.
- */
 function buildProfileUpdatePayload(validatedFormData: FormSchema): UpdateProfilePayload {
   const payload: UpdateProfilePayload = {}
 
@@ -190,19 +172,16 @@ function buildProfileUpdatePayload(validatedFormData: FormSchema): UpdateProfile
   return payload
 }
 
-// Initialize form state with existing user data
 // Watch for user data to be available (in case of race condition or late load)
 watch(
     () => authStore.user,
     (user) => {
       if (!user) return
 
-      // Initialize name if empty
       if (user.name && !formState.name) {
         formState.name = user.name
       }
 
-      // Initialize gender if empty.
       // Backend casts gender to an integer (1=male … 4=prefer-not), but older
       // payloads may still send 'male' | 'female' strings — handle both.
       if (user.gender !== null && user.gender !== undefined && formState.gender === undefined) {
@@ -216,12 +195,10 @@ watch(
         formState.gender = numericGender
       }
 
-      // Initialize email if empty
       if (user.email && !formState.email) {
         formState.email = user.email
       }
 
-      // Initialize dateOfBirth if empty
       if (user.date_of_birth && !formState.dateOfBirth) {
         try {
           // Parse date string (expected format: YYYY-MM-DD)
@@ -244,7 +221,6 @@ watch(
         }
       }
 
-      // Initialize country + phone (independent fields)
       if (user.country && !formState.country) {
         formState.country = user.country
       }
@@ -255,7 +231,6 @@ watch(
     { immediate: true }
 )
 
-// Sync privacy toggle from auth store
 watch(
     () => authStore.user?.is_follow_list_public,
     (val) => {
@@ -265,10 +240,9 @@ watch(
 )
 
 /**
- * Save privacy setting immediately on toggle.
- * GATE:    Prevent duplicate saves
- * EXECUTE: API call to update profile
- * REACT:   Toast confirmation
+ * GATE
+ * EXECUTE
+ * REACT
  */
 async function handlePrivacyToggle(newValue: boolean): Promise<void> {
   if (isSavingPrivacy.value) return
@@ -277,7 +251,6 @@ async function handlePrivacyToggle(newValue: boolean): Promise<void> {
     await updateProfile({ is_follow_list_public: newValue })
   }
   catch {
-    // Revert on failure
     isFollowListPublic.value = !newValue
     toast.add({
       title: 'Failed to update privacy setting',
@@ -372,7 +345,6 @@ async function handlePrivacyToggle(newValue: boolean): Promise<void> {
         </UButton>
       </UForm>
 
-      <!-- Asset Management Section -->
       <div class="mt-8">
         <h3 class="text-lg font-semibold text-white mb-3">Privacy</h3>
 
@@ -391,7 +363,6 @@ async function handlePrivacyToggle(newValue: boolean): Promise<void> {
         </div>
       </div>
 
-      <!-- Asset Management Section -->
       <div class="mt-6">
 <!--        <h3 class="text-lg font-semibold text-white mb-3">Asset Management</h3>-->
 
@@ -437,7 +408,6 @@ async function handlePrivacyToggle(newValue: boolean): Promise<void> {
 <!--          </div>-->
 
 <!--        </div>-->
-        <!-- Blocked Users -->
         <UButton
           class="w-full justify-center"
           icon="i-lucide-ban"
@@ -459,7 +429,6 @@ async function handlePrivacyToggle(newValue: boolean): Promise<void> {
             Logout
           </UButton>
 
-          <!-- Danger Zone: Delete Account -->
           <div class="mt-4 mb-12 rounded-lg bg-red-950/20 border border-red-900/30 p-4">
             <div class="flex items-center gap-2 mb-2">
               <UIcon name="i-lucide-alert-triangle" class="h-4 w-4 text-red-400" />
@@ -481,18 +450,14 @@ async function handlePrivacyToggle(newValue: boolean): Promise<void> {
           </div>
       </div>
 
-      <!-- Asset Manager Modal -->
       <SystemAssetManagerModal v-model="showAssetModal" />
 
-      <!-- Delete Account Modal -->
       <ProfileDeleteAccountModal v-model="showDeleteModal" />
     </div>
 
-    <!-- Block List Slideover -->
     <USlideover v-model:open="showBlockList" side="right">
       <template #content>
         <div class="flex flex-col h-full">
-          <!-- Header with close button -->
           <div class="flex items-center gap-3 px-4 py-3 border-b border-muted/20 shrink-0">
             <UButton
               icon="i-lucide-arrow-left"
@@ -508,7 +473,6 @@ async function handlePrivacyToggle(newValue: boolean): Promise<void> {
           </div>
 
           <div class="flex-1 overflow-y-auto p-4">
-            <!-- Loading -->
             <div v-if="blockListLoading" class="space-y-3">
               <div v-for="i in 4" :key="i" class="animate-pulse flex items-center gap-3">
                 <div class="size-10 rounded-full bg-muted/30" />
@@ -516,13 +480,11 @@ async function handlePrivacyToggle(newValue: boolean): Promise<void> {
               </div>
             </div>
 
-            <!-- Empty -->
             <div v-else-if="blockList.length === 0" class="flex flex-col items-center justify-center py-16 text-center">
               <UIcon name="i-lucide-shield-check" class="size-10 text-muted mb-2" />
               <p class="text-sm text-muted">No blocked users</p>
             </div>
 
-            <!-- List -->
             <div v-else class="space-y-1">
               <div
                 v-for="entry in blockList"

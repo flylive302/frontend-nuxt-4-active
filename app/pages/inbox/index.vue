@@ -1,12 +1,10 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'alt', middleware: 'auth' })
 
-// ── Composables ───────────────────────────────────────
 const store = useInboxStore()
 const { fetchThreads, loadMoreThreads, startThread } = useInboxActions()
 const presenceStore = usePresenceStore()
 
-// ---- Following Carousel (ranked, Redis-cached)
 const { fetchRankedFollowing } = useFollowingData()
 const { data: rankedFollowing } = useAsyncData(
     'home-following-ranked',
@@ -25,7 +23,6 @@ const onlineFollowing = computed(
 
 const { stop: stopPresence } = useDmPresence({ stripUserIds: followingCandidateIds })
 
-// ── Init: navigate to /inbox?start=userId for Chat button ─
 const route = useRoute()
 
 onMounted(async () => {
@@ -45,13 +42,11 @@ onBeforeUnmount(() => {
   stopPresence()
 })
 
-// Online-friend card tap → open (or start) the DM thread with that user.
 async function handleFriendChat(user: { id: number }): Promise<void> {
   const thread = await startThread(String(user.id))
   if (thread) await navigateTo(`/inbox/${thread.id}`)
 }
 
-// ── Search anyone by ID → message them ────────────────
 const searchOpen = ref(false)
 
 async function handleSearchMessage(user: { id: number }): Promise<void> {
@@ -68,7 +63,6 @@ async function handleSearchMessage(user: { id: number }): Promise<void> {
     </NavAlt>
 
     <div class="pt-8">
-      <!-- ── Search anyone by ID ─────────────────────── -->
       <button
         type="button"
         class="mx-3 mt-2 mb-4 flex items-center gap-2 w-[calc(100%-1.5rem)] rounded-full bg-muted border border-muted/20 px-4 py-2.5 text-sm text-muted active:scale-[0.98] transition-transform"
@@ -95,7 +89,6 @@ async function handleSearchMessage(user: { id: number }): Promise<void> {
         </template>
       </UserSearchDrawer>
 
-      <!-- Loading skeleton -->
       <div v-if="store.threadsLoading && !store.threadsLoaded" class="divide-y divide-muted/10">
         <div v-for="i in 6" :key="i" class="flex items-center gap-3 px-4 py-3 animate-pulse">
           <div class="size-12 rounded-full bg-muted/30 shrink-0" />
@@ -111,7 +104,6 @@ async function handleSearchMessage(user: { id: number }): Promise<void> {
           <SectionTitle class="ml-3">Online Friends</SectionTitle>
           <HomeFollowingCarousel :users="onlineFollowing" tap-action="chat" class="mx-3" @chat="handleFriendChat" />
         </template>
-        <!-- ── DM Threads ────────────────────────────── -->
         <div v-if="store.dmThreads.length > 0" class="divide-y divide-muted/10">
           <NuxtLink
             v-for="thread in store.dmThreads"
@@ -122,7 +114,6 @@ async function handleSearchMessage(user: { id: number }): Promise<void> {
           </NuxtLink>
         </div>
 
-        <!-- ── Load more DM threads ─────────────────────── -->
         <div v-if="store.dmNextCursor" class="flex justify-center py-3">
           <UButton
             variant="ghost"
@@ -134,7 +125,6 @@ async function handleSearchMessage(user: { id: number }): Promise<void> {
           </UButton>
         </div>
 
-        <!-- ── Requests ───────────────────────────────── -->
         <template v-if="store.requestThreads.length > 0">
           <div class="px-4 pt-5 pb-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-muted">
@@ -155,7 +145,6 @@ async function handleSearchMessage(user: { id: number }): Promise<void> {
           </div>
         </template>
 
-        <!-- Empty state -->
         <div
           v-if="store.dmThreads.length === 0 && store.requestThreads.length === 0"
           class="flex flex-col items-center justify-center py-20 text-center px-6"
