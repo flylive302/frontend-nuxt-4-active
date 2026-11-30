@@ -1,6 +1,4 @@
 /**
- * Room Game Lobby — one games surface, two providers.
- *
  * Orchestrator for the Room games drawer. It owns no protocol itself: a picked
  * game goes to the launcher for its provider, and the surface reads whichever
  * one is open.
@@ -63,9 +61,7 @@ export function useRoomGameLobby(options: UseRoomGameLobbyOptions = {}): UseRoom
   /** The launcher whose game is open. JoyPlay while nothing is (its idle state is the picker's). */
   const active = computed(() => (fly.currentGame.value ? fly : joyplay));
 
-  // ============================================
   // GATE + EXECUTE
-  // ============================================
 
   async function open(game: GameCatalogEntry): Promise<void> {
     // The Room games button gate covers every provider in the Room lobby.

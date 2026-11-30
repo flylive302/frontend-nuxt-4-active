@@ -1,7 +1,3 @@
-// ========================================
-// Room Hierarchy (Data composable)
-// ========================================
-//
 // Role: Data/derived. Answers "what rank does this user hold in the current
 // room, and may I act on them?" for every moderation surface — the seat
 // drawer, the participant profile modal and the members tab.
@@ -14,7 +10,6 @@
 //
 // The roster is only fetched for viewers who can actually moderate; plain
 // members never pay for the request.
-// ========================================
 
 import { canManageRoomAdmins, canModerateRoomMember, toRoomRank, type RoomRank } from '~/utils/room-hierarchy'
 
@@ -24,13 +19,11 @@ export function useRoomHierarchy() {
   const { isRoomOwner } = useRoomPermissions()
   const { fetchRoomAdmins } = useRoomMembers()
 
-  /** The viewer's own rank in the room they are currently in. */
   const myRank = computed<RoomRank>(() => {
     if (isRoomOwner.value) return 'owner'
     return toRoomRank(membershipStore.myMembership?.role)
   })
 
-  /** Owner and admins moderate; plain members do not. */
   const canModerate = computed(() => myRank.value !== 'member')
 
   /** Only the owner promotes or demotes admins. */
@@ -57,7 +50,6 @@ export function useRoomHierarchy() {
     return room?.owner_id ?? room?.owner?.id ?? null
   })
 
-  /** Rank of any user id — participants without a membership rank as member. */
   function rankOf(userId: number | null | undefined): RoomRank {
     if (typeof userId !== 'number') return 'member'
     if (ownerId.value !== null && userId === ownerId.value) return 'owner'

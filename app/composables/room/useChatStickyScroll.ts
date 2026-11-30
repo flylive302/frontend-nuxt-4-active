@@ -1,6 +1,4 @@
 /**
- * Chat Sticky-Bottom Scroll Composable
- *
  * Owns the pin/unpin state machine for the room chat panel's virtual
  * scroller: while "pinned" (user at/near bottom) new messages keep the view
  * pinned to bottom; once the user scrolls away, no scroll work happens per
@@ -20,9 +18,7 @@ export interface StickyScrollTarget {
 }
 
 export interface UseChatStickyScrollParams {
-  /** Returns the scroller's root DOM element (or the fake test double), or null before mount. */
   getScrollElement: () => StickyScrollTarget | null;
-  /** Scroll primitive — e.g. DynamicScroller's `scrollToBottom()`. */
   scrollToBottom: () => void;
 }
 
@@ -35,14 +31,14 @@ export function useChatStickyScroll({ getScrollElement, scrollToBottom }: UseCha
     return el.scrollHeight - el.scrollTop - el.clientHeight;
   }
 
-  // GATE — pure read of current scroll position vs. threshold.
+  // GATE
   function isNearBottom(): boolean {
     const el = getScrollElement();
     if (!el) return true;
     return distanceFromBottom(el) <= CHAT_STICKY_BOTTOM_THRESHOLD_PX;
   }
 
-  // REACT — user-driven scroll: re-pin/unpin + clear pill when back near bottom.
+  // REACT
   function onScroll(): void {
     const nearBottom = isNearBottom();
     if (nearBottom) {
@@ -53,7 +49,7 @@ export function useChatStickyScroll({ getScrollElement, scrollToBottom }: UseCha
     }
   }
 
-  // EXECUTE — called when a new message lands; keeps view pinned or tracks unseen count.
+  // EXECUTE
   function onNewMessages(count = 1): void {
     if (isPinned.value) {
       scrollToBottom();
@@ -62,14 +58,14 @@ export function useChatStickyScroll({ getScrollElement, scrollToBottom }: UseCha
     unseenCount.value += count;
   }
 
-  // EXECUTE — initial mount / room-enter: snap to bottom, stay pinned.
+  // EXECUTE
   function scrollToBottomAndPin(): void {
     isPinned.value = true;
     unseenCount.value = 0;
     scrollToBottom();
   }
 
-  // INTENT — pill tap handler.
+  // INTENT
   function onPillClick(): void {
     logger.debug('pill tapped, re-pinning');
     scrollToBottomAndPin();

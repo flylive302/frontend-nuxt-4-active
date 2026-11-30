@@ -1,9 +1,3 @@
-/**
- * Room Event Handlers Composable
- *
- * Handles all socket event listeners for room audio.
- * Extracted from useRoomAudio.ts for modularity.
- */
 import type {
   RoomParticipant,
   UserJoinedEvent,
@@ -70,8 +64,8 @@ function hasSeenGiftLeg(batchId: string, recipientId: number): boolean {
 }
 
 /**
- * `gift:batch` transaction ids already processed (gift-authority-tick-fanout
- * ticket 15). Guards against a re-delivered/duplicate tick (reconnect replay)
+ * `gift:batch` transaction ids already processed.
+ * Guards against a re-delivered/duplicate tick (reconnect replay)
  * double-booking XP/chat/playback — the merge key server-side already
  * guarantees one item per (sender, gift, recipient set) per tick, so this is
  * a pure safety net, not the primary legacy/batch overlap guard.
@@ -101,7 +95,7 @@ function markGiftBatchTxIdsSeen(transactionIds: string[]): boolean {
 }
 
 /**
- * Chat gift-announcement streak tracker (lucky-burst-draw ticket 10), keyed by
+ * Chat gift-announcement streak tracker, keyed by
  * (senderId, giftId, sorted recipientIds) — NOT batchId. `useGiftSending`'s
  * `combo()` mints a FRESH batchId per press (so the playback queue animates
  * each combo tap separately, see `seenBatchIds` in the gift store), so batchId
@@ -124,10 +118,6 @@ function giftChatStreakKey(senderId: number, giftId: number, recipientIds: numbe
   return `${senderId}:${giftId}:${[...recipientIds].sort((a, b) => a - b).join(',')}`;
 }
 
-/**
- * Compose the gift-sent announcement copy (lucky-burst-draw ticket 05/10).
- * Single recipient names them; multiple recipients collapse to a seat count.
- */
 function formatGiftChatContent(
   senderName: string,
   giftLabel: string,
@@ -215,8 +205,8 @@ function synthesizeGiftChatMessage(
 }
 
 /**
- * Sender-side gift-sent chat bubble (lucky-burst-draw ticket 10 follow-up,
- * HITL 2026-07-23): MSAB excludes the sender from `gift:received`, so the
+ * Sender-side gift-sent chat bubble:
+ * MSAB excludes the sender from `gift:received`, so the
  * sender's own client never runs `synthesizeGiftChatMessage` off the
  * broadcast. `useGiftSending`'s `send()`/`combo()` REACT sections call this
  * directly with a synthetic source built from the local send — NOT
@@ -255,14 +245,10 @@ export function announceLocalGiftSend(
  * Module-level because there is a single audio socket per app.
  */
 let speakerDecayTimer: ReturnType<typeof setTimeout> | null = null;
-/** lucky-number/01: the ONE timeout that removes the centre reveal. */
+/** the ONE timeout that removes the centre reveal. */
 let luckyNumberRevealTimer: ReturnType<typeof setTimeout> | null = null;
-/** lucky-number/03: fallback timeout — round ended without a `luckyNumber:result` (MSAB instance restart). */
+/** fallback timeout — round ended without a `luckyNumber:result` (MSAB instance restart). */
 let luckyNumberEndFallbackTimer: ReturnType<typeof setTimeout> | null = null;
-
-// ============================================
-// Types
-// ============================================
 
 export interface RoomActions {
   leaveRoom: () => void;
@@ -273,10 +259,6 @@ export interface RoomActions {
   declineInvite: () => Promise<boolean>;
   startAudio: () => Promise<void>;
 }
-
-// ============================================
-// Constants: Event Names
-// ============================================
 
 /** All room event names that we register listeners for */
 const ROOM_EVENT_NAMES = [
@@ -313,16 +295,11 @@ const ROOM_EVENT_NAMES = [
  * global membership listener, so it can never go through the blanket
  * `socket.off(name)` in `cleanupRoomEventHandlers` — it must be removed by
  * reference. A per-call closure would make `.off(name, newClosure)` a no-op
- * and stack one ejection listener per room switch (room-page-runtime-audit 09).
+ * and stack one ejection listener per room switch.
  */
 let memberRemovedEjectionHandler: ((event: { room_id: number; user_id: number }) => void) | null = null;
 
-// ============================================
-// Cleanup Function
-// ============================================
-
 /**
- * Remove all room event listeners from socket.
  * Call this before re-registering listeners to prevent duplicates.
  */
 export function cleanupRoomEventHandlers(socket: AudioSocket): void {
@@ -353,14 +330,14 @@ export function cleanupRoomEventHandlers(socket: AudioSocket): void {
     memberRemovedEjectionHandler = null;
   }
 
-  // Module-level chat-menu/report state must not outlive the room
-  // (room-page-runtime-audit 04). giftCombo is already reset by
+  // Module-level chat-menu/report state must not outlive the room.
+  // giftCombo is already reset by
   // useRoomAudio.leaveRoom() alongside luckySession — not duplicated here.
   resetChatMessageActions();
 }
 
 /**
- * lucky-number/03: arm the "round ended without a result" fallback. Used by
+ * arm the "round ended without a result" fallback. Used by
  * both the `luckyNumber:started` listener and the join-snapshot hydration
  * path (`useRoomAudio.joinRoom`), so a late joiner/reconnect gets the same
  * safety net as a client that was present for the whole round.
@@ -379,12 +356,7 @@ export function armLuckyNumberEndFallback(roundId: string, endsAt: number): void
   );
 }
 
-// ============================================
-// Setup Function
-// ============================================
-
 /**
- * Setup all socket event listeners for room events.
  * Call this after joining a room.
  */
 export function setupRoomEventHandlers(
@@ -407,7 +379,7 @@ export function setupRoomEventHandlers(
   const userBlocksStore = useUserBlocksStore();
   const cpStore = useCpStore();
 
-  // Throttle for the ackBalance "gift refunded" toast (ticket 13) — separate
+  // Throttle for the ackBalance "gift refunded" toast — separate
   // timer from the legacy burst-rejection cooldown; scoped to this room
   // session like the other per-call state above.
   let lastRefundToastAt = 0;
@@ -427,16 +399,15 @@ export function setupRoomEventHandlers(
    * this makes that ordering non-load-bearing. Null-safe: with no current
    * room nothing is dropped. The other hot events (`speaker:active`,
    * `seat:*`, `chat:message`, `room:userJoined/Left`) carry no room id and
-   * cannot be guarded client-side (room-page-runtime-audit 09).
+   * cannot be guarded client-side.
    */
   function isForCurrentRoom(roomId: string): boolean {
     const current = roomStore.currentRoom;
     return !current || roomId === String(current.id);
   }
 
-  // Room events
   socket.on('room:userJoined', async (event: UserJoinedEvent) => {
-    // realtime-22: capture presence BEFORE the upsert. A seat-retention reclaim
+    // capture presence BEFORE the upsert. A seat-retention reclaim
     // re-broadcasts room:userJoined to the whole room; clients that HELD the user
     // through the grace window (their seat + participant were retained) already
     // have them, so replaying the entry animation/slide would be a spurious FX
@@ -506,7 +477,7 @@ export function setupRoomEventHandlers(
   });
 
   // Mode flip — MSAB moved the Room between the interactive and broadcast tiers
-  // at the Listener threshold (realtime-08/09). Record BOTH the new mode and the
+  // at the Listener threshold. Record BOTH the new mode and the
   // HLS playback URL: useRoomAudio's transport watch keys off both, so carrying
   // the URL here is what lets a Listener ALREADY in the Room switch to HLS the
   // instant it flips (the HTTP resource only delivers the URL to new joiners).
@@ -565,22 +536,18 @@ export function setupRoomEventHandlers(
       });
     }
 
-    // Also patch local user if the update is for the authenticated user
     if (event.user_id === authStore.user?.id) {
       authStore.patchProfile(safeProfile);
     }
-
-    // undefined
   });
 
-  // Rank badge (room-role-badge) — MSAB resolves a joiner's rank once per
+  // Rank badge — MSAB resolves a joiner's rank once per
   // join and re-announces it on membership changes. Plain field write; seats
   // and the participant list re-render only that user.
   socket.on('room:userRole', (event: { userId: number; role: RoomParticipant['room_role'] }) => {
     participantsStore.updateParticipantProfile(event.userId, { room_role: event.role });
   });
 
-  // Audio events
   socket.on('audio:newProducer', async (event: NewProducerEvent) => {
     // Compat: a producer announced without `source` (pre-feature server/peer)
     // is treated as `mic`.
@@ -634,7 +601,7 @@ export function setupRoomEventHandlers(
 
     seatsStore.clearSeat(event.seatIndex);
 
-    // room-seat-caps/02: shrink evictions carry their own teardown + toast via
+    // shrink evictions carry their own teardown + toast via
     // the targeted `seat:evicted` handler below — skip the generic message
     // here so the displaced user doesn't see two toasts.
     if (wasCurrentUserSeated && event.reason !== 'shrink') {
@@ -653,7 +620,7 @@ export function setupRoomEventHandlers(
     }
   });
 
-  // room-seat-caps/02: Seat Eviction (shrink) — targeted, only the displaced
+  // Seat Eviction (shrink) — targeted, only the displaced
   // user receives this. Local speaker-state teardown mirrors the seat:cleared
   // own-seat path (stopAudio); the room-wide seat:cleared (reason: "shrink")
   // already cleared the seat in the store for everyone, including this user.
@@ -689,7 +656,7 @@ export function setupRoomEventHandlers(
     seatsStore.setReaction(event.userId, event.code);
   });
 
-  // Lucky Number (lucky-number/01) — socket → store only. MSAB owns the round;
+  // Lucky Number — socket → store only. MSAB owns the round;
   // the single reveal timeout lives here (stores hold no timers).
   socket.on('luckyNumber:started', (event: LuckyNumberStartedEvent) => {
     if (luckyNumberRevealTimer) {
@@ -720,9 +687,7 @@ export function setupRoomEventHandlers(
     }, LUCKY_NUMBER.revealDurationMs);
   });
 
-  // Invite events
   socket.on('seat:invite:received', (event: SeatInviteReceivedEvent) => {
-    // Only show toast if this invite is for the current user
     if (event.targetUserId === authStore.user?.id) {
       const inviter = participantsStore.participants.get(event.invitedById);
       const inviterName = inviter?.name ?? 'Someone';
@@ -739,7 +704,7 @@ export function setupRoomEventHandlers(
             color: 'primary',
             // Nothing awaits a toast action, so an async handler's rejection
             // escapes as an unhandled rejection — which is how a dismissed mic
-            // prompt reached Sentry (JAVASCRIPT-VUE-5V). Terminate the chain here.
+            // prompt reached Sentry. Terminate the chain here.
             onClick: () => void acceptSeatInvite(),
           },
           {
@@ -755,7 +720,6 @@ export function setupRoomEventHandlers(
     }
   });
 
-  // Chat events
   socket.on('chat:message', (event: ChatMessageEvent) => {
     // GATE (Apple 1.2 — block a user): drop chat lines from a blocked sender
     // before they ever enter the store. Announcement/system messages carry
@@ -764,12 +728,12 @@ export function setupRoomEventHandlers(
     audioStore.addMessage(event);
   });
 
-  // Gift events. Burst-shaped events carry `recipientIds[]`; legacy
+  // Burst-shaped events carry `recipientIds[]`; legacy
   // un-upgraded MSAB (or the N legacy singular siblings of a burst) carry the
   // singular `recipientId`. Normalize to an array up front.
   socket.on('gift:received', (event: GiftReceivedEvent) => {
     if (!isForCurrentRoom(event.roomId)) return;
-    // GATE (gift-authority-tick-fanout ticket 15): once this connection's
+    // GATE: once this connection's
     // `server:capabilities` says `giftBatch` is true, `gift:batch` is the
     // SOLE source of truth for gift XP/chat/playback/lucky taps on this
     // client. During rollout a server may send BOTH shapes for the same taps
@@ -803,7 +767,7 @@ export function setupRoomEventHandlers(
       }
     }
 
-    // Chat gift-announcement bubble (lucky-burst-draw ticket 10) — synthesized
+    // Chat gift-announcement bubble — synthesized
     // for EVERY OTHER client in the room (the sender's own bubble is
     // synthesized locally by `announceLocalGiftSend` — MSAB excludes the
     // sender from this broadcast), so runs before the sender/minimized early
@@ -811,7 +775,7 @@ export function setupRoomEventHandlers(
     // shape (recipientIds present) synthesizes — the N legacy singular
     // siblings sharing the same batchId describe the SAME legs and must never
     // double-announce. Lucky-category gifts never get a gift-sent bubble —
-    // they announce only via the lucky-win slide bubble (HITL 2026-07-23).
+    // they announce only via the lucky-win slide bubble.
     // Current-room gate: `gift:received` is only wired while this room's
     // socket is joined, so no extra roomId check is needed here (unlike the
     // global membership listeners).
@@ -826,17 +790,15 @@ export function setupRoomEventHandlers(
     // Skip if current user is the sender
     if (event.senderId === authStore.user?.id) return;
 
-    // Skip if room is minimized
     if (roomStore.isMinimized) return;
 
-    // Look up sender from participants store
     const sender = participantsStore.participants.get(event.senderId);
 
     const gift = getGiftById(event.giftId);
 
     if (gift) {
       if (isLuckyCategory(gift.category)) {
-        // Sender activity band tap (lucky-animation-ux epic) — burst shape
+        // Sender activity band tap — burst shape
         // only, so the N legacy singular siblings of the same batch never
         // double-count the xN counter (same gate as the chat synthesis above).
         if (event.recipientIds) {
@@ -875,7 +837,7 @@ export function setupRoomEventHandlers(
     }
   });
 
-  // `gift:batch` — one merged tick (gift-authority-tick-fanout ticket 14/15).
+  // `gift:batch` — one merged tick.
   // Sent to the WHOLE room, including the sender. Processed in one pass per
   // item: XP accumulated once per item (value × count), one chat bubble per
   // item, one playback enqueue per item (quantity × count folded into the
@@ -981,7 +943,7 @@ export function setupRoomEventHandlers(
   });
 
   socket.on('gift:error', (event: GiftErrorEvent) => {
-    // ackBalance (ticket 13): the batch was already accepted — nothing was
+    // ackBalance: the batch was already accepted — nothing was
     // optimistically debited, so there is nothing to add back here. The
     // refund itself arrives via `balance.updated` (sequence-guarded); this
     // only announces it, throttled the same way the legacy refund-toast
@@ -1031,7 +993,6 @@ export function setupRoomEventHandlers(
 
   // Gift preload signal (receiver should preload asset)
   socket.on('gift:prepare', async (event: GiftPrepareEvent) => {
-    // Only preload if this user is the intended recipient
     if (event.recipientId !== authStore.user?.id) return;
     const gift = getGiftById(event.giftId);
     if (gift) {
@@ -1039,7 +1000,6 @@ export function setupRoomEventHandlers(
     }
   });
 
-  // Lucky gift event handlers (floating multipliers, SVGA announcements)
   setupLuckyEventHandlers(socket);
 
   /**

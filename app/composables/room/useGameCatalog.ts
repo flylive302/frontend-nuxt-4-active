@@ -1,6 +1,4 @@
 /**
- * Game Catalog Composable — the picker's data (`GET /api/v1/games`).
- *
  * Data/Query role: fetch once, cache, expose. Starting a game is `useRoomGames`.
  *
  * GATE     only fetch when there is nothing usable yet
@@ -52,9 +50,7 @@ export function useGameCatalog(options: UseGameCatalogOptions = {}): UseGameCata
   const status = ref<GameCatalogStatus>('idle');
   const errorMessage = ref<string | null>(null);
 
-  // ============================================
   // EXECUTE
-  // ============================================
 
   async function fetchCatalog(): Promise<void> {
     status.value = 'loading';
@@ -76,9 +72,7 @@ export function useGameCatalog(options: UseGameCatalogOptions = {}): UseGameCata
     }
   }
 
-  // ============================================
   // GATE → EXECUTE
-  // ============================================
 
   async function load(): Promise<void> {
     // `ready` = cached, `loading` = already in flight, `error` = wait for retry().

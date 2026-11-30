@@ -43,9 +43,7 @@ export function useCpBindFx(source: CpBindFxSource) {
     return new Set(couples.map(cpCoupleKey))
   }
 
-  // ========================================
   // EXECUTE
-  // ========================================
 
   function play(couple: CpSeatedCouple): void {
     if (roomStore.isMinimized) return
@@ -62,9 +60,7 @@ export function useCpBindFx(source: CpBindFxSource) {
     })
   }
 
-  // ========================================
-  // GATE — arm, diff, disarm
-  // ========================================
+  // GATE
 
   watch(
     [source.couples, source.pairsSynced, () => seatsStore.seatsHydrated],
@@ -87,9 +83,7 @@ export function useCpBindFx(source: CpBindFxSource) {
     { immediate: true },
   )
 
-  // ========================================
-  // REACT — warm the asset before the first play
-  // ========================================
+  // REACT
 
   watch(
     source.hasSeatedPairs,

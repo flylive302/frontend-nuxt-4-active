@@ -1,5 +1,5 @@
 /**
- * Reaction Catalog Composable (ADR 0015 / seat-reactions slice 03)
+ * Reaction Catalog Composable (ADR 0015)
  *
  * Data/Query composable: derives category sections (manifest order preserved)
  * and a client-side search filter (name + tags) over the generated Reaction
@@ -14,7 +14,6 @@ export interface ReactionCatalogSection {
 }
 
 export interface UseReactionCatalogReturn {
-  /** Search query, bindable to a search box. */
   query: Ref<string>;
   /** All categories in manifest order, each with its entries. */
   sections: ComputedRef<ReactionCatalogSection[]>;

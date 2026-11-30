@@ -1,7 +1,3 @@
-// ========================================
-// Room Invitations Composable
-// ========================================
-
 import type { RoomInvitation, InviteToRoomRequest, RoomMemberPagination } from '~/types/room/room'
 import { createLogger } from '~/utils/logger'
 import { reportMalformedPayload } from '~/utils/api/reportMalformedPayload'
@@ -9,29 +5,14 @@ import { reportMalformedPayload } from '~/utils/api/reportMalformedPayload'
 const log = createLogger('[useRoomInvitations]')
 
 
-/**
- * Composable for managing room invitations.
- * Handles sending, receiving, accepting, declining, and cancelling invitations.
- */
 export function useRoomInvitations() {
   const store = useRoomMembershipStore()
   const { api, normalizeError } = useApi()
   const toast = useToast()
 
-  // ========================================
-  // State (from store)
-  // ========================================
-
   const receivedInvitations = computed(() => store.receivedInvitations)
   const sentInvitations = computed(() => store.sentInvitations)
 
-  // ========================================
-  // Fetch Actions
-  // ========================================
-
-  /**
-   * Fetch received invitations (for current user).
-   */
   async function fetchReceivedInvitations(reset = false): Promise<void> {
     if (reset) {
       store.receivedInvitations.items = []
@@ -106,13 +87,6 @@ export function useRoomInvitations() {
     }
   }
 
-  // ========================================
-  // Admin Actions
-  // ========================================
-
-  /**
-   * Send invitation to user.
-   */
   async function sendInvitation(roomId: number, request: InviteToRoomRequest): Promise<RoomInvitation | null> {
     try {
       const response = await api<{ data: RoomInvitation }>(`/rooms/${roomId}/invitations`, {
@@ -130,9 +104,6 @@ export function useRoomInvitations() {
     }
   }
 
-  /**
-   * Cancel sent invitation.
-   */
   async function cancelInvitation(roomId: number, invitationId: number): Promise<boolean> {
     try {
       await api(`/rooms/${roomId}/invitations/${invitationId}`, { method: 'DELETE' })
@@ -146,13 +117,6 @@ export function useRoomInvitations() {
     }
   }
 
-  // ========================================
-  // User Actions
-  // ========================================
-
-  /**
-   * Accept room invitation.
-   */
   async function acceptInvitation(invitationId: number): Promise<boolean> {
     try {
       await api(`/user/room/invitations/${invitationId}/accept`, { method: 'POST' })
@@ -166,9 +130,6 @@ export function useRoomInvitations() {
     }
   }
 
-  /**
-   * Decline room invitation.
-   */
   async function declineInvitation(invitationId: number): Promise<boolean> {
     try {
       await api(`/user/room/invitations/${invitationId}/decline`, { method: 'POST' })
@@ -182,24 +143,16 @@ export function useRoomInvitations() {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     receivedInvitations,
     sentInvitations,
 
-    // Fetch Actions
     fetchReceivedInvitations,
     fetchSentInvitations,
 
-    // Admin Actions
     sendInvitation,
     cancelInvitation,
 
-    // User Actions
     acceptInvitation,
     declineInvitation,
   }

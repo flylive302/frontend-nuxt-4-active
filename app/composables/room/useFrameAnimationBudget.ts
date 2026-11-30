@@ -1,6 +1,4 @@
 /**
- * useFrameAnimationBudget (room-battery-perf/02, android-client-performance/16)
- *
  * Shared consumer of the pure `createFrameAnimationBudget` module: derives
  * the eligible roster (occupied seats with an equipped frame + speaker flag)
  * from the seats store, the cap in force from the device tier × the user's
@@ -65,7 +63,6 @@ export function useFrameAnimationBudget() {
   const cap = frameAnimationCap;
   const fxPrefs = useFxPreferencesStore();
 
-  /** Whether any seat may animate on this device right now (tier × switch). */
   const frameAnimationEnabled = computed(() => cap.value > 0);
 
   return {
@@ -85,8 +82,6 @@ export function useFrameAnimationBudget() {
 }
 
 /**
- * How many seats the last budget pass allowed a live animated frame.
- *
  * Read-only measurement hook for `services/stallMonitor.ts`, which samples what
  * work was active when the main thread stalled. Reads the budget's own memory
  * rather than `allowedSeats.value`: touching the computed could force an early

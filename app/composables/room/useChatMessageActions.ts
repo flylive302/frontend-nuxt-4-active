@@ -9,8 +9,8 @@
  * `chat-panel.vue` (owner of the single menu + modal) share it without props.
  *
  * Stages:
- *   - `openMenuFor`  GATE → EXECUTE: sets target + anchor, opens the menu.
- *   - `requestReport` EXECUTE: opens the shared modal for the current target.
+ *   - `openMenuFor`  GATE → EXECUTE
+ *   - `requestReport` EXECUTE
  *   - `blockTarget`  EXECUTE: delegates to `useUserBlocking().blockUser`
  *                    (Apple 1.2 moderation path — must stay reachable on every
  *                    other-user message).
@@ -39,7 +39,7 @@ const reportDescription = computed(() =>
 )
 
 /**
- * Room-scope teardown (room-page-runtime-audit 04). The state above is
+ * Room-scope teardown. The state above is
  * module-level, so a long-pressed message from room A would otherwise keep
  * `ReportModal` (`v-if="actionTarget"`) mounted against a room-A user after
  * the page remounts for room B. Called from `cleanupRoomEventHandlers`.
@@ -60,7 +60,7 @@ async function blockTarget(): Promise<boolean> {
 }
 
 // One nested array = one menu group, the shape UDropdownMenu expects. Module
-// level (room-page-runtime-audit 08): the items only close over module state,
+// level: the items only close over module state,
 // so one shared computed instead of one per chat-message row.
 const menuItems = computed<ChatMenuItem[][]>(() => [[
   { label: 'Report message', icon: 'i-lucide-flag', onSelect: requestReport },

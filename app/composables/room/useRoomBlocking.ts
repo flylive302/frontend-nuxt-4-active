@@ -1,33 +1,14 @@
-// ========================================
-// Room Blocking Composable
-// ========================================
-
 import type { RoomBlock, BlockUserRequest } from '~/types/room/room'
 
 
-/**
- * Composable for managing room blocking.
- * Handles blocking, unblocking, and listing blocked users.
- */
 export function useRoomBlocking() {
   const { api, normalizeError } = useApi()
   const toast = useToast()
-
-  // ========================================
-  // State
-  // ========================================
 
   const blockedUsers = ref<RoomBlock[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
 
-  // ========================================
-  // Actions
-  // ========================================
-
-  /**
-   * Fetch blocked users for a room.
-   */
   async function fetchBlockedUsers(roomId: number): Promise<void> {
     loading.value = true
     error.value = null
@@ -47,9 +28,6 @@ export function useRoomBlocking() {
     }
   }
 
-  /**
-   * Block a user from room.
-   */
   async function blockUser(roomId: number, request: BlockUserRequest): Promise<boolean> {
     try {
       await api(`/rooms/${roomId}/blocks`, {
@@ -75,9 +53,6 @@ export function useRoomBlocking() {
     }
   }
 
-  /**
-   * Unblock a user from room.
-   */
   async function unblockUser(roomId: number, userId: number): Promise<boolean> {
     try {
       await api(`/rooms/${roomId}/blocks/${userId}`, { method: 'DELETE' })
@@ -92,17 +67,11 @@ export function useRoomBlocking() {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     blockedUsers,
     loading,
     error,
 
-    // Actions
     fetchBlockedUsers,
     blockUser,
     unblockUser,

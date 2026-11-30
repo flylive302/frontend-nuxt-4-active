@@ -1,12 +1,8 @@
 /**
- * Room Lifecycle Composable
- *
  * Manages persistent room lifecycle watchers (join/leave/reconnect).
  * Called once from app.vue — survives across all route changes.
  * Audio composables and Pinia stores are module-level singletons,
  * so they also persist independent of component mounting.
- *
- * Extracted from shell.vue to enable page-route-based room architecture.
  */
 import { useDocumentVisibility, useEventListener, useIntervalFn } from '@vueuse/core';
 import { createLogger } from '~/utils/logger';
@@ -29,10 +25,6 @@ import {
 
 const log = createLogger('[RoomLifecycle]');
 
-// ============================================
-// State
-// ============================================
-
 /** Track join in progress to prevent double-joins */
 const isJoining = ref(false);
 
@@ -44,8 +36,8 @@ let rebuildRetryTimer: ReturnType<typeof setTimeout> | null = null;
 let rebuildRetryAttempt = 0;
 
 /**
- * Bounded auto-rebuild budget for terminal transport failure
- * (audio-pipe-observability 10). Unlike the socket-failed path, a transport
+ * Bounded auto-rebuild budget for terminal transport failure.
+ * Unlike the socket-failed path, a transport
  * rebuild resolves on transport *creation* while consumer ICE connects lazily,
  * so the `attempts-exhausted` half re-fails and would loop without a gate. Cap
  * to TRANSPORT_REBUILD_MAX_AUTO auto-rebuilds per cooldown window; the window
@@ -61,12 +53,7 @@ let lastTransportExhaustionAt = 0;
  */
 let pendingReconnectAffordance = false;
 
-// ============================================
-// Composable
-// ============================================
-
 /**
- * Setup persistent room lifecycle management.
  * Must be called once from a long-lived component (e.g. app.vue).
  */
 export function useRoomLifecycle(): void {
@@ -98,11 +85,11 @@ export function useRoomLifecycle(): void {
     },
   );
 
-  // NOTE (realtime-22): a reconnect re-joins via joinRoom, which now re-produces
+  // NOTE: a reconnect re-joins via joinRoom, which now re-produces
   // our mic if MSAB held our seat through the grace window (the snapshot still
   // lists us as an occupant). A speaker who drops briefly returns to the SAME seat
   // as a speaker; only a drop past the grace window (or a listener) rejoins seatless.
-  /** Producers a rejoin must re-consume — sizes the re-pin budget (aws-production 21). */
+  /** Producers a rejoin must re-consume — sizes the re-pin budget. */
   function speakerCount(): number {
     return seatsStore.seats.filter((seat) => seat.occupantId != null).length;
   }
@@ -110,7 +97,7 @@ export function useRoomLifecycle(): void {
   async function rebuildRoomAudio(roomId: string): Promise<void> {
     seatsStore.resetSeats();
     disconnectSocket(true);
-    // AWAITED refresh before any address is read (aws-production 21): the very
+    // AWAITED refresh before any address is read: the very
     // reason this rebuild runs may be that the Room was re-pinned off an
     // unhealthy instance, and joinRoom reads hosting_url synchronously — the
     // old floating refresh raced it and rebuilt against the abandoned address.
@@ -163,8 +150,8 @@ export function useRoomLifecycle(): void {
   }
 
   /**
-   * Room-scope teardown for the module-level recovery state
-   * (room-page-runtime-audit 04). The transport-rebuild budget and a
+   * Room-scope teardown for the module-level recovery state.
+   * The transport-rebuild budget and a
    * suppressed reconnect affordance belong to the room that produced them;
    * without this, room B inherits room A's spent budget and can re-raise a
    * toast about room A's audio.
@@ -239,13 +226,10 @@ export function useRoomLifecycle(): void {
     }, delay);
   }
 
-  // ========================================
   // Watcher 1: Room Join / Leave / Switch
-  // ========================================
   watch(
     () => roomStore.currentRoom,
     async (newRoom, oldRoom) => {
-      // Case 1: Room Closed
       if (oldRoom && !newRoom) {
         resetRoomRecoveryState();
         // Pass the explicit ID — currentRoom is already null here, so a bare
@@ -255,18 +239,16 @@ export function useRoomLifecycle(): void {
         return;
       }
 
-      // Case 2: Room Changed (switched rooms)
       if (oldRoom && newRoom && oldRoom.id !== newRoom.id) {
         resetRoomRecoveryState();
-        // No await needed (F-72): leaveRoom's mediasoup teardown is synchronous,
+        // No await needed: leaveRoom's mediasoup teardown is synchronous,
         // so the old room is fully torn down before the fall-through joinRoom
         // runs; and the MSAB join handler re-leaves any prior room before
-        // joining (F-31, join-room.handler.ts), so server-side ordering is safe.
+        // joining (join-room.handler.ts), so server-side ordering is safe.
         leaveRoom(String(oldRoom.id)); // Leave old room first (pass explicit ID since currentRoom is already updated)
         // Fall through to join new room
       }
 
-      // Case 3: New Room Opened
       if (newRoom && (!oldRoom || oldRoom.id !== newRoom.id)) {
         if (isJoining.value) return; // Prevent double-join
 
@@ -297,7 +279,7 @@ export function useRoomLifecycle(): void {
           isJoining.value = false;
         }
 
-        // REACT — gift animations (boot-and-asset-delivery 04). Any finished
+        // REACT — gift animations. Any finished
         // join attempt counts: gifts still play in chat-only mode. A blocked
         // user was ejected above, so currentRoom no longer matches.
         if (roomStore.currentRoom?.id === newRoom.id) notifyRoomEntered();
@@ -306,9 +288,7 @@ export function useRoomLifecycle(): void {
     { immediate: true },
   );
 
-  // ========================================
   // Watcher 2: Minimize / Maximize Lifecycle
-  // ========================================
   watch(
     () => roomStore.isMinimized,
     async (minimized) => {
@@ -318,15 +298,14 @@ export function useRoomLifecycle(): void {
       } else if (roomStore.currentRoom) {
         // Captured before any await: currentRoom can become null mid-rebuild
         // (user leaves while the timeout races) and the catch below would
-        // otherwise crash re-reading it (Sentry JAVASCRIPT-VUE-6R).
+        // otherwise crash re-reading it.
         const unminimizedRoomId = String(roomStore.currentRoom.id);
         // Un-minimized → metadata-only refresh (roster/name may be stale).
-        // Deliberately unawaited (aws-production 21): the audio path below
+        // Deliberately unawaited: the audio path below
         // refreshes again inside rebuildRoomAudio, AWAITED, before any
         // address is read — this one never feeds a reconnect target.
         void fetchRoomById(roomStore.currentRoom.id);
 
-        // If socket disconnected while minimized, rejoin the room
         if (connectionStatus.value === 'disconnected') {
           if (isJoining.value) return; // Prevent double-join
           isJoining.value = true;
@@ -348,9 +327,7 @@ export function useRoomLifecycle(): void {
     },
   );
 
-  // ========================================
   // Watcher 3: Auto Re-Join After Socket Reconnection
-  // ========================================
   // When Socket.IO auto-reconnects (after a temporary disconnect caused by
   // backgrounding, network blip, etc.), the MSAB server has already cleaned
   // up the user's room presence. Re-join to restore seat, owner status, etc.
@@ -368,13 +345,13 @@ export function useRoomLifecycle(): void {
       // `room:state` snapshot which overwrites stale seat data via
       // `seatsStore.updateSeat(...)`. Resetting first creates a visible
       // "seat disappears then reappears" flicker for User A on the other end
-      // of the room — see §13.8 / F-24 in AUDIT.md.
+      // of the room.
 
       // Address BEFORE the refresh — the pin-comparison input for the planner.
       const previousUrl
         = resolveMediaTransportUrl(roomStore.currentRoom.hosting_url, import.meta.dev) ?? null;
 
-      // Refresh room metadata from API, AWAITED (aws-production 21): the Room
+      // Refresh room metadata from API, AWAITED: the Room
       // may have been re-pinned while we were disconnected, and joinRoom reads
       // hosting_url synchronously — the old floating call raced it, so a moved
       // Room rejoined the instance it was moved OFF.
@@ -384,7 +361,7 @@ export function useRoomLifecycle(): void {
 
       // Trigger classification: on this path the pin can only differ because
       // the server re-pinned the Room, and the backend re-pins exclusively on
-      // drain (ticket 20) or health failure (ticket 18) — 'drain' names the
+      // drain or health failure — 'drain' names the
       // disconnect-then-moved shape. An unchanged pin plans to a no-op and
       // the rejoin proceeds exactly as before.
       const plan = planRoomRepin({
@@ -402,7 +379,7 @@ export function useRoomLifecycle(): void {
       } catch (error) {
         if (plan.repin) {
           // A re-pin exceeding its budget SURFACES and offers retry — it must
-          // not disappear into the unbounded rebuild backoff (aws-production 21).
+          // not disappear into the unbounded rebuild backoff.
           log.warn('Re-pin to moved room blew its budget', { budgetMs, error });
           showReconnectAffordance();
           return;
@@ -423,9 +400,6 @@ export function useRoomLifecycle(): void {
     }
   });
 
-  // ========================================
-  // Reconnect Dead-End Recovery (realtime-13 / M8)
-  // ========================================
   // Socket.IO exhausted its automatic reconnect attempts. Instead of leaving a
   // dead socket behind a "please refresh the page" toast, drive one clean
   // rebuild (fresh socket + token + rejoin). If that also fails, settle into a
@@ -456,16 +430,13 @@ export function useRoomLifecycle(): void {
     }
   });
 
-  // ========================================
-  // Transport Recovery Exhausted (audio-pipe-observability 10)
-  // ========================================
   // A mediasoup transport died and its bounded ICE restarts were exhausted,
   // while the Socket.IO socket stayed healthy — so none of the socket-level
   // recovery above fires. Wire it into the SAME proven rebuild path, but bound
   // the auto-attempt: the rebuild resolves on transport *creation* (consumer ICE
   // connects lazily), so the `attempts-exhausted` half re-fails and would loop.
   // One auto-rebuild per cooldown window, then settle to the manual "Reconnect"
-  // affordance. Robust to both `reason` halves — see ticket 10 §2/§5.
+  // affordance. Robust to both `reason` halves.
   onTransportExhausted(async () => {
     if (!roomStore.currentRoom) return; // transports only exist inside a room
     if (isRecovering.value) return;
@@ -504,9 +475,7 @@ export function useRoomLifecycle(): void {
     }
   });
 
-  // ========================================
   // Watcher 4: PWA / Mobile App Resume Recovery
-  // ========================================
   // The `visibilitychange` API is the W3C-recommended lifecycle event and fires
   // consistently across all platforms, including mobile PWAs, standalone windows,
   // and browser tabs. This single watcher replaces the old focus-based watcher
@@ -517,7 +486,7 @@ export function useRoomLifecycle(): void {
   watch(visibility, async (state, oldState) => {
     if (state !== 'visible' || oldState !== 'hidden') return;
 
-    // 🔴 mic-fgs-crash 02 / spec D4 — settle a deferred mic re-claim FIRST.
+    // 🔴 settle a deferred mic re-claim FIRST.
     //
     // This sits above BOTH early-return guards on purpose, not merely above the
     // health probe, because the very situations that create a pending re-claim
@@ -566,8 +535,8 @@ export function useRoomLifecycle(): void {
       // Genuine breakage: socket dead, transport failed, or consumer ended.
       // Re-guard and capture here, not at the watcher's entry: the probe awaits
       // above can span seconds, and the user can leave the room inside them.
-      // Re-reading `currentRoom` after an await is what crashed watcher 2
-      // (Sentry JAVASCRIPT-VUE-6R); the same read survived here and in the catch
+      // Re-reading `currentRoom` after an await is what crashed watcher 2;
+      // the same read survived here and in the catch
       // below. Capturing keeps the retry pinned to the room we actually probed.
       const rebuildRoomId = roomStore.currentRoom ? String(roomStore.currentRoom.id) : null;
       if (!rebuildRoomId) return;
@@ -591,9 +560,6 @@ export function useRoomLifecycle(): void {
     }
   });
 
-  // ========================================
-  // Active-room marker heartbeat
-  // ========================================
   // Keeps the persisted marker fresh while the user is genuinely in a room, so a
   // reload can tell "I was here a second ago" from "I opened this link cold".
   // The marker is only trusted inside ACTIVE_ROOM_MARKER_TTL_MS, so stopping the
@@ -628,9 +594,6 @@ export function useRoomLifecycle(): void {
     });
   }, ACTIVE_ROOM_HEARTBEAT_MS);
 
-  // ========================================
-  // Terminal cleanup: leave the room on real page unload (app / tab close)
-  // ========================================
   // `pagehide` fires on genuine document unload (PWA/TWA close, tab close) —
   // NOT on in-app route changes, so swipe-back stays minimized with the socket
   // alive. Proactively emit room:leave so other users see this user removed

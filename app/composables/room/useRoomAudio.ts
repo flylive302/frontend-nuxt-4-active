@@ -1,9 +1,4 @@
 /**
- * Room Audio Composable - Orchestrator
- *
- * Main orchestrator that combines socket connection, mediasoup, and room state management.
- * Delegates to specialized composables for modularity and extensibility.
- *
  * @see useSeatActions.ts - Seat management operations
  * @see useRoomEventHandlers.ts - Socket event handlers
  * @see useRoomGifts.ts - Gift burst sending
@@ -30,30 +25,18 @@ import { resolveSvgaPlugin } from '../gift/useSvgaPlugin';
 import * as fgsCoordinator from '~/services/foregroundServiceCoordinator';
 import { resolveSocketErrorMessage, isRoomBlockedSocketError, RoomBlockedError } from '~/utils/socket/socketErrorMessages';
 
-// ============================================
-// Types
-// ============================================
-
 export interface UseRoomAudioReturn extends UseSeatActionsReturn, UseRoomGiftsReturn {
-  /** Join a room with audio capabilities */
   joinRoom: (roomId: string) => Promise<void>;
-  /** Leave the current room */
   leaveRoom: (roomId?: string) => void;
   /** Start producing audio (take a seat first) */
   startAudio: () => Promise<void>;
-  /** Stop producing audio */
   stopAudio: () => void;
   /** Send chat message. `false` = not connected / no Room, nothing was sent — keep the draft. */
   sendChatMessage: (content: string, type?: string) => boolean;
-  /** Connection status */
   connectionStatus: Ref<'disconnected' | 'connecting' | 'connected' | 'error'>;
-  /** Whether connected to audio server */
   isConnected: ComputedRef<boolean>;
-  /** Whether producing audio */
   isProducing: ComputedRef<boolean>;
-  /** Whether local microphone is muted */
   isLocalMuted: Ref<boolean>;
-  /** Toggle local microphone mute */
   toggleLocalMute: () => boolean;
   /** Whether audio system is ready (device loaded + room joined) */
   isAudioReady: ComputedRef<boolean>;
@@ -64,19 +47,16 @@ export interface UseRoomAudioReturn extends UseSeatActionsReturn, UseRoomGiftsRe
   /** Probe audio session health (used by lifecycle resume to avoid unnecessary rebuilds) */
   probeAudioHealth: () => Promise<'healthy' | 'needs-playback-recovery' | 'needs-rebuild'>;
   /**
-   * Settle a mic re-claim deferred while the app was hidden (mic-fgs-crash 02).
-   * 🔴 The lifecycle resume path must await this BEFORE `probeAudioHealth` — see D4.
+   * Settle a mic re-claim deferred while the app was hidden.
+   * 🔴 The lifecycle resume path must await this BEFORE `probeAudioHealth`.
    */
   drainPendingMicReclaim: () => Promise<void>;
-  /** Register the owner for terminal transport failure (audio-pipe-observability 10) */
+  /** Register the owner for terminal transport failure */
   onTransportExhausted: (cb: () => void) => void;
-  /** Audio player composable for music playback */
   audioPlayer: ReturnType<typeof import('./audio/useRoomAudioPlayer').useRoomAudioPlayer>;
 }
 
-// ============================================
 // Cached Dependencies (Module-level)
-// ============================================
 // These are cached on first call to prevent inject() warnings when
 // composable is accessed from socket callbacks outside Vue's setup context.
 
@@ -111,7 +91,7 @@ let lastSelfSlideRoomId: string | null = null;
 let lastSelfJoinMessageRoomId: string | null = null;
 
 /**
- * Single-flight guard for `drainPendingMicReclaim` (mic-fgs-crash 02).
+ * Single-flight guard for `drainPendingMicReclaim`.
  *
  * The drain runs from the visibility watcher, and visibility can flip several
  * times in quick succession while a `getUserMedia` + produce round trip is still
@@ -124,7 +104,7 @@ let _drainInFlight: Promise<void> | null = null;
 
 /**
  * Detached effect scope owning the process-wide microphone foreground-service
- * watch (capacitor-03). It MUST be a `effectScope(true)` (detached), NOT a bare
+ * watch. It MUST be a `effectScope(true)` (detached), NOT a bare
  * `watch()` in the composable body: `useRoomAudio()` is first called inside a
  * room component's `setup()`, so a body-level watcher would bind to that
  * component's scope and Vue would auto-dispose it on unmount — after which
@@ -135,7 +115,6 @@ let _drainInFlight: Promise<void> | null = null;
  */
 let fgsScope: EffectScope | null = null;
 
-/** Install the singleton FGS watch in a detached scope (idempotent). */
 function ensureFgsWatch(
   audioStore: ReturnType<typeof useRoomAudioStore>,
   roomStore: ReturnType<typeof useRoomStore>,
@@ -144,13 +123,13 @@ function ensureFgsWatch(
   fgsScope = effectScope(true);
   fgsScope.run(() => {
     watch(
-      // Two orthogonal drivers (capacitor-04):
-      //   • producing — open mic on a Seat → `microphone` FGS (capacitor-03).
+      // Two orthogonal drivers:
+      //   • producing — open mic on a Seat → `microphone` FGS.
       //   • consuming — being IN A ROOM SESSION → `mediaPlayback` FGS. Bound to
       //     `currentRoom` (set on join, cleared only by leaveRoom), NOT
       //     `isConnected`: the FGS must represent session intent and ride out
       //     transport reconnects, not flap on every blip and free the OS to
-      //     freeze the process mid-recovery (D2, protects ADR-0002 grace).
+      //     freeze the process mid-recovery (protects ADR-0002 grace).
       () => [audioStore.audioState.isProducing, roomStore.currentRoom !== null] as const,
       () => {
         void fgsCoordinator.apply({
@@ -170,18 +149,7 @@ function ensureFgsWatch(
   });
 }
 
-// ============================================
-// Composable
-// ============================================
-
-/**
- * Main orchestrator composable for room audio functionality.
- * Combines socket connection, mediasoup, and room state management.
- */
 export function useRoomAudio(): UseRoomAudioReturn {
-  // ========================================
-  // Dependencies
-  // ========================================
   // Initialize on first call only (during Vue setup context)
   if (!_roomStore) _roomStore = useRoomStore();
   if (!_audioStore) _audioStore = useRoomAudioStore();
@@ -192,7 +160,6 @@ export function useRoomAudio(): UseRoomAudioReturn {
   if (!_giftStore) _giftStore = useGiftStore();
   if (!_toast) _toast = useToast();
 
-  // Use cached references
   const roomStore = _roomStore;
   const audioStore = _audioStore;
   const participantsStore = _participantsStore;
@@ -210,7 +177,6 @@ export function useRoomAudio(): UseRoomAudioReturn {
   // Media Session (background audio signal)
   const { activate: activateMediaSession, deactivate: deactivateMediaSession } = useMediaSession();
 
-  // Socket and mediasoup instances
   const { socket, connect, disconnect: _disconnect, status: connectionStatus, isConnected } = useAudioSocket();
   const {
     loadDevice,
@@ -235,9 +201,6 @@ export function useRoomAudio(): UseRoomAudioReturn {
     getVolume: getMediasoupVolume,
   } = useMediasoup(socket);
 
-  // ========================================
-  // Foreground services (capacitor-03 mic + capacitor-04 mediaPlayback)
-  // ========================================
   // Drive the FGS coordinator off the two sources of truth: `isProducing` (mic,
   // catches EVERY way a Speaker stops producing — self-leave-seat, server-side
   // seat kick, leaveRoom) and `currentRoom` presence (mediaPlayback, the room
@@ -245,50 +208,28 @@ export function useRoomAudio(): UseRoomAudioReturn {
   // component unmount/remount; coordinator is a no-op off Android.
   ensureFgsWatch(audioStore, roomStore);
 
-  // ========================================
-  // Helper: Get current room ID
-  // ========================================
   function getCurrentRoomId(): string | null {
     return roomStore.currentRoom?.id.toString() ?? null;
   }
 
-  // ========================================
-  // Computed: Audio Ready State
-  // ========================================
   /**
-   * Whether the audio system is fully ready.
-   * This is true when device is loaded and we're connected.
    * Used to prevent race conditions when user clicks seats too fast.
    */
   const isAudioReady = computed(() => isDeviceLoaded.value && isConnected.value);
 
-  // ========================================
-  // Helper: Emit with Promise (shared utility)
-  // ========================================
   const emitAsync = createEmitAsync(socket);
 
-  // ========================================
-  // Core Audio Functions
-  // ========================================
-
-  /**
-   * Stop producing audio.
-   */
   function stopAudio(): void {
     stopMediasoupAudio();
     audioStore.setProducing(false);
   }
 
-  /**
-   * Start producing audio from microphone.
-   */
   async function startAudio(): Promise<void> {
     await startMediasoupAudio();
     audioStore.setProducing(true);
   }
 
   /**
-   * Toggle local mute and notify the server.
    * Wraps the mediasoup track toggle to also emit audio:selfMute/audio:selfUnmute,
    * allowing the server to pause the producer and stop processing empty RTP packets.
    */
@@ -337,7 +278,7 @@ export function useRoomAudio(): UseRoomAudioReturn {
    * locally and reconcile the server plus every other user's mute indicator to
    * the NEW producer id.
    *
-   * ⛔ Shared by the immediate and the deferred re-claim on purpose (spec D5): a
+   * ⛔ Shared by the immediate and the deferred re-claim on purpose: a
    * hot mic is a worse outcome than a lost one, and a copy of this reconciliation
    * would drift from the original on the next edit. Deliberately NOT used by
    * `recoverUnmute`, which intentionally goes live while `isLocalMuted` is still
@@ -368,11 +309,11 @@ export function useRoomAudio(): UseRoomAudioReturn {
   }
 
   /**
-   * Settle a mic re-claim that was deferred while the app was hidden
-   * (mic-fgs-crash 02). Called by the room-lifecycle composable on the
+   * Settle a mic re-claim that was deferred while the app was hidden.
+   * Called by the room-lifecycle composable on the
    * `hidden → visible` transition.
    *
-   * 🔴 It MUST run before that path's audio-health probe (spec D4). The probe
+   * 🔴 It MUST run before that path's audio-health probe. The probe
    * guards every producer check behind "is there a producer" — so with the
    * producer deliberately absent it reports a HEALTHY session and the resume
    * handler returns early. A drain placed after it never runs, and the fix looks
@@ -409,7 +350,7 @@ export function useRoomAudio(): UseRoomAudioReturn {
     }
 
     if (action === 'seat-lost') {
-      // The RARE branch (spec D6): unreachable via the retention window, which
+      // The RARE branch: unreachable via the retention window, which
       // never creates a pending re-claim in the first place. It needs a separate
       // event — a moderator clearing the Seat, or a second disconnect. Tell the
       // user rather than leaving a UI that claims a live mic.
@@ -443,11 +384,6 @@ export function useRoomAudio(): UseRoomAudioReturn {
     }
   }
 
-  // ========================================
-  // Sub-Composables (Delegated Logic)
-  // ========================================
-
-  // Seat actions (take, leave, assign, mute, lock, invite)
   const seatActions = useSeatActions({
     emitAsync,
     getCurrentRoomId,
@@ -459,13 +395,11 @@ export function useRoomAudio(): UseRoomAudioReturn {
     stopAudio,
   });
 
-  // Gift sending (burst send, prepare)
   const giftActions = useRoomGifts({
     socket,
     getCurrentRoomId,
   });
 
-  // Chat messaging
   const chatActions = useRoomChat({
     socket,
     getCurrentRoomId,
@@ -474,15 +408,15 @@ export function useRoomAudio(): UseRoomAudioReturn {
   // Audio player (music playback through mediasoup)
   const audioPlayer = useRoomAudioPlayer(socket);
 
-  // room-video-player/06: Room Video socket listeners + join-ack mapping.
+  // Room Video socket listeners + join-ack mapping.
   const roomVideo = useRoomVideoListeners(socket);
 
-  // observability-audio-quality 13: silent-join detection. Instrumentation
+  // silent-join detection. Instrumentation
   // only — it observes the join, it never steers it.
   const silentJoin = useSilentJoinDetection();
   let silentJoinWatch: SilentJoinWatchHandle | null = null;
 
-  // realtime-09: broadcast-tier HLS playback for passive Listeners. When the Room
+  // broadcast-tier HLS playback for passive Listeners. When the Room
   // is in broadcast mode and the local user is NOT a Speaker, play the single CDN
   // HLS stream instead of N WebRTC consumers, muting the WebRTC tier so only one
   // is audible. Speakers and interactive rooms stay on WebRTC. Additive + guarded:
@@ -490,7 +424,7 @@ export function useRoomAudio(): UseRoomAudioReturn {
   // is unaffected when broadcast HLS isn't active.
   const broadcastHls = useBroadcastHlsPlayback();
 
-  // realtime-09: on mobile/PWA resume, recover BOTH tiers — the WebRTC remote
+  // on mobile/PWA resume, recover BOTH tiers — the WebRTC remote
   // playback and (if active) the broadcast HLS element (autoplay may have been
   // suspended in the background).
   async function recoverPlayback(): Promise<boolean> {
@@ -499,8 +433,8 @@ export function useRoomAudio(): UseRoomAudioReturn {
     return ok;
   }
 
-  // realtime-10: HLS↔WebRTC promotion/demotion handoff — ONE watcher per app
-  // process, not one per useRoomAudio() caller (room-page-runtime-audit 01).
+  // HLS↔WebRTC promotion/demotion handoff — ONE watcher per app
+  // process, not one per useRoomAudio() caller.
   // Installed in a detached scope by ensureTransportHandoff(); all inputs are
   // store-backed getters so the singleton never holds a caller-scoped computed.
   // `producer` lives in the mediasoup session store, so `isSpeaker` reads it
@@ -515,17 +449,9 @@ export function useRoomAudio(): UseRoomAudioReturn {
     broadcastHls,
   });
 
-  /** Set consumer volume, tier-aware (realtime-10) — see useTransportHandoff. */
+  /** Set consumer volume, tier-aware — see useTransportHandoff. */
   const setVolume = transportHandoff.setVolume;
 
-  // ========================================
-  // Room Lifecycle
-  // ========================================
-
-  /**
-   * Join a room with audio capabilities.
-   * Connects to audio server, joins room, and sets up transports.
-   */
   async function joinRoom(roomId: string): Promise<void> {
     // Clear any stale gift playback from previous room
     giftStore.clearPlayback();
@@ -538,14 +464,14 @@ export function useRoomAudio(): UseRoomAudioReturn {
     // animation. Owning it at room entry removes that dependency.
     void ensureGiftsLoaded();
 
-    // Connect to the Laravel-authoritative MSAB endpoint (realtime-05).
+    // Connect to the Laravel-authoritative MSAB endpoint.
     // In development this resolves to undefined so connect() uses the local
     // config URL (prod endpoints reject localhost origins).
     const hostingUrl = roomStore.currentRoom?.hosting_url;
     if (!import.meta.dev && !hostingUrl) {
       // hosting_url is Laravel-guaranteed on every room payload; its absence in
       // prod signals a backend regression. Surface it instead of silently
-      // falling back to the config default endpoint (realtime-05, AC#2).
+      // falling back to the config default endpoint.
       log.error('Missing hosting_url on current room — cannot resolve MSAB endpoint', {
         roomId,
       });
@@ -553,7 +479,6 @@ export function useRoomAudio(): UseRoomAudioReturn {
     const targetUrl = resolveMediaTransportUrl(hostingUrl, import.meta.dev);
     await connect(targetUrl);
 
-    // Wait for connection
     await new Promise<void>((resolve, reject) => {
       if (isConnected.value) {
         resolve();
@@ -576,7 +501,6 @@ export function useRoomAudio(): UseRoomAudioReturn {
         }
       });
 
-      // Timeout after configured duration
       setTimeout(() => {
         unwatch();
         reject(new Error('Connection timeout'));
@@ -606,15 +530,13 @@ export function useRoomAudio(): UseRoomAudioReturn {
     const ownerId = roomStore.currentRoom?.owner_id;
     const seatCount = roomStore.currentRoom?.max_seats ?? DEFAULT_SEAT_COUNT;
 
-    // undefined
-
-    // keep-watching 20: during an MSAB instance refresh the join can land on a
+    // during an MSAB instance refresh the join can land on a
     // server that just lost the room's ownership claim (`room_handover`). The
     // owner asserts the pin on its next heartbeat, so one retry after a short
     // delay reaches the right server. Only that code is retried, and only once.
     let response: JoinRoomResponse;
     let handoverRetries = 0;
-    // room-video-player/06: stamped the moment the ack lands — the Room Video's
+    // stamped the moment the ack lands — the Room Video's
     // first clock sample is `serverNow - this`; stamping it later (after the
     // transports below) would skew a late joiner by the setup time.
     let joinAckReceivedAt = 0;
@@ -641,16 +563,12 @@ export function useRoomAudio(): UseRoomAudioReturn {
       throw new Error(message);
     }
 
-    // Load mediasoup device
     await loadDevice(response.rtpCapabilities);
 
-    // Create transports
     await createTransports(roomId);
 
-    // Update audio store
     audioStore.setAudioConnected(true);
 
-    // Add self to participants
     if (authStore.user) {
       const participant = userToParticipant(
         {
@@ -781,14 +699,13 @@ export function useRoomAudio(): UseRoomAudioReturn {
     }
     seatsStore.setSeatsHydrated(true);
 
-    // Initialize locked seats (if provided by server)
     if (response.lockedSeats) {
       response.lockedSeats.forEach((seatIndex: number) => {
         seatsStore.setSeatLocked(seatIndex, true);
       });
     }
 
-    // realtime-22: seat retention re-produce. If MSAB held our seat through a
+    // seat retention re-produce. If MSAB held our seat through a
     // reconnect grace window, the snapshot still lists us as an occupant — but our
     // mic producer died with the old socket. Re-establish it so we come back as a
     // speaker, not a silent seat. The pure predicate no-ops on a fresh join (we are
@@ -796,14 +713,14 @@ export function useRoomAudio(): UseRoomAudioReturn {
     // rejoin from double-producing). Covers every rejoin path — onReconnect,
     // reconnect-failed rebuild, PWA resume — since they all funnel through joinRoom.
     //
-    // mic-fgs-crash 02: this decision is now gated on VISIBILITY. Every rejoin
+    // this decision is now gated on VISIBILITY. Every rejoin
     // path above enters from a socket callback with no user interaction, so this
     // re-produce ran while the app was backgrounded — and `setProducing(true)`
     // drives the detached FGS watch, which starts a `microphone`-typed foreground
     // service. Android refuses a while-in-use service start from the background
-    // and the resulting SecurityException killed the process (Play crash cluster
-    // F6). Hidden ⇒ hold the Seat as a silent occupant and record the debt; the
-    // resume path settles it. See spec D1/D2 — the gate is on the RE-PRODUCE,
+    // and the resulting SecurityException killed the process.
+    // Hidden ⇒ hold the Seat as a silent occupant and record the debt; the
+    // resume path settles it. the gate is on the RE-PRODUCE,
     // never on the foreground service.
     const reclaim = decideSeatReclaim({
       seats: response.seats,
@@ -815,7 +732,7 @@ export function useRoomAudio(): UseRoomAudioReturn {
       // long-mute audio-loss bug). The computed reflects the actual producer.
       isProducing: isProducing.value,
       // Read the document's own visibility HERE, at decision time, and pass it
-      // in as a plain boolean (spec D2). The VueUse composable in the lifecycle
+      // in as a plain boolean. The VueUse composable in the lifecycle
       // composable is only the TRIGGER that knocks on resume — one source
       // answers, the other only asks. Absent a document (non-browser context)
       // we behave exactly as before this change.
@@ -842,7 +759,7 @@ export function useRoomAudio(): UseRoomAudioReturn {
     } else if (reclaim === 'defer') {
       // Costs a silent Seat, not a lost one: MSAB clears the retention timestamp
       // on this very re-join, with no producer term in the reclaim script or the
-      // expiry sweep (spec D6). The user keeps their position for as long as the
+      // expiry sweep. The user keeps their position for as long as the
       // socket stays up, however long the app stays backgrounded.
       audioStore.setPendingMicReclaim(true);
       log.info('Deferred mic re-claim: app is hidden, will settle on resume');
@@ -850,7 +767,7 @@ export function useRoomAudio(): UseRoomAudioReturn {
 
     // 3. Consume existing producers (listen to active speakers).
     //
-    // aws-app-affinity/04: bounded-concurrent, NOT serial. Serially this cost
+    // bounded-concurrent, NOT serial. Serially this cost
     // one awaited round trip per speaker, so a large room took proportionally
     // longer to recover than a small one and — on a degraded link — could
     // exhaust the ROOM_OP_TIMEOUT_MS backstop before finishing, abandoning the
@@ -877,15 +794,15 @@ export function useRoomAudio(): UseRoomAudioReturn {
       audioPlayer.initFromJoinState(response.musicPlayer);
     }
     audioPlayer.setupListeners();
-    // room-music-playlist/01: rebuild the DJ's Playlist from the device store
+    // rebuild the DJ's Playlist from the device store
     // after a reload / app kill. Fire-and-forget; once per account per session,
     // so reconnect re-joins are a no-op. Never blocks the join.
     void audioPlayer.restoreSavedPlaylist();
 
-    // lucky-number/01: MSAB flag — hides the start button when the game is off.
+    // MSAB flag — hides the start button when the game is off.
     seatsStore.setLuckyNumberEnabled(response.luckyNumberEnabled === true);
 
-    // lucky-number/03: late join / reconnect snapshot — both go through this
+    // late join / reconnect snapshot — both go through this
     // same joinRoom path, so hydrating here covers a fresh join mid-round and
     // a reload/reconnect while a round is live. Also re-arms the "round ended
     // without a result" fallback so this client gets the same safety net as
@@ -896,7 +813,7 @@ export function useRoomAudio(): UseRoomAudioReturn {
       armLuckyNumberEndFallback(roundId, endsAt);
     }
 
-    // room-video-player/06: flag echo + live Snapshot + clock anchor, then the
+    // flag echo + live Snapshot + clock anchor, then the
     // listeners (cleanup-before-setup inside: a reconnect re-join never stacks).
     roomVideo.applyJoinAck(roomId, response, joinAckReceivedAt);
     roomVideo.setupListeners();
@@ -912,7 +829,7 @@ export function useRoomAudio(): UseRoomAudioReturn {
     const room = roomStore.currentRoom;
     if (room) activateMediaSession(room.name, room.logo ?? null);
 
-    // 6. observability-audio-quality 13: start watching whether audio actually
+    // 6. start watching whether audio actually
     // arrives. Detection only — nothing below this line changes what the user
     // sees or hears. Fire-and-forget: the handle is cancelled on leave so a
     // user who departs mid-window is never reported as a silent join.
@@ -923,12 +840,9 @@ export function useRoomAudio(): UseRoomAudioReturn {
         seated: seatsStore.speakerIds.has(authStore.user?.id ?? -1),
       });
     }
-
-    // undefined
   }
 
   /**
-   * Leave the current room and clean up all resources.
    * NOTE: Socket stays connected for app-wide events.
    */
   function leaveRoom(roomId?: string): void {
@@ -950,25 +864,22 @@ export function useRoomAudio(): UseRoomAudioReturn {
     // Reset mediasoup session state (closes audio elements, clears Maps)
     useMediasoupSessionStore().$reset();
 
-    // Clear lucky animation state
     useLuckySessionStore().$reset();
 
-    // Stop any playing gift animation and flush playback queue
     giftStore.clearPlayback();
 
     // Free in-memory gift blob URLs (L2 Cache Storage persists for re-entry)
     giftAssetCache.clearVideoCache();
 
-    // Cleanup audio player
     audioPlayer.cleanup(targetRoomId ?? undefined);
 
-    // room-video-player/06: listeners off by reference, then drop the Room Video
+    // listeners off by reference, then drop the Room Video
     // state (the panel unmounts with it and releases its player).
     roomVideo.cleanupListeners();
     useRoomVideoStore().$reset();
 
-    // realtime-09: tear down broadcast HLS playback if it was active.
-    // realtime-10: reset the tier flag in lockstep so the invariant "HLS
+    // tear down broadcast HLS playback if it was active.
+    // reset the tier flag in lockstep so the invariant "HLS
     // stopped ⟺ activeTransport==='webrtc'" holds — otherwise a rejoin to a
     // still-broadcast Room would hit the watch's same-transport early-return
     // and never restart HLS (silent Listener).
@@ -988,39 +899,27 @@ export function useRoomAudio(): UseRoomAudioReturn {
     // See ADR 0009.
     clearAllSlides();
 
-    // Clear room state
     audioStore.clearAudioState();
     participantsStore.clear();
     seatsStore.resetSeats();
 
-    // Clear OS media session
     deactivateMediaSession();
-
-    // undefined
   }
 
 
 
-  // ========================================
-  // Return Combined API
-  // ========================================
   return {
-    // Room lifecycle
     joinRoom,
     leaveRoom,
     startAudio,
     stopAudio,
 
-    // Seat actions (from useSeatActions)
     ...seatActions,
 
-    // Gift actions (from useRoomGifts)
     ...giftActions,
 
-    // Chat (from useRoomChat)
     ...chatActions,
 
-    // State
     connectionStatus,
     isConnected,
     isProducing,
@@ -1033,13 +932,11 @@ export function useRoomAudio(): UseRoomAudioReturn {
     recoverPlayback,
     probeAudioHealth,
 
-    // Deferred mic re-claim (mic-fgs-crash 02) — drained on resume, before the probe
+    // Deferred mic re-claim — drained on resume, before the probe
     drainPendingMicReclaim,
 
-    // Transport recovery ownership (audio-pipe-observability 10)
     onTransportExhausted,
 
-    // Audio player
     audioPlayer,
   };
 }

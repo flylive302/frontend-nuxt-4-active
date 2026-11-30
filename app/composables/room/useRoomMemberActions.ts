@@ -1,24 +1,12 @@
-// ========================================
-// Room Member Actions Composable
-// ========================================
-
 import type { UpdateMemberRoleRequest } from '~/types/room/room'
 
 /**
- * Composable for member management actions.
- * Handles role updates. Removal is handled via the block API in useRoomBlocking.
+ * Removal is handled via the block API in useRoomBlocking.
  */
 export function useRoomMemberActions() {
   const { api, normalizeError } = useApi()
   const toast = useToast()
 
-  // ========================================
-  // Actions
-  // ========================================
-
-  /**
-   * Update member role (promote/demote).
-   */
   async function updateMemberRole(
     roomId: number,
     userId: number,
@@ -44,10 +32,6 @@ export function useRoomMemberActions() {
       return false
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     updateMemberRole,

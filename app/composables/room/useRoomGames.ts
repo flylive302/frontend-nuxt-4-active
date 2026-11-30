@@ -1,6 +1,4 @@
 /**
- * Room Games Composable — the brain behind the JoyPlay panel.
- *
  * GATE → EXECUTE → REACT, in that order:
  *   GATE     signed in, in a room, feature reachable
  *   EXECUTE  POST /games/launch → an iframe URL carrying a one-shot session token
@@ -110,9 +108,7 @@ export function useRoomGames(options: UseRoomGamesOptions = {}): UseRoomGamesRet
     }
   });
 
-  // ============================================
   // GATE
-  // ============================================
 
   /**
    * The player's WEALTH level, derived from their XP against the bootstrap level
@@ -152,13 +148,9 @@ export function useRoomGames(options: UseRoomGamesOptions = {}): UseRoomGamesRet
 
   const isFullScreen = computed<boolean>(() => container.value?.mode === 'overlay');
 
-  // ============================================
   // EXECUTE
-  // ============================================
 
   /**
-   * Mint a session for the picked game and attach it.
-   *
    * `currentGame` is set BEFORE the request: the component derives the container
    * (sheet vs full-screen overlay) from it, so the surface switches the moment the
    * tile is tapped and the spinner has somewhere to show.
@@ -241,9 +233,7 @@ export function useRoomGames(options: UseRoomGamesOptions = {}): UseRoomGamesRet
     }
   }
 
-  // ============================================
   // REACT
-  // ============================================
 
   /**
    * Tell the game to re-read the balance from our API.
@@ -263,7 +253,7 @@ export function useRoomGames(options: UseRoomGamesOptions = {}): UseRoomGamesRet
    *
    * We cannot inject into a cross-origin frame, and the string we send is already
    * the one their spec documents, so there is nothing on our side to change. Asked
-   * them to drop the guard for our appKey on 2026-08-04.
+   * them to drop the guard for our appKey.
    *
    * Kept live deliberately: it starts working the moment they ship, with no
    * release of ours. Root cause and the exact source lines are in
@@ -347,7 +337,7 @@ export function useRoomGames(options: UseRoomGamesOptions = {}): UseRoomGamesRet
    * The iframe document finished loading.
    *
    * ⚠️ Best-effort only. An iframe `load` waits for every subresource, and a Cocos
-   * bundle is tens of megabytes — on 2026-08-04 it had not fired 20 seconds after
+   * bundle is tens of megabytes — it had not fired 20 seconds after
    * the game was already spinning. So this marks readiness when it arrives, and
    * nothing depends on it arriving promptly.
    *
@@ -364,7 +354,7 @@ export function useRoomGames(options: UseRoomGamesOptions = {}): UseRoomGamesRet
   }
 
   /*
-   * ⛔ DELETED 2026-08-04: the load-failure timeout. Do not add it back.
+   * ⛔ DELETED: the load-failure timeout. Do not add it back.
    *
    * It flipped us to `error` 20 seconds after launch unless something signalled
    * readiness. Nothing reliably does — so the overlay appeared ON TOP of a game

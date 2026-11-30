@@ -1,12 +1,10 @@
 /**
- * useChatClock — one shared ticking clock for chat relative timestamps.
- *
  * Module-level `ref` so every mounted chat-message shares a single interval
  * instead of one timer per message (500-message buffer cap). Ref-counted:
  * the interval starts with the first consumer and stops when the last scope
  * is disposed, so leaving the room tears it down.
  *
- * Stage: REACT (side-effect timer feeding a reactive value). No gating, no mutation.
+ * Stage: REACT
  */
 import { CHAT_CLOCK_TICK_MS } from '~/constants/room';
 

@@ -1,23 +1,12 @@
 import type { CreateRoomPayload, RoomResponse, RoomsResponse } from "~/types/room/room";
 
 export function useRoom() {
-    // ========================================
-    // Composables / Injected Dependencies
-    // ========================================
     const { api, fetchCsrfToken } = useApi()
     const roomStore = useRoomStore();
     const roomSessionStore = useRoomSessionStore();
     const roomSession = useRoomSession();
     const toast = useToast()
 
-    // ========================================
-    // Business Logic
-    // ========================================
-
-    /**
-     * Fetch the authenticated user's room.
-     * Updates the store with the result.
-     */
     async function fetchUserRoom(): Promise<void> {
         roomStore.updateStatus('loading');
 
@@ -40,7 +29,6 @@ export function useRoom() {
         }
     }
     /**
-     * Create a new room.
      * @param payload - The room creation data (use logo_url and logo_file_id for pre-uploaded logos).
      * @returns The created room data.
      * @throws ApiError if creation fails.
@@ -59,7 +47,6 @@ export function useRoom() {
             body.password = payload.password;
         }
 
-        // Use pre-uploaded logo URL if available
         if (payload.logo_url && payload.logo_file_id) {
             body.logo_url = payload.logo_url;
             body.logo_file_id = payload.logo_file_id;
@@ -95,7 +82,6 @@ export function useRoom() {
     }
 
     /**
-     * Fetch a paginated list of rooms.
      * @param params - Query parameters (page, country, per_page, live_only).
      * @returns The API response containing rooms and metadata.
      */
@@ -106,7 +92,6 @@ export function useRoom() {
     }
 
     /**
-     * Re-fetch a specific room's data from the API.
      * Used to refresh stale persisted `currentRoom` data on page refresh
      * or when returning from minimized state.
      * Silent failure — stale data is better than no data.

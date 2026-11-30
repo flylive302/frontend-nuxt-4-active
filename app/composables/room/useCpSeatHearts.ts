@@ -1,6 +1,4 @@
 /**
- * useCpSeatHearts — which seat gaps get a CP heart, and where (CP event, ticket 12).
- *
  * GATE → EXECUTE → REACT:
  *  - trigger: debounced watch of the seated-occupant key (+ the viewer's own bind/break
  *    signal, + delayed re-checks after a binding gift lands in the room, + a slow 120 s
@@ -75,9 +73,7 @@ export function useCpSeatHearts(container: Ref<HTMLElement | null>) {
   )
   const hasSeatedPairs = computed(() => pairs.value.length > 0)
 
-  // ========================================
-  // EXECUTE — fetch
-  // ========================================
+  // EXECUTE
 
   const lastFetchedKey = ref<string | null>(null)
   /** `pairs` reflects the current occupants (trivially so with fewer than two seated). */
@@ -157,9 +153,7 @@ export function useCpSeatHearts(container: Ref<HTMLElement | null>) {
     if (visibility.value === 'visible' && seatedIds.value.length >= MIN_SEATED) void load(true)
   }, CP_SEAT_HEARTS_SLOW_REFETCH_MS)
 
-  // ========================================
-  // REACT — positions
-  // ========================================
+  // REACT
 
   function seatElement(wrapper: HTMLElement, userId: number | null): HTMLElement | null {
     if (userId === null) return null

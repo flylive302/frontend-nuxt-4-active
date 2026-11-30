@@ -1,7 +1,3 @@
-// ========================================
-// Room Background Image
-// ========================================
-//
 // Resolves the room page's background `src` in two steps:
 //  1. the low-res URL the room card already painted — already cached, so the
 //     expanding card lands on a real image rather than an empty box;
@@ -9,7 +5,6 @@
 //
 // Decoding off-screen keeps the swap off the transition's critical path — the
 // user just sees the background sharpen.
-// ========================================
 
 import type { MaybeRefOrGetter } from 'vue'
 import { ASSETS } from '~/constants/assets'

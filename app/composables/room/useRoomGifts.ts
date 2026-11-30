@@ -1,6 +1,4 @@
 /**
- * Room Gifts Composable
- *
  * Handles gift sending as a single burst emit (one `gift:send` covers every
  * recipient of a send/combo press) and returns the server ack so callers can
  * reconcile the optimistic debit against `acceptedRecipientIds`.
@@ -9,10 +7,6 @@ import type { Ref } from 'vue';
 import type { AudioSocket, GiftSendAck } from '~/types/room/audio';
 import { createEmitAsync } from '~/utils/socket';
 import { useRoomXpAccumulator } from './useRoomXpAccumulator';
-
-// ============================================
-// Composable
-// ============================================
 
 export interface UseRoomGiftsParams {
   socket: Ref<AudioSocket | null>;
@@ -27,13 +21,9 @@ export interface UseRoomGiftsReturn {
     quantity?: number,
     batchId?: string,
   ) => Promise<GiftSendAck | null>;
-  /** Send preload signal to recipients */
   prepareGift: (giftId: number, recipientIds: number[]) => void;
 }
 
-/**
- * Gift sending for room audio: one burst emit per send/combo press.
- */
 export function useRoomGifts({
   socket,
   getCurrentRoomId,
@@ -84,7 +74,6 @@ export function useRoomGifts({
       }
     }
 
-    // Single burst emit for every seated recipient; resolves with the ack.
     try {
       return await emitAsync<
         { roomId: string; giftId: number; recipientIds: number[]; quantity: number; batchId?: string },
@@ -96,14 +85,12 @@ export function useRoomGifts({
   }
 
   /**
-   * Send preload signal to recipients.
    * Call when sender selects a gift and recipients.
    */
   function prepareGift(giftId: number, recipientIds: number[]): void {
     const roomId = getCurrentRoomId();
     if (!socket.value || !roomId) return;
 
-    // Send prepare signal for each recipient
     for (const recipientId of recipientIds) {
       socket.value.emit('gift:prepare', {
         roomId,

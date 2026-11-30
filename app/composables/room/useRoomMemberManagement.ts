@@ -1,7 +1,3 @@
-// ========================================
-// Room Member Management (Action composable)
-// ========================================
-//
 // Owner/admin actions on room members: kick (= block with duration, ADR
 // 0017), promote, demote. Each action is optimistic — mutate the members
 // store immediately, revert on failure. GATE -> EXECUTE -> REACT per action.
@@ -39,7 +35,7 @@ export function useRoomMemberManagement(deps: RoomMemberManagementDeps) {
     const userId = member.user_id ?? member.user?.id;
     if (!userId) return;
 
-    // EXECUTE (optimistic remove + revert on failure)
+    // EXECUTE
     const membershipStore = useRoomMembershipStore();
     const originalMembers = [...membershipStore.members.items];
     membershipStore.members.items = membershipStore.members.items.filter(
@@ -56,15 +52,12 @@ export function useRoomMemberManagement(deps: RoomMemberManagementDeps) {
     fetchBlockedUsers(roomId);
   }
 
-  /**
-   * Promote a member to admin (optimistic role update + revert on failure).
-   */
   async function promoteMember(roomId: number, member: RoomMember): Promise<void> {
     // GATE
     const userId = member.user_id ?? member.user?.id;
     if (!userId) return;
 
-    // EXECUTE (optimistic + revert on failure)
+    // EXECUTE
     const membershipStore = useRoomMembershipStore();
     const memberItem = membershipStore.members.items.find((m) => m.user_id === userId);
     const originalRole = memberItem?.role;
@@ -76,15 +69,12 @@ export function useRoomMemberManagement(deps: RoomMemberManagementDeps) {
     }
   }
 
-  /**
-   * Demote a member to plain member (optimistic role update + revert on failure).
-   */
   async function demoteMember(roomId: number, member: RoomMember): Promise<void> {
     // GATE
     const userId = member.user_id ?? member.user?.id;
     if (!userId) return;
 
-    // EXECUTE (optimistic + revert on failure)
+    // EXECUTE
     const membershipStore = useRoomMembershipStore();
     const memberItem = membershipStore.members.items.find((m) => m.user_id === userId);
     const originalRole = memberItem?.role;

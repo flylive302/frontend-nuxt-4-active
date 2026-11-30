@@ -1,13 +1,8 @@
 import type { MaybeRefOrGetter } from 'vue'
 
-// ========================================
-// Room Membership State (Data composable)
-// ========================================
-//
 // Single source of truth for the current user's relationship to a room.
 // Consumed by the Room Settings hub (button filtering) and the Members
 // Panel (action footer). Owns the three fetches its derivation needs.
-// ========================================
 
 export type RoomMembershipState =
   | 'owner'
@@ -23,7 +18,6 @@ export function useRoomMembershipState(roomId: MaybeRefOrGetter<number | null | 
   const { receivedInvitations, fetchReceivedInvitations } = useRoomInvitations()
   const { myMembership, fetchMyMembership } = useRoomMembers()
 
-  /** Membership state for the current user in the given room */
   const membershipState = computed<RoomMembershipState>(() => {
     const id = toValue(roomId)
     if (!id) return 'none'
@@ -42,7 +36,6 @@ export function useRoomMembershipState(roomId: MaybeRefOrGetter<number | null | 
     return 'none'
   })
 
-  /** Whether the current user can edit room settings (owner or admin) */
   const canEdit = computed(
     () => isRoomOwner.value || membershipState.value === 'admin'
   )
@@ -58,7 +51,6 @@ export function useRoomMembershipState(roomId: MaybeRefOrGetter<number | null | 
     await fetchMyMembership()
   }
 
-  /** Fetch everything the derivation depends on */
   async function refresh(): Promise<void> {
     await Promise.all([
       fetchReceivedInvitations(true),

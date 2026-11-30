@@ -1,7 +1,3 @@
-// ========================================
-// Room Expand View Transition
-// ========================================
-//
 // The tapped room card *is* the room page: the browser interpolates its box to
 // full-screen on the way in, and back into the card on the way out. Geometry is
 // the browser's job — all this composable owns is identity.
@@ -12,7 +8,6 @@
 //     outlives the entry so the room can still find its card to collapse into.
 //  2. The background URL that card painted, so the room page has a decoded
 //     bitmap the instant it is captured rather than an empty box.
-// ========================================
 
 import type { StyleValue } from 'vue'
 import { ROOM_EXPAND_VIEW_TRANSITION_NAME } from '~/constants/view-transition'
@@ -58,7 +53,6 @@ export function useRoomExpandTransition() {
     return key
   }
 
-  /** Prefer the tapped instance; else the first mounted card of that room. */
   function ownerKeyForRoom(roomId: number): string | undefined {
     const claimed = claimKey.value
     if (claimed && cardRegistry.get(claimed) === roomId) return claimed

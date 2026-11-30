@@ -1,17 +1,9 @@
-// ========================================
-// Room Join Requests Composable
-// ========================================
-
 import type { RoomJoinRequest, JoinRoomRequest } from '~/types/room/room'
 import { createLogger } from '~/utils/logger'
 import { reportMalformedPayload } from '~/utils/api/reportMalformedPayload'
 
 const log = createLogger('[useRoomJoinRequests]')
 
-/**
- * Composable for managing room join requests.
- * Handles user requests and admin approval/rejection.
- */
 // Module-scoped so in-flight state is shared across every call site (owner
 // panel may be mounted more than once) rather than reset per-instance.
 const pendingActionRequestIds = ref(new Set<number>())
@@ -21,26 +13,14 @@ export function useRoomJoinRequests() {
   const { api, normalizeError } = useApi()
   const toast = useToast()
 
-  // ========================================
-  // State (from store)
-  // ========================================
-
   const joinRequests = computed(() => store.joinRequests)
   const myJoinRequests = computed(() => store.myJoinRequests)
   const pendingRequestCount = computed(() => store.pendingRequestCount)
 
-  /** True while an approve/reject call for this request is in flight. */
   function isRequestActionPending(requestId: number): boolean {
     return pendingActionRequestIds.value.has(requestId)
   }
 
-  // ========================================
-  // User Actions
-  // ========================================
-
-  /**
-   * Request to join a room.
-   */
   async function requestToJoin(roomId: number, request?: JoinRoomRequest): Promise<RoomJoinRequest | null> {
     try {
       const response = await api<{ data: RoomJoinRequest }>(`/rooms/${roomId}/join-request`, {
@@ -58,9 +38,6 @@ export function useRoomJoinRequests() {
     }
   }
 
-  /**
-   * Cancel join request.
-   */
   async function cancelJoinRequest(roomId: number): Promise<boolean> {
     try {
       await api(`/rooms/${roomId}/join-request`, { method: 'DELETE' })
@@ -75,7 +52,6 @@ export function useRoomJoinRequests() {
   }
 
   /**
-   * Fetch user's own pending join requests from backend.
    * Hydrates myJoinRequests so state persists across page refreshes.
    */
   async function fetchMyJoinRequests(): Promise<void> {
@@ -94,10 +70,6 @@ export function useRoomJoinRequests() {
       log.warn('Failed to fetch my join requests', err)
     }
   }
-
-  // ========================================
-  // Admin Actions
-  // ========================================
 
   /**
    * Fetch incoming join requests (room owner/admin).
@@ -134,11 +106,8 @@ export function useRoomJoinRequests() {
     }
   }
 
-  /**
-   * Approve join request.
-   */
   async function approveJoinRequest(requestId: number): Promise<boolean> {
-    // GATE — already in flight, ignore the re-tap.
+    // GATE
     if (pendingActionRequestIds.value.has(requestId)) return false
     pendingActionRequestIds.value.add(requestId)
 
@@ -157,11 +126,8 @@ export function useRoomJoinRequests() {
     }
   }
 
-  /**
-   * Reject join request.
-   */
   async function rejectJoinRequest(requestId: number): Promise<boolean> {
-    // GATE — already in flight, ignore the re-tap.
+    // GATE
     if (pendingActionRequestIds.value.has(requestId)) return false
     pendingActionRequestIds.value.add(requestId)
 
@@ -179,23 +145,16 @@ export function useRoomJoinRequests() {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     joinRequests,
     myJoinRequests,
     pendingRequestCount,
     isRequestActionPending,
 
-    // User Actions
     requestToJoin,
     cancelJoinRequest,
     fetchMyJoinRequests,
 
-    // Admin Actions
     fetchJoinRequests,
     approveJoinRequest,
     rejectJoinRequest,

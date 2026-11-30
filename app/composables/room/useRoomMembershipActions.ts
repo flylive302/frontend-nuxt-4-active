@@ -1,7 +1,3 @@
-// ========================================
-// Room Membership Actions (Action composable)
-// ========================================
-//
 // Non-manager membership actions (request/cancel/accept/decline/leave) plus
 // the members-panel fetch orchestration. GATE -> EXECUTE -> REACT per action.
 // Accept/leave return success; callers (e.g. the panel) decide UI reactions
@@ -25,19 +21,8 @@ export function useRoomMembershipActions() {
   } = useRoomInvitations();
   const { fetchMyMembership, leaveRoomMembership } = useRoomMembers();
 
-  // ========================================
-  // State
-  // ========================================
-
   const actionLoading = ref(false);
 
-  // ========================================
-  // Helpers
-  // ========================================
-
-  /**
-   * Pending invitation for the current user in the given room, if any.
-   */
   function pendingInvitationId(roomId: MaybeRefOrGetter<number | null | undefined>) {
     return computed(() => {
       const id = toValue(roomId);
@@ -47,10 +32,6 @@ export function useRoomMembershipActions() {
       return pendingInvite?.id;
     });
   }
-
-  // ========================================
-  // Actions
-  // ========================================
 
   async function requestJoin(roomId: number): Promise<void> {
     actionLoading.value = true;
@@ -114,13 +95,10 @@ export function useRoomMembershipActions() {
   }
 
   return {
-    // State
     actionLoading,
 
-    // Helpers
     pendingInvitationId,
 
-    // Actions
     requestJoin,
     cancelRequest,
     acceptInvite,
