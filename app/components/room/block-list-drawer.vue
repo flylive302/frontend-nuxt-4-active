@@ -1,17 +1,9 @@
 <script setup lang="ts">
-// ========================================
-// Room Block List Drawer (owner/admin)
-// ========================================
-//
 // INTENT-only: lists currently-blocked users with remaining block time and
 // an Unblock action per row. Logic lives in useRoomBlocking (optimistic row
 // removal + toasts on unblock).
 
 import { formatBlockRemaining } from '~/utils/date'
-
-// ========================================
-// Props / State
-// ========================================
 
 const props = defineProps<{
   roomId: number
@@ -19,23 +11,11 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false })
 
-// ========================================
-// Composables
-// ========================================
-
 const { blockedUsers, loading, fetchBlockedUsers, unblockUser } = useRoomBlocking()
-
-// ========================================
-// Handlers
-// ========================================
 
 async function handleUnblock(userId: number): Promise<void> {
   await unblockUser(props.roomId, userId)
 }
-
-// ========================================
-// Watchers
-// ========================================
 
 watch(
   [open, () => props.roomId],

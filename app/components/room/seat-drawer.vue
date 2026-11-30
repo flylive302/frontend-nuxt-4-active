@@ -81,7 +81,6 @@ watch(profileUser, (user) => {
 // activeSeat is the 0-indexed seat index, or null when no seat is selected
 const seatIndex = computed(() => seatsStore.activeSeat)
 
-// Get current seat data (null when no seat is selected)
 const currentSeat = computed(() =>
   seatIndex.value !== null ? seatsStore.seatsWithUsers[seatIndex.value] : null
 )
@@ -109,25 +108,20 @@ const targetSeat = computed(() =>
     : (currentSeat.value ?? null),
 )
 
-// Check if the current user occupies this seat
 const isCurrentUserSeat = computed(() => {
   return currentSeat.value?.user?.id === authStore.user?.id
 })
 
-// Check if the seat is empty
 const isSeatEmpty = computed(() => !currentSeat.value?.user)
 
-// Check if the target's seat is muted
 const isSeatMuted = computed(() => targetSeat.value?.isMuted ?? false)
 
-// Check if seat is locked
 const isSeatLocked = computed(() => currentSeat.value?.isLocked ?? false)
 
-// Handle starting invite mode
 function handleStartInvite() {
   if (seatIndex.value === null) return
   seatsStore.startInviteMode(seatIndex.value)
-  isOpen.value = false // Explicitly close drawer
+  isOpen.value = false
 }
 
 /**
@@ -225,8 +219,6 @@ async function handleLeaveSeat() {
 }
 
 /**
- * Handle mute/unmute toggle (owner/admin only).
- *
  * Targets the user, not the slot, so it works for a seated user reached from a
  * chat avatar as well as from their seat.
  */
@@ -269,8 +261,6 @@ async function handleToggleLock() {
 }
 
 /**
- * Handle kicking a user from the room (admin/owner only).
- *
  * Unified kick path (ADR 0017): kicking IS blocking with a duration. There is
  * no duration-less kick — selecting a duration in the popover is the only
  * INTENT that reaches this handler. Ejection (seat clear, force-removal,
@@ -364,28 +354,20 @@ async function handleNavigateAway(path: string) {
   await navigateTo(path)
 }
 
-/** Visit the shown user's profile (avatar tap) — works in both modes. */
 function handleVisitProfile() {
   const signature = displayUser.value?.signature
   if (!signature) return
   handleNavigateAway(`/profile/${signature}`)
 }
 
-/**
- * Get wealth level info from user's XP.
- */
 const wealthLevel = computed(() =>
     getLevelFromXp(displayUser.value?.wealth_xp ?? '0', 'wealth')
 )
 
-/**
- * Get charm level info from user's XP.
- */
 const charmLevel = computed(() =>
     getLevelFromXp(displayUser.value?.charm_xp ?? '0', 'charm')
 )
 
-// Data card background asset — only shown when user has a data_card_id equipped
 const dataCardAsset = computed(() =>
   resolvePropAsset(displayUser.value?.data_card_id) ?? null
 )
@@ -420,9 +402,7 @@ const seatUserAge = computed(() => {
   return getAge(dob ?? null)
 })
 
-// ========================================
 // Report (Apple 1.2)
-// ========================================
 // Small icon button alongside follow/chat/gift — any regular member can
 // report the shown/seated user, not just admins.
 const showReportModal = ref(false)
@@ -454,7 +434,6 @@ function handleOpenReport() {
     @update:open="handleOpenChange"
   >
     <template #content>
-      <!-- Background Animation -->
       <div v-if="dataCardAsset" class="absolute z-0 overflow-hidden">
         <SvgaPlayer
             v-if="!isVap"
@@ -531,7 +510,6 @@ function handleOpenReport() {
         <div class="mt-4 mx-auto">
           <div class="flex justify-center items-center gap-2">
             <div v-if="!isProfileMode" class="flex gap-2">
-              <!-- Take Seat button — only when seat is empty and unlocked -->
               <UButton
                   v-if="(isSeatEmpty && !isSeatLocked)"
                   class="rounded-xl text-white"
@@ -544,7 +522,6 @@ function handleOpenReport() {
                 <UIcon v-else name="i-lucide-plane-takeoff" size="xl" class="size-6" />
               </UButton>
 
-              <!-- Leave Seat button - only show if current user occupies this seat -->
               <UButton
                   v-if="isCurrentUserSeat"
                   class="rounded-xl text-white"
@@ -574,7 +551,6 @@ function handleOpenReport() {
 
               <!-- Seat-slot moderation — needs the slot, so seat mode only -->
               <template v-if="!isProfileMode">
-                <!-- Lock/Unlock Seat -->
                 <UButton
                     class="rounded-xl text-white"
                     size="xl" variant="solid" square

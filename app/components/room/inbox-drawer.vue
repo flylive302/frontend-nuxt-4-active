@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Room Inbox Drawer
- *
  * In-room bottom drawer mirroring the /inbox page (minus NavAlt): friends
  * carousel + DM threads + message requests. Lets users check messages
  * without leaving the room. Trigger button mirrors the home-footer inbox
@@ -27,7 +25,6 @@ function backToList(): void {
   activeThreadId.value = null
 }
 
-// Online-friend card tap → open (or start) the DM thread inside the drawer.
 async function handleFriendChat(user: { id: number }): Promise<void> {
   const thread = await startThread(String(user.id))
   if (thread) openThread(thread.id)
@@ -106,7 +103,6 @@ watch(isOpen, async (open) => {
     </UButton>
 
     <template #content>
-      <!-- ── Thread view ─────────────────────────────── -->
       <InboxThreadPanel
         v-if="activeThreadId"
         :thread-id="activeThreadId"
@@ -115,9 +111,7 @@ watch(isOpen, async (open) => {
         @exit="backToList"
       />
 
-      <!-- ── Thread list ─────────────────────────────── -->
       <div v-else class="overflow-y-auto overscroll-contain safe-area-bottom pb-6">
-        <!-- Loading skeleton -->
         <div v-if="store.threadsLoading && !store.threadsLoaded" class="divide-y divide-muted/10">
           <div v-for="i in 6" :key="i" class="flex items-center gap-3 px-4 py-3 animate-pulse">
             <div class="size-12 rounded-full bg-muted/30 shrink-0" />
@@ -134,7 +128,6 @@ watch(isOpen, async (open) => {
             <HomeFollowingCarousel :users="onlineFollowing" tap-action="chat" class="mx-3" @chat="handleFriendChat" />
           </template>
 
-          <!-- ── DM Threads ────────────────────────────── -->
           <div v-if="store.dmThreads.length > 0" class="divide-y divide-muted/10">
             <button
               v-for="thread in store.dmThreads"
@@ -147,7 +140,6 @@ watch(isOpen, async (open) => {
             </button>
           </div>
 
-          <!-- ── Load more DM threads ─────────────────────── -->
           <div v-if="store.dmNextCursor" class="flex justify-center py-3">
             <UButton
               variant="ghost"
@@ -159,7 +151,6 @@ watch(isOpen, async (open) => {
             </UButton>
           </div>
 
-          <!-- ── Requests ───────────────────────────────── -->
           <template v-if="store.requestThreads.length > 0">
             <div class="px-4 pt-5 pb-2">
               <p class="text-xs font-semibold uppercase tracking-wider text-muted">
@@ -182,7 +173,6 @@ watch(isOpen, async (open) => {
             </div>
           </template>
 
-          <!-- Empty state -->
           <div
             v-if="store.dmThreads.length === 0 && store.requestThreads.length === 0"
             class="flex flex-col items-center justify-center py-20 text-center px-6"

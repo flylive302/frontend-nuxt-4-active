@@ -1,14 +1,9 @@
-<!-- ~/components/room/error-boundary.vue -->
-<!-- Error boundary wrapper for room operations with retry functionality -->
 <script setup lang="ts">
 import { createLogger } from '~/utils/logger';
 
 const log = createLogger('[ErrorBoundary]');
 defineOptions({ name: 'RoomErrorBoundary' })
 
-// ========================================
-// Props
-// ========================================
 const props = withDefaults(defineProps<{
   fallbackMessage?: string
   showRetry?: boolean
@@ -17,28 +12,18 @@ const props = withDefaults(defineProps<{
   showRetry: true,
 })
 
-// ========================================
-// Emits
-// ========================================
 const emit = defineEmits<{
   (e: 'error', error: Error): void
   (e: 'retry'): void
 }>()
 
-// ========================================
-// State
-// ========================================
 const hasError = ref(false)
 const errorMessage = ref('')
 
-// ========================================
-// Error Handling
-// ========================================
 onErrorCaptured((error: Error, _instance, _info) => {
   hasError.value = true
   errorMessage.value = error.message || props.fallbackMessage
 
-  // Emit error event for parent handling/logging
   emit('error', error)
 
   log.warn('Component error captured', error)
@@ -47,9 +32,6 @@ onErrorCaptured((error: Error, _instance, _info) => {
   return false
 })
 
-// ========================================
-// Recovery
-// ========================================
 function handleRetry() {
   hasError.value = false
   errorMessage.value = ''
@@ -59,7 +41,6 @@ function handleRetry() {
 
 <template>
   <div>
-    <!-- Error State -->
     <div v-if="hasError" class="flex flex-col items-center justify-center p-6 gap-4 text-center">
       <div class="w-16 h-16 rounded-full bg-error/10 flex items-center justify-center">
         <UIcon name="i-lucide-alert-triangle" class="w-8 h-8 text-error" />
@@ -79,7 +60,6 @@ function handleRetry() {
       </UButton>
     </div>
     
-    <!-- Normal Content -->
     <slot v-else />
   </div>
 </template>

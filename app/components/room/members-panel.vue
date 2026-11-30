@@ -1,35 +1,14 @@
 <script setup lang="ts">
-// ========================================
-// Room Members Panel (Tabbed)
-// ========================================
-//
-// Drawer with 3 tabs:
-// - Members: List of room members
-// - Requests: Pending join requests (with badge)
-// - Blocked: Blocked users list
-
 import MembersTab from "~/components/room/members/members-tab.vue";
 import RequestsTab from "~/components/room/members/requests-tab.vue";
 import BlockedTab from "~/components/room/members/blocked-tab.vue";
-
-// ========================================
-// Props
-// ========================================
 
 const props = defineProps<{
   roomId: number;
 }>();
 
-// ========================================
-// State
-// ========================================
-
 const open = defineModel<boolean>("open", { default: false });
 const activeTab = ref("members");
-
-// ========================================
-// Composables
-// ========================================
 
 const { pendingRequestCount } = useRoomJoinRequests();
 const { blockedUsers, loading: blockedLoading, fetchBlockedUsers, unblockUser, blockUser } = useRoomBlocking();
@@ -48,14 +27,9 @@ const {
   loadPanelData,
 } = useRoomMembershipActions();
 
-/** Membership state + manage rights (shared derivation — see useRoomMembershipState) */
 const { membershipState, canEdit: canManageMembers } = useRoomMembershipState(
   () => props.roomId
 );
-
-// ========================================
-// Computed
-// ========================================
 
 const tabs = computed(() => [
   { label: "Members", value: "members", icon: "i-lucide-users" },
@@ -70,10 +44,6 @@ const tabs = computed(() => [
 
 const pendingInvitationId = pendingInvitationIdFor(() => props.roomId);
 
-// ========================================
-// Watchers
-// ========================================
-
 watch(
   [open, () => props.roomId],
   ([isOpen, roomId]) => {
@@ -81,10 +51,6 @@ watch(
   },
   { immediate: true },
 );
-
-// ========================================
-// Handlers
-// ========================================
 
 async function handleRequestToJoin() {
   await requestJoin(props.roomId);
@@ -123,7 +89,6 @@ async function handleUnblock(userId: number) {
   >
     <template #content>
       <div class="px-3 mt-3 pb-4">
-        <!-- Tabs (owner/admin only) -->
         <div v-if="canManageMembers" class="flex gap-2 mb-4">
           <UButton
             v-for="tab in tabs"
@@ -157,7 +122,6 @@ async function handleUnblock(userId: number) {
           @unblock="handleUnblock"
         />
 
-        <!-- Membership Actions (non-manager users) -->
         <template v-if="!canManageMembers">
           <template v-if="membershipState === 'none'">
             <UButton color="info" icon="i-lucide-user-plus" variant="subtle" size="xl" class="w-full justify-center" :loading="actionLoading" @click="handleRequestToJoin">
@@ -191,7 +155,6 @@ async function handleUnblock(userId: number) {
           </template>
         </template>
 
-        <!-- Close Button -->
         <UButton
           color="neutral"
           variant="subtle"

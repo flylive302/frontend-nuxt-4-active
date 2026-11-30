@@ -1,81 +1,44 @@
 <script setup lang="ts">
-// ========================================
-// Participant Profile Modal
-// ========================================
-//
-// Modal showing participant info with admin actions dropdown.
-// Triggered when clicking a user from participants list.
-// ========================================
-
 import type { RoomParticipant } from '~/types/room/audio'
 import type { BlockUserRequest } from '~/types/room/room'
 import type { BlockDurationValue } from '~/constants/room'
 import KickDurationPopover from '~/components/room/kick-duration-popover.vue'
-
-// ========================================
-// Props
-// ========================================
 
 const props = defineProps<{
   participant: RoomParticipant | null
   roomId: number
 }>()
 
-// ========================================
-// Emits
-// ========================================
-
 const emit = defineEmits<{
   close: []
   memberUpdated: []
 }>()
 
-// ========================================
-// State
-// ========================================
-
 const open = defineModel<boolean>('open', { default: false })
 const loading = ref(false)
 
-// ========================================
-// Stores
-// ========================================
-
 const authStore = useAuthStore()
 const userBlocksStore = useUserBlocksStore()
-
-// ========================================
-// Composables
-// ========================================
 
 const { updateMemberRole } = useRoomMemberActions()
 const { blockUser } = useRoomBlocking()
 const { blockUser: blockUserProfile, unblockUser: unblockUserProfile } = useUserBlocking()
 
-// ========================================
-// Computed
-// ========================================
-
-/** Current user is room owner */
 const { isRoomOwner } = useRoomPermissions()
 
 /** Rank rules for this room — who outranks whom (owner > admin > member). */
 const { canModerate, canRemove, rankOf } = useRoomHierarchy()
 
-/** Current user can manage members (owner or admin) */
 const canManageMembers = canModerate
 
-/** Is viewing own profile */
 const isOwnProfile = computed(() => {
   return props.participant?.id === authStore.user?.id
 })
 
-/** Show admin actions (not for own profile, must have permission) */
 const showAdminActions = computed(() => {
   return canManageMembers.value && !isOwnProfile.value && props.participant
 })
 
-/** Get a participant's current role */
 const participantRole = computed(() => rankOf(props.participant?.id))
 
 /** Apple 1.2 — report/block are for any regular viewer looking at someone else,
@@ -89,19 +52,13 @@ const isParticipantBlocked = computed(() =>
 /** Kicking is rank-gated — an admin cannot kick the owner or another admin. */
 const canKickParticipant = computed(() => canRemove(props.participant?.id))
 
-/** Can promote to admin (not owner, currently member) */
 const canPromote = computed(() => {
   return participantRole.value === 'member' && isRoomOwner.value
 })
 
-/** Can demote from admin (not owner, currently admin) */
 const canDemote = computed(() => {
   return participantRole.value === 'admin' && isRoomOwner.value
 })
-
-// ========================================
-// Dropdown Items
-// ========================================
 
 const adminActions = computed(() => {
   if (!showAdminActions.value) return []
@@ -129,10 +86,6 @@ const adminActions = computed(() => {
 
   return roleItems.length > 0 ? [roleItems] : []
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 /**
  * Kick (= block with a duration) the participant. Unified kick path (ADR
@@ -186,10 +139,6 @@ async function handleDemote() {
   }
 }
 
-// ========================================
-// Report / Block (Apple 1.2)
-// ========================================
-
 const showReportModal = ref(false)
 const showBlockConfirm = ref(false)
 const blockActionLoading = ref(false)
@@ -237,9 +186,7 @@ async function handleUnblock() {
     <template #content>
       <div class="px-3 mt-3 flex flex-col gap-3 pb-4">
 
-        <!-- User Profile Card (matching seat-drawer style) -->
         <div v-if="participant" class="rounded-xl p-4 shadow-sm border border-white/10 bg-elevated/50 relative overflow-hidden">
-          <!-- Background decoration -->
           <div class="absolute -right-6 -top-6 size-24 bg-primary/20 blur-2xl rounded-full pointer-events-none animate-pulse" />
           <div class="absolute -left-6 -bottom-6 size-24 bg-primary/20 blur-2xl rounded-full pointer-events-none animate-pulse" />
 
@@ -265,7 +212,6 @@ async function handleUnblock() {
               />
             </div>
 
-            <!-- Role Badge -->
             <UBadge 
               v-if="participantRole === 'owner'" 
               color="warning" 
@@ -287,7 +233,6 @@ async function handleUnblock() {
           </div>
         </div>
 
-        <!-- View Profile Button -->
         <UButton
           v-if="participant?.signature"
           :to="`/profile/${participant.signature}`"
@@ -373,7 +318,6 @@ async function handleUnblock() {
           </UButton>
         </KickDurationPopover>
 
-        <!-- Admin Actions Dropdown (role management) -->
         <UDropdownMenu
           v-if="showAdminActions && adminActions.length > 0"
           :items="adminActions"
@@ -389,7 +333,6 @@ async function handleUnblock() {
           </UButton>
         </UDropdownMenu>
 
-        <!-- Close Button -->
         <UButton
           color="neutral"
           variant="subtle"

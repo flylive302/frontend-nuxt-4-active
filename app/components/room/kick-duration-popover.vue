@@ -1,10 +1,8 @@
 <script setup lang="ts">
-// ========================================
 // Kick Duration Popover (INTENT only)
-// ========================================
 // Wraps a trigger (the kick button) and shows the six canonical
 // BlockDuration choices anchored above it. Selecting one is the ONLY way to
-// kick — there is no duration-less kick (ADR 0017 / room-blocks PRD).
+// kick — there is no duration-less kick (ADR 0017).
 
 import { BLOCK_DURATIONS, type BlockDurationValue } from '~/constants/room'
 

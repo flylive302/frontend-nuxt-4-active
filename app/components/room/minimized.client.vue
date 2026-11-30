@@ -34,9 +34,7 @@ onMounted(async () => {
   setPosition(winW.value - elW.value - 95, winH.value - elH.value - 140);
 });
 
-// ========================================
 // Handlers (INTENT — delegate to composables)
-// ========================================
 
 /** Return to the room — handles both the live session and the cold-start snapshot. */
 function returnToRoom(): void {
@@ -60,7 +58,6 @@ function disconnect(): void {
       :style="`left: ${position.x}px; top: ${position.y}px;`"
       class="fixed flex items-center z-50 touch-none cursor-move gap-1"
   >
-    <!-- Room bubble — tap to return to the room -->
     <div class="relative bg-primary size-16 aspect-square p-1 rounded-full" @click="returnToRoom">
       <NuxtImg
           :src="roomPreviewSrc"
@@ -87,7 +84,6 @@ function disconnect(): void {
       </span>
     </div>
 
-    <!-- Mic mute/unmute — only while producing audio (seated speaker) -->
     <UButton
         v-if="isProducing"
         size="sm"
@@ -98,7 +94,6 @@ function disconnect(): void {
         @click="() => { toggleLocalMute() }"
     />
 
-    <!-- Explicit leave -->
     <UButton
         size="sm" icon="i-lucide-x" color="neutral" variant="soft"
         aria-label="Leave room"

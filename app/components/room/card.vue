@@ -1,12 +1,4 @@
 <script setup lang="ts">
-// ========================================
-// Room Card
-// ========================================
-//
-// Displays a room in the room grid.
-// Password-protected rooms show a prompt before entering.
-// ========================================
-
 import type { Room } from '~/types/room/room'
 import { ASSETS } from '~/constants/assets'
 import { ROOM_CARD_OWNER_AVATAR_WIDTH } from '~/constants/room'
@@ -16,10 +8,6 @@ import MarqueeName from "~/components/common/marquee-name.vue";
 defineOptions({
   inheritAttrs: false
 })
-
-// ========================================
-// Props
-// ========================================
 
 const props = withDefaults(defineProps<{
   room: Room
@@ -34,10 +22,6 @@ const props = withDefaults(defineProps<{
   cardLayout: 'grid',
 })
 
-// ========================================
-// Dependencies
-// ========================================
-
 const { enterRoom, showPasswordPrompt, pendingRoom, entering, onPasswordSuccess } = useRoomEntry()
 const { roomExpandStyleForRoom, registerRoomCard, claimRoomExpand } = useRoomExpandTransition()
 
@@ -45,15 +29,10 @@ const { roomExpandStyleForRoom, registerRoomCard, claimRoomExpand } = useRoomExp
 // the arbitration winner may carry the shared view-transition-name.
 const cardInstanceKey = registerRoomCard(props.room.id)
 
-// ========================================
-// Computed
-// ========================================
-
 const effectiveHighFetchPriority = computed(
   () => props.highFetchPriority ?? props.priorityLcp,
 )
 
-/** Live badge label */
 const badgeDisplay = computed(() => {
   if (!props.room.is_live) return null
   return `Live / ${props.room.participant_count}`
@@ -66,8 +45,8 @@ const badgeDisplay = computed(() => {
  * Not the background: that is the room PAGE's image, and painting it here made
  * every card in the grid a preview of a wallpaper rather than of a room.
  * `ROOM_BG_PLACEHOLDER` stays the fallback (not the avatar placeholder) because
- * it is the only card-shaped one. It is a bundled file (boot-and-asset-delivery
- * 02), so the CDN crop no-ops on it: logo-less cards paint the full 960px file
+ * it is the only card-shaped one. It is a bundled file,
+ * so the CDN crop no-ops on it: logo-less cards paint the full 960px file
  * from disk — no network, one decode shared by every such card.
  */
 const roomLogoSrc = computed(() =>
@@ -127,15 +106,9 @@ const roomBackgroundSeedSrc = computed(() =>
 const roomImageWidth = computed(() => (props.cardLayout === 'carousel' ? 240 : 160))
 const roomImageHeight = computed(() => (props.cardLayout === 'carousel' ? 288 : 224))
 
-// ========================================
-// Navigation
-// ========================================
-
 /**
- * Handle room card click.
- * Delegates to useRoomEntry for password-protected room handling. The low-res
- * background URL seeds the room page's first frame, so the card expands into a
- * real background rather than an empty box.
+ * The low-res background URL seeds the room page's first frame, so the card
+ * expands into a real background rather than an empty box.
  */
 function handleRoomClick(): void {
   claimRoomExpand(cardInstanceKey)
@@ -170,7 +143,6 @@ function handleRoomClick(): void {
     </figure>
 
     <div class="absolute z-10 top-0 inset-x-0 p-1 pr-2 gap-2 flex justify-end">
-      <!-- Password lock indicator (top-right) -->
       <div v-if="props.room.is_password_protected" class="bg-primary size-8 flex-middle rounded-md shadow-lg">
         <UIcon name="i-lucide-lock" class="size-4 text-white drop-shadow-lg" />
       </div>
@@ -183,7 +155,6 @@ function handleRoomClick(): void {
       </div>
     </div>
 
-    <!-- Overlay content -->
     <aside class="absolute inset-0 p-2 flex items-end">
 
       <div class="shadow-md bg-neutral-950/50 border border-primary/10 rounded-t-xl rounded-b-3xl p-2 w-full flex items-end justify-between">
@@ -200,7 +171,6 @@ function handleRoomClick(): void {
             @error="hasOwnerAvatarError = true"
           >
 
-          <!-- Text -->
           <MarqueeName
               text-class="text-sm font-bold leading-none"
               :name="props.room.name"
@@ -208,7 +178,6 @@ function handleRoomClick(): void {
         </div>
 
         <div class="flex items-center gap-1">
-          <!-- Live dot -->
           <span v-if="badgeDisplay" class="relative inline-flex mr-1">
             <span class="absolute inline-block size-2 rounded-full bg-success animate-ping"/>
             <span class="relative inline-block size-2 rounded-full bg-success"/>
@@ -222,7 +191,6 @@ function handleRoomClick(): void {
 
   </article>
 
-  <!-- Password Prompt Modal -->
   <RoomPasswordPromptModal
     v-if="showPasswordPrompt && pendingRoom"
     v-model:open="showPasswordPrompt"

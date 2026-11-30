@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// In-room chat drawer — opens a DM thread with a participant without leaving
-// the room. Reuses InboxThreadPanel so the thread looks identical to /inbox.
-//
 // Perf: the thread panel (messages fetch, typing socket) only mounts while
 // the drawer is open (`v-if`, not `v-show`) — closed, this component costs
 // nothing beyond the store watcher, unlike UDrawer content which is real DOM.

@@ -1,8 +1,5 @@
 <script setup lang="ts">
 /**
- * ChatMessage - Individual chat message component
- * Displays a single ephemeral chat message with user info.
- *
  * Resolves avatar/frame/name from the live participants Map (same pattern as seat.vue)
  * so profile updates are reflected immediately across all messages.
  * Falls back to snapshot fields for users who have left the room.
@@ -69,7 +66,6 @@ const hasChatBubble = computed(() =>
   shouldRenderChatBubble(chatBubbleId.value, participant.value?.vip_level)
 );
 
-// Format timestamp to relative time
 // Shared ticking clock — a bare Date.now() inside a computed has no reactive
 // dependency and freezes the label at first render.
 const { now: clockNow } = useChatClock();
@@ -92,11 +88,7 @@ const charmLevel = computed(() =>
     getLevelFromXp(participant?.value?.charm_xp, 'charm')
 )
 
-// ========================================
 // Report / Block (Apple 1.2) — long-press or right-click
-// ========================================
-// Mobile-first: long-press (~500ms touch hold) or right-click opens a small
-// context menu. Only for a real, non-announcement message from ANOTHER user.
 const authStore = useAuthStore()
 const { openMenuFor } = useChatMessageActions()
 
@@ -164,7 +156,6 @@ onBeforeUnmount(clearLongPressTimer)
           @touchmove.passive="handleTouchEnd"
           @touchcancel.passive="handleTouchEnd"
       >
-        <!-- Avatar -->
         <UserAvatar :img="displayAvatar" :frame-id="displayFrameId" :user-name="displayName" :static-frame="true" class="shrink-0 size-12" @click="handleAvatarClick" />
         <div class="min-w-0">
 

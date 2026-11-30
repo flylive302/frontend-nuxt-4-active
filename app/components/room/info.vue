@@ -20,19 +20,11 @@ const DynamicScrollerItem = defineAsyncComponent(async () =>
 )
 
 
-// ========================================
-// Composables
-// ========================================
-
 const roomStore = useRoomStore()
 const participantsStore = useRoomParticipantsStore()
 const seatsStore = useRoomSeatsStore()
 const { inviteToSeat } = useRoomAudio()
 const { openUser } = useRoomUserDrawer()
-
-// ========================================
-// Leaderboard Composable
-// ========================================
 
 const currentRoomId = computed(() => roomStore.currentRoom?.id ?? 0)
 const {
@@ -57,10 +49,6 @@ const leaderboardItems = computed(() =>
     }))
 )
 
-// ========================================
-// Tab Configuration
-// ========================================
-
 const periodTabs = [
   { label: 'Daily', value: 'daily' },
   { label: 'Weekly', value: 'weekly' },
@@ -70,36 +58,20 @@ const periodTabs = [
 
 const activePeriod = ref<LeaderboardPeriod>('all_time')
 
-/**
- * Handle tab change - update period filter.
- */
 function onTabChange(value: string | number): void {
   activePeriod.value = value as LeaderboardPeriod
   setPeriod(value as LeaderboardPeriod)
 }
 
-// ========================================
-// Participants (Right Drawer)
-// ========================================
-
 const participants = computed(() => participantsStore.participantList)
 // `.size` on the Map — participantList allocates a full array just to count.
 const participantCount = computed(() => participantsStore.participants.size)
 
-// Owner check and active seat for invite functionality
 const { isRoomOwner } = useRoomPermissions()
 const activeSeatIndex = computed(() => seatsStore.activeSeat) // 0-indexed, null if none
 
-// ========================================
-// Invite Functionality
-// ========================================
-
 const isInviting = ref(false)
 const inviteModeSeat = computed(() => seatsStore.inviteModeSeat)
-
-// ========================================
-// Drawer State
-// ========================================
 
 const isOpenLeft = ref(false)
 const isOpenRight = ref(false)
@@ -115,27 +87,19 @@ watch(
   { immediate: true }
 )
 
-// Auto-open drawer when invite mode starts
 watch(inviteModeSeat, (newVal) => {
   if (newVal !== null) {
     isOpenRight.value = true
   }
 })
 
-// Cancel invite mode when drawer is closed
 watch(isOpenRight, (isOpen) => {
   if (!isOpen && inviteModeSeat.value !== null) {
     seatsStore.cancelInviteMode()
   }
 })
 
-// ========================================
-// Handlers
-// ========================================
-
 /**
- * Avatar tapped in either drawer — show the user without leaving the room.
- *
  * Both drawers are dismissed first so the seat drawer isn't buried under them.
  * Leaderboard contributors who have since left the room fall back to their
  * profile page inside `openUser`.
@@ -164,16 +128,13 @@ async function handleInvite(userId: number) {
   }
 }
 
-// Outer XP button shows live *daily* XP (prd-daily-room-xp.md), distinct from
+// Outer XP button shows live *daily* XP, distinct from
 // the lifetime room_xp used by the level progress bar / level-up flow.
 // Local gift bumps carry fractional lucky split values (see seatGiftValue) —
 // both totals show whole XP, rounded down like the backend.
 const dailyXp = computed(() => wholeGiftValue(parseCurrency(roomStore.currentRoom?.daily_xp)))
 const shownPeriodTotalXp = computed(() => wholeGiftValue(parseCurrency(periodTotalXp.value)))
 
-/**
- * Get rank badge color based on position.
- */
 function getRankColor(rank: number): 'primary' | 'secondary' | 'tertiary' | 'neutral' {
   const colors = ['primary', 'secondary', 'tertiary'] as const
   if (rank >= 1 && rank <= 3) {
@@ -182,9 +143,6 @@ function getRankColor(rank: number): 'primary' | 'secondary' | 'tertiary' | 'neu
   return 'neutral'
 }
 
-/**
- * Get rank badge variant based on position.
- */
 function getRankVariant(rank: number): 'solid' | 'soft' {
   return rank >= 1 && rank <= 3 ? 'solid' : 'soft'
 }
@@ -192,7 +150,6 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
 
 <template>
   <div class="flex justify-between items-center my-1">
-    <!-- Left Drawer: Room Activity -->
     <UDrawer v-model:open="isOpenLeft" direction="left" title="Room Activity" description="View daily, weekly, and monthly room activity rankings.">
       <UButton
         variant="subtle" size="xs"
@@ -241,7 +198,6 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
           <div
             class="p-2 h-[84vh] bg-neutral-800 rounded-lg inset-shadow-sm inset-shadow-neutral-700 overflow-hidden mt-2 relative"
           >
-            <!-- Loading State -->
             <div v-if="leaderboardLoading && !leaderboardItems.length" class="flex items-center justify-center h-full">
               <div class="flex flex-col items-center gap-3 text-gray-400">
                 <UIcon name="i-lucide-loader-2" class="w-8 h-8 animate-spin" />
@@ -249,7 +205,6 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
               </div>
             </div>
 
-            <!-- Error State -->
             <div v-else-if="leaderboardError" class="flex items-center justify-center h-full">
               <div class="flex flex-col items-center gap-3 text-red-400">
                 <UIcon name="i-lucide-alert-circle" class="w-8 h-8" />
@@ -260,7 +215,6 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
               </div>
             </div>
 
-            <!-- Empty State -->
             <div v-else-if="!leaderboardItems.length && hasFetched" class="flex items-center justify-center h-full">
               <div class="flex flex-col items-center gap-3 text-gray-400">
                 <UIcon name="i-lucide-gift" class="w-8 h-8 opacity-50" />
@@ -268,7 +222,6 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
               </div>
             </div>
 
-            <!-- Leaderboard List -->
             <DynamicScroller
               v-else
               :items="leaderboardItems"
@@ -310,7 +263,6 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
       </template>
     </UDrawer>
 
-    <!-- Right Drawer: Active Users -->
     <UDrawer v-model:open="isOpenRight" direction="right" title="Users in Room" description="View a list of all current participants in the room.">
       <UButton
         variant="subtle" icon="i-lucide-users-round" size="xs"
@@ -325,7 +277,6 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
           <SectionTitle class="my-3 shrink-0">Users in Room ({{ participantCount }})</SectionTitle>
           <div class="p-2 h-[90vh] bg-neutral-800 rounded-lg inset-shadow-sm inset-shadow-neutral-700 overflow-hidden relative">
 
-            <!-- Active Room Participants List -->
             <DynamicScroller :items="participants" :min-item-size="70" class="h-full" key-field="id">
               <template #default="{ item, index, active }">
                 <DynamicScrollerItem :item="item" :active="active" :data-index="index" class="pb-3">
@@ -342,7 +293,6 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
               </template>
             </DynamicScroller>
 
-            <!-- Empty state -->
             <div v-if="participants.length === 0" class="flex items-center justify-center h-full text-gray-400">
               <span>No participants in room</span>
             </div>

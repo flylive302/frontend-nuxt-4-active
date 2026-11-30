@@ -1,4 +1,3 @@
-<!-- ~/components/room/participant-list-item.vue -->
 <script setup lang="ts">
 import type { RoomParticipant } from '~/types/room/audio'
 
@@ -10,9 +9,6 @@ const speakerIds = computed(() => seatsStore.speakerIds)
 const { rankBadgeFor } = useRoomRankBadge()
 const rankBadge = computed(() => rankBadgeFor(props.participant))
 
-// ========================================
-// Props & Emits
-// ========================================
 const props = defineProps<{
   participant: RoomParticipant
   inviteModeSeat: number | null
@@ -27,11 +23,8 @@ const emit = defineEmits<{
   (e: 'openUser', user: RoomParticipant): void
 }>()
 
-/** Current user can manage members (owner or admin) */
 const canManageMembers = computed(() => {
-  // Owner can always manage
   if (props.isRoomOwner) return true
-  // Admin members can also manage
   return myMembership.value?.role === 'admin';
 })
 </script>

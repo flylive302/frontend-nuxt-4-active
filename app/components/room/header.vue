@@ -5,10 +5,6 @@ import { roomLogoSquareSrc } from '~/utils/imagekit';
 import { wholeGiftValue } from '~/utils/gift';
 
 
-// ========================================
-// Stores
-// ========================================
-
 const roomStore = useRoomStore();
 
 const roomSessionStore = useRoomSessionStore();
@@ -17,21 +13,13 @@ const roomSession = useRoomSession();
 const bootstrapStore = useBootstrapStore();
 const { leaveRoom } = useRoomAudio();
 const { shareRoom, sharing } = useRoomShare();
-// android-client-performance/17: the owner avatar was the one always-on SVGA
+// the owner avatar was the one always-on SVGA
 // loop left in the room after ADR 0039 made seats still-by-default — it forced
 // a main-thread frame per tick on every phone. Same tier × user-switch gate
 // as the seats, and deferred until the header is actually visible.
 const { frameAnimationEnabled } = useFrameAnimationBudget();
 
-// ========================================
-// State
-// ========================================
-
 const open = ref(false);
-
-// ========================================
-// Computed - Room Data
-// ========================================
 
 const thisRoom = computed(() => roomStore.currentRoom);
 const loading = computed(() => !bootstrapStore.isReady);
@@ -41,21 +29,14 @@ const roomLogoSrc = computed(() =>
   thisRoom.value?.logo ? roomLogoSquareSrc(thisRoom.value.logo, 100) : thisRoom.value?.logo
 );
 
-// ========================================
-// Computed - Level Configuration
-// ========================================
-
-/** Room level config from bootstrap store */
 const levelConfig = computed<LevelConfig[]>(() => 
   bootstrapStore.roomLevels ?? []
 );
 
-/** Current room level */
 const currentLevel = computed(() => 
   thisRoom.value?.current_level ?? 0
 );
 
-/** Next level number */
 const nextLevel = computed(() => 
   currentLevel.value + 1
 );
@@ -67,12 +48,10 @@ const currentXP = computed(() => {
   return wholeGiftValue(parseFloat(xpString) || 0);
 });
 
-/** Formatted current XP for display */
 const formattedCurrentXP = computed(() => 
   currentXP.value.toLocaleString()
 );
 
-/** XP remaining to reach next level */
 const xpRemaining = computed(() => {
   const nextLevelConfig = levelConfig.value.find(l => l.level === nextLevel.value);
   if (!nextLevelConfig) return 0;
@@ -81,12 +60,10 @@ const xpRemaining = computed(() => {
   return Math.max(0, remaining);
 });
 
-/** Formatted XP remaining for display */
 const formattedXpRemaining = computed(() => 
   xpRemaining.value.toLocaleString()
 );
 
-/** Progress percentage toward next level */
 const progressValue = computed(() => {
   const currentLevelConfig = levelConfig.value.find(l => l.level === currentLevel.value);
   const nextLevelConfig = levelConfig.value.find(l => l.level === nextLevel.value);
@@ -102,7 +79,6 @@ const progressValue = computed(() => {
   return Math.min(100, (xpInLevel / xpNeeded) * 100);
 });
 
-/** Current level badge image from config */
 const currentBadge = computed(() => {
   const currentLevelConfig = levelConfig.value.find(l => l.level === currentLevel.value);
   if (!currentLevelConfig?.image_url) return null;
@@ -110,7 +86,6 @@ const currentBadge = computed(() => {
   return { image_url: currentLevelConfig.image_url };
 });
 
-/** Level status object for template conditional */
 const levelStatus = computed(() => {
   if (!thisRoom.value) return null;
   return {
@@ -120,10 +95,6 @@ const levelStatus = computed(() => {
     progress_percentage: progressValue.value,
   };
 });
-
-// ========================================
-// Handlers
-// ========================================
 
 /**
  * Handle opening the leave drawer.
@@ -135,7 +106,6 @@ const openLeaveDrawer = (event: Event) => {
   const target = event.currentTarget as HTMLElement | null;
   target?.blur();
   open.value = true;
-  // Prefetch the route we'll navigate to on minimize
   preloadRouteComponents(roomSessionStore.previousRoute ?? '/');
 };
 </script>
@@ -144,9 +114,7 @@ const openLeaveDrawer = (event: Event) => {
 
   <header class="flex justify-between items-center">
 
-    <!-- Left Section -->
     <div class="rounded-md flex items-center bg-primary/30 gap-1 shadow-xl shadow-primary/10">
-      <!-- Level Drawer -->
       <UDrawer
           title="Room Information Drawer"
           description="Room Information and Level Status."
@@ -182,14 +150,12 @@ const openLeaveDrawer = (event: Event) => {
                   :txt="thisRoom?.current_level ?? 0" 
                 />
               </div>
-              <!-- Progress Bar -->
               <UProgress :model-value="progressValue" color="primary" class="mt-2" />
               <div class="flex justify-between items-center">
                 <p class="text-md font-bold">LvL: {{ currentLevel }}</p>
                 <p class="text-md font-bold">LvL: {{ nextLevel }}</p>
               </div>
 
-              <!-- XP Info Box -->
               <p
                 v-if="!loading && levelStatus"
                 class="text-base font-bold bg-neutral-950 rounded-md px-2 py-1 leading-tight text-shadow-md inset-shadow-sm"
@@ -200,7 +166,6 @@ const openLeaveDrawer = (event: Event) => {
               </p>
               <div v-else-if="loading" class="h-12 bg-muted rounded-md animate-pulse" />
             
-              <!-- Room Actions -->
             </div>
           </div>
         </template>
@@ -212,7 +177,6 @@ const openLeaveDrawer = (event: Event) => {
       </div>
     </div>
 
-    <!-- Right Section -->
     <div class="flex items-center ml-auto gap-2">
       <UButton
         icon="i-lucide-share-2"

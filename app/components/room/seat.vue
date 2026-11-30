@@ -3,10 +3,6 @@ import { ASSETS } from '~/constants/assets'
 import { withImageKitTransform } from '~/utils/imagekit'
 import { resolveMiceWaveRingColor } from '~/utils/mice-wave-ring-color'
 import { wholeGiftValue } from '~/utils/gift'
-/**
- * RoomSeat - Individual speaker seat component
- * Shows user avatar, name, and audio status indicators
- */
 const props = defineProps<{
   seatId: number;
 }>();
@@ -23,21 +19,16 @@ const seatIndex = computed(() => props.seatId - 1);
 // Get seat data from store (seatsWithUsers provides live user objects)
 const seat = computed(() => seatsStore.seatsWithUsers[seatIndex.value]);
 
-// Whether this seat has a user
 const isEmpty = computed(() => !seat.value?.user);
 
-// Whether this seat is locked
 const isLocked = computed(() => seat.value?.isLocked ?? false);
 
-// Check if this seat is the target of an invite
 const isInviteTarget = computed(() => {
   return seatsStore.inviteModeSeat === seatIndex.value;
 });
 
-// Whether this seat's user is the active speaker
 const isActiveSpeaker = computed(() => seat.value?.isActive ?? false);
 
-// Whether this seat's user is muted
 const isMuted = computed(() => seat.value?.isMuted ?? false);
 
 // Open the seat drawer (store holds 0-indexed seat index)
@@ -46,7 +37,6 @@ function openDrawer() {
   seatsStore.openSeat(seatIndex.value);
 }
 
-// Avatar source - only set when seat is occupied
 const avatarSrc = computed(() => {
   if (isEmpty.value) {
     return undefined; // Don't pass img prop when empty
@@ -62,7 +52,7 @@ const userFrameId = computed(() => {
   return seat.value?.user?.frame_id ?? undefined;
 });
 
-// Frame animation budget (room-battery-perf/02): over-budget seats render the
+// Frame animation budget: over-budget seats render the
 // cached still-frame instead of a live SVGA loop.
 const frameAnimationAllowed = computed(() => isFrameAnimationAllowed(seatIndex.value));
 
@@ -73,7 +63,6 @@ const speakingRingColor = computed(() => {
   return resolveMiceWaveRingColor(metadata);
 });
 
-// Display name
 const displayName = computed(() => {
   if (isEmpty.value) {
     return isLocked.value ? 'Locked' : `${props.seatId}`;
@@ -102,7 +91,7 @@ function clearActiveReaction(): void {
   if (userId !== undefined) seatsStore.clearReaction(userId);
 }
 
-// Lucky Number (lucky-number/02): ✓ while the round is live and this user has
+// Lucky Number: ✓ while the round is live and this user has
 // picked; their number at reveal; a one-shot crown flash when they won.
 const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; number: number; winner: boolean } | null>(() => {
   const userId = seat.value?.user?.id;
@@ -127,7 +116,6 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
     :data-user-id="seat?.user?.id ?? undefined"
     @click="openDrawer"
   >
-    <!-- Avatar with audio indicators -->
     <div class="relative w-full">
       <Transition name="seat-pop" mode="out-in">
         <!-- Occupied seat with an active Seat Reaction: swap in the player (ADR 0015) -->
@@ -138,7 +126,6 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
           class="relative z-20 aspect-square"
           @done="clearActiveReaction"
         />
-        <!-- Occupied seat: show user avatar with animation -->
         <UserAvatar
             v-else-if="!isEmpty"
             key="occupied"
@@ -150,7 +137,6 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
             :img="avatarSrc ?? ASSETS.AVATAR_PLACEHOLDER"
             class="relative z-20"
         />
-        <!-- Locked empty seat: show lock image -->
         <UserAvatar
           v-else-if="isLocked"
           key="locked"
@@ -166,7 +152,6 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
         />
       </Transition>
 
-      <!-- Mute indicator -->
       <Transition name="seat-fade">
         <span
           v-if="!isEmpty && isMuted"
@@ -176,7 +161,6 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
         </span>
       </Transition>
 
-      <!-- Lucky Number badge (lucky-number/02): ✓ → picked number → crown flash for winners -->
       <Transition name="seat-fade">
         <span
           v-if="luckyNumberBadge"
@@ -197,7 +181,6 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
         <UIcon name="i-lucide-crown" class="size-6 text-amber-400 drop-shadow" />
       </span>
 
-      <!-- Speaking indicator: CSS ring pulse (svga-removal 01, replaces SVGA mice-wave) -->
       <span
         v-if="!isEmpty && isActiveSpeaker"
         class="speaking-ring absolute inset-0 z-10 rounded-full pointer-events-none"
@@ -220,7 +203,6 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
 </template>
 
 <style scoped>
-/* Avatar pop: scale + fade when a user joins or leaves a seat */
 .seat-pop-enter-active,
 .seat-pop-leave-active {
   transition: opacity 0.15s ease, transform 0.15s ease;
@@ -234,7 +216,6 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
   transform: scale(0.6);
 }
 
-/* Mute icon fade */
 .seat-fade-enter-active,
 .seat-fade-leave-active {
   transition: opacity 0.12s ease;
@@ -244,11 +225,11 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
   opacity: 0;
 }
 
-/* Speaking indicator: CSS ring "breathe" (svga-removal 01).
+/* Speaking indicator: CSS ring "breathe".
    The ring is painted once (static box-shadow); only transform + opacity
    animate, so the compositor runs it with no per-frame repaint. Animating the
    box-shadow spread instead repainted every speaking seat on every frame —
-   main-thread work on the low-end phones behind android-anr-regression 01.
+   main-thread work on the low-end phones.
    scale(1.1) moves the outer edge ~3px on a ~60px seat, matching the old
    2px → 5px spread. No will-change: a running transform animation already
    gets its own layer. */
@@ -268,7 +249,6 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
   }
 }
 
-/* Lucky Number winner crown: one-shot flash, then gone (lucky-number/02) */
 .lucky-crown {
   animation: lucky-crown-flash 1.5s ease-out both;
 }

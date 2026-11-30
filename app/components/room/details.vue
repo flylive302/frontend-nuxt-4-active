@@ -1,30 +1,14 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import { h, computed, resolveComponent } from 'vue';
 import { ASSETS } from '~/constants/assets';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { LevelConfig } from '~/types/user/bootstrap';
 import { roomLogoSquareSrc } from '~/utils/imagekit';
 
-// ========================================
-// Stores
-// ========================================
-
 const roomStore = useRoomStore();
 const bootstrapStore = useBootstrapStore();
 
-// ========================================
-// Composables
-// ========================================
-
 const { openUser } = useRoomUserDrawer();
-
-// ========================================
-// Types
-// ========================================
 
 interface RoomLevelRow {
   level: string;
@@ -36,10 +20,6 @@ interface RoomLevelRow {
     class?: string;
   };
 }
-
-// ========================================
-// Table Setup
-// ========================================
 
 const profileBadge = resolveComponent('ProfileBadge');
 
@@ -72,19 +52,12 @@ const columns: ColumnDef<RoomLevelRow>[] = [
   },
 ];
 
-// ========================================
-// Computed
-// ========================================
-
-/** Room level config from bootstrap store */
 const levelConfig = computed<LevelConfig[]>(() => bootstrapStore.sortedRoomLevels);
 
-/** Current room level */
 const currentLevel = computed(() => 
   roomStore.currentRoom?.current_level ?? 0
 );
 
-/** Table data derived from room level config */
 const tableData = computed<RoomLevelRow[]>(() => 
   levelConfig.value.map((item) => {
     return {
@@ -102,7 +75,6 @@ const tableData = computed<RoomLevelRow[]>(() =>
   })
 );
 
-/** Loading state */
 const loading = computed(() => !bootstrapStore.isReady);
 
 /** Room logo, square-cropped for the circular header avatar (`w-20` → ~200px @2.5x DPR). */
@@ -110,10 +82,6 @@ const roomLogoSrc = computed(() => {
   const logo = roomStore.currentRoom?.logo;
   return logo ? roomLogoSquareSrc(logo, 200) : logo;
 });
-
-// ========================================
-// Handlers
-// ========================================
 
 /**
  * Owner badge tapped — show them in the room drawer rather than leaving for
@@ -142,12 +110,10 @@ function handleOpenOwner(): void {
             <div class="px-3 mt-2 h-full">
               <SectionTitle>Room Level & Rewards</SectionTitle>
               
-              <!-- Loading Skeleton -->
               <div v-if="loading" class="mt-2 space-y-2">
                 <div v-for="i in 5" :key="i" class="h-12 bg-muted rounded animate-pulse" />
               </div>
               
-              <!-- Room Levels Table -->
               <UTable 
                 v-else-if="tableData.length > 0"
                 :columns="columns" 
@@ -156,7 +122,6 @@ function handleOpenOwner(): void {
                 class="border border-primary rounded-lg shadow-lg shadow-primary/30 mt-2 w-full h-[calc(100vh-200px)] mb-4" 
               />
               
-              <!-- Empty State -->
               <p v-else class="text-muted text-center py-8">
                 No room level data available.
               </p>

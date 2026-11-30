@@ -1,18 +1,6 @@
 <script setup lang="ts">
-// ========================================
-// Room Password Prompt Modal
-// ========================================
-//
-// Shown when a user tries to enter a password-protected room
-// they don't own. Calls POST /rooms/{roomId}/join to verify.
-// ========================================
-
 import type { Room } from '~/types/room/room'
 import { roomLogoSquareSrc } from '~/utils/imagekit'
-
-// ========================================
-// Props & Emits
-// ========================================
 
 const props = defineProps<{
   room: Room
@@ -24,10 +12,6 @@ const emit = defineEmits<{
 
 const open = defineModel<boolean>('open', { default: false })
 
-// ========================================
-// State
-// ========================================
-
 const password = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
@@ -38,11 +22,6 @@ const { verifyRoomJoinPassword } = useRoomJoinPasswordVerify()
 /** Room logo, square-cropped for the circular preview avatar (`w-24` → ~240px @2.5x DPR). */
 const roomLogoSrc = computed(() => (props.room.logo ? roomLogoSquareSrc(props.room.logo, 240) : props.room.logo))
 
-// ========================================
-// Handlers
-// ========================================
-
-/** Verify password against backend */
 async function handleSubmit(): Promise<void> {
   if (!password.value.trim()) {
     errorMessage.value = 'Password is required'
@@ -62,7 +41,6 @@ async function handleSubmit(): Promise<void> {
   loading.value = false
 }
 
-/** Reset on close */
 watch(open, (isOpen) => {
   if (!isOpen) {
     password.value = ''

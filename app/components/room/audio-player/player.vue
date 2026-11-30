@@ -1,18 +1,10 @@
 <script setup lang="ts">
 /**
- * RoomAudioPlayer — Draggable floating vinyl deck for the active DJ.
- *
  * Only visible to the DJ who owns the current music session (`isPlayerVisible`).
  * All other users receive no UI — audio reaches them silently via mediasoup.
  * The panel persists across Stop / end-of-queue (so the kept queue can be
  * replayed) and is dismissed only by the explicit ✕, an owner force-take, or
  * leaving the room.
- *
- * Layout: a compact glass card — spinning vinyl wrapped in a seekable progress
- * ring on the left, marquee title + transport on the right. Dragging the card
- * to any screen edge docks it as a single vinyl disc; tapping the disc expands
- * it back. The queue lives in the Music drawer (RoomAudioPlayerUploader),
- * opened from the playlist button.
  *
  * Talk-over duck (ADR 0018): holding the vinyl (either state) ducks the music
  * for the Room and the DJ's own monitor together; releasing restores it. Tap
@@ -28,10 +20,6 @@ import { useRoomAudioPlayer } from '~/composables/room/audio/useRoomAudioPlayer'
 import { useRoomMusicLaunch } from '~/composables/room/audio/useRoomMusicLaunch';
 import { useAudioPreferencesStore } from '~/stores/audioPreferences';
 
-// ========================================
-// Constants
-// ========================================
-
 /** Distance (px) from a viewport edge at drag-end that docks the player. */
 const DOCK_THRESHOLD = 28;
 /** Pointer travel (px) below which a drag on the docked disc counts as a tap. */
@@ -41,10 +29,6 @@ const DISC_SIZE = 56;
 /** Progress ring geometry (viewBox units). */
 const RING_RADIUS = 46;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-// ========================================
-// Dependencies
-// ========================================
 
 const roomStore = useRoomStore();
 const { socket } = useAudioSocket();
@@ -85,10 +69,6 @@ const {
   handleFilesSelected,
 } = useRoomMusicLaunch(socket);
 
-// ========================================
-// Draggable + edge docking
-// ========================================
-
 const dragHandle = ref<HTMLElement | null>(null);
 const { dragEl, position, setPosition, winW, winH, elW, elH, isDragging } = useBoundedDrag({
   handle: dragHandle,
@@ -106,7 +86,7 @@ const _stopInitPos = watch(
   ([w, h]) => {
     if (w > 0 && h > 0) {
       setPosition(winW.value - w - 12, winH.value - h - 100);
-      _stopInitPos();          // only need to run once
+      _stopInitPos();
     }
   },
   { immediate: true },
@@ -134,10 +114,6 @@ watch(isDragging, (dragging) => {
   if (moved >= TAP_SLOP && isNearEdge()) minimize();
 });
 
-// ========================================
-// Talk-over duck (ADR 0018): hold the vinyl to duck, tap (minimized) to expand
-// ========================================
-
 /** Minimized: tap expands. Expanded: tap on the vinyl is a no-op. */
 function handleVinylTap(): void {
   if (isMinimized.value) expand();
@@ -149,7 +125,6 @@ const vinylGesture = useHoldGesture({
   onHoldEnd: duckEnd,
 });
 
-/** Whether any side of the card sits within the dock threshold of the viewport. */
 function isNearEdge(): boolean {
   const { x, y } = position.value;
   return (
@@ -166,7 +141,6 @@ function minimize(): void {
   nextTick(() => snapToNearestEdge());
 }
 
-/** Flush-dock the disc against whichever edge is closest. */
 function snapToNearestEdge(): void {
   const { x, y } = position.value;
   const distances = {
@@ -196,29 +170,18 @@ function expand(): void {
   });
 }
 
-// ========================================
-// State
-// ========================================
-
 const localVolume = ref(1);
-
-// ========================================
-// Computed
-// ========================================
 
 const currentRoomId = computed(() => roomStore.currentRoom?.id?.toString() ?? '');
 
-/** Title for the header: live metadata, else the queue's current track. */
 const displayTitle = computed(() => {
   if (playerState.title) return playerState.title;
   const current = queueTracks.value.find((t: Track) => t.id === currentTrackId.value);
   return current?.title ?? 'No track';
 });
 
-/** Disable transport when the queue has no current track to act on. */
 const hasTrack = computed(() => currentTrackId.value !== null);
 
-/** Progress fraction (0–1) for the vinyl ring. */
 const progress = computed(() => {
   if (playerState.duration <= 0) return 0;
   return Math.min(1, playerState.position / playerState.duration);
@@ -229,20 +192,12 @@ const ringOffset = computed(() => RING_CIRCUMFERENCE * (1 - progress.value));
 
 const timeDisplay = computed(() => `${formatTime(playerState.position)} / ${formatTime(playerState.duration)}`);
 
-// ========================================
-// Helpers
-// ========================================
-
 /** Format seconds to MM:SS string. */
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
-
-// ========================================
-// Handlers
-// ========================================
 
 /** One button drives the whole play lifecycle: pause ⇄ resume, or replay after Stop. */
 async function handleMainAction(): Promise<void> {
@@ -296,7 +251,6 @@ function handleVolumeChange(vol: number): void {
     class="fixed z-50"
     :class="isMinimized ? '' : 'w-72 max-w-[calc(100vw-1rem)]'"
   >
-    <!-- ═══ Docked disc: single vinyl with progress ring ═══ -->
     <div
       v-if="isMinimized"
       ref="dragHandle"
@@ -316,7 +270,6 @@ function handleVolumeChange(vol: number): void {
         class="size-full rounded-full object-cover shadow-lg shadow-black/50 ring-2 ring-black/60"
         :class="isPlaying ? '' : 'grayscale'"
       >
-      <!-- Progress ring hugging the disc edge -->
       <svg viewBox="0 0 100 100" class="absolute inset-0 size-full -rotate-90 pointer-events-none">
         <circle cx="50" cy="50" :r="RING_RADIUS" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5" />
         <circle
@@ -327,12 +280,10 @@ function handleVolumeChange(vol: number): void {
           :stroke-dashoffset="ringOffset"
         />
       </svg>
-      <!-- Playing pulse dot -->
       <span
         v-if="isPlaying"
         class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary animate-pulse ring-2 ring-black/60"
       />
-      <!-- Talk-over duck badge -->
       <span
         v-if="isDucking"
         class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1 rounded-full bg-black/80 ring-1 ring-white/20 text-[8px] leading-tight font-semibold text-primary select-none"
@@ -341,18 +292,15 @@ function handleVolumeChange(vol: number): void {
       </span>
     </div>
 
-    <!-- ═══ Expanded deck card ═══ -->
     <div
       v-else
       class="relative flex items-center gap-3 p-3 pr-2.5 rounded-[1.75rem] overflow-hidden bg-black/80 shadow-2xl shadow-black/40 ring-1 ring-white/10"
     >
-      <!-- Room-theme glow wash behind the vinyl -->
       <div
         class="absolute inset-0 pointer-events-none"
         style="background: radial-gradient(120% 140% at 0% 50%, var(--room-theme, var(--ui-primary)) 0%, transparent 55%);"
       />
 
-      <!-- Vinyl + progress ring (also the drag handle; hold to duck, tap is a no-op) -->
       <div
         ref="dragHandle"
         class="relative shrink-0 size-16 touch-none select-none"
@@ -379,7 +327,6 @@ function handleVolumeChange(vol: number): void {
             :stroke-dashoffset="ringOffset"
           />
         </svg>
-        <!-- Talk-over duck badge -->
         <span
           v-if="isDucking"
           class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1 rounded-full bg-black/80 ring-1 ring-white/20 text-[8px] leading-tight font-semibold text-primary select-none"
@@ -388,7 +335,6 @@ function handleVolumeChange(vol: number): void {
         </span>
       </div>
 
-      <!-- Title + seek + transport -->
       <div class="relative flex-1 min-w-0 flex flex-col gap-1.5">
         <div class="flex items-center gap-1">
           <MarqueeName
@@ -407,7 +353,6 @@ function handleVolumeChange(vol: number): void {
           />
         </div>
 
-        <!-- Seek bar + time -->
         <div class="flex items-center gap-2">
           <div
             class="h-1 flex-1 bg-white/15 rounded-full cursor-pointer"
@@ -423,7 +368,6 @@ function handleVolumeChange(vol: number): void {
           <span class="shrink-0 text-[9px] tabular-nums text-neutral-400 select-none">{{ timeDisplay }}</span>
         </div>
 
-        <!-- Transport row -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-0.5">
             <UButton
@@ -468,7 +412,6 @@ function handleVolumeChange(vol: number): void {
             />
           </div>
 
-          <!-- Playlist drawer trigger + volume popover -->
           <div class="flex items-center gap-0.5">
             <UPopover :ui="{ content: 'bg-neutral-900/90 ring-1 ring-white/10' }">
               <UButton
@@ -510,7 +453,6 @@ function handleVolumeChange(vol: number): void {
       </div>
     </div>
 
-    <!-- Music drawer (queue + add tracks) owned by the widget -->
     <RoomAudioPlayerUploader
       v-model:open="showUploader"
       :is-loading="isUploaderLoading"
@@ -519,7 +461,7 @@ function handleVolumeChange(vol: number): void {
   </div>
 
   <!--
-    music-dj-queue/04: waiting-queue indicator. Rendered INDEPENDENTLY of
+    waiting-queue indicator. Rendered INDEPENDENTLY of
     isPlayerVisible — the live DJ's ~2s stateUpdate broadcast flips playerState to
     their id, which would hide anything nested in the player card. Shown while this
     admin is enqueued behind the current DJ; auto-clears on grant / leave / close.

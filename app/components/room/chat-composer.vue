@@ -4,19 +4,15 @@ import { useRoomAudio } from '~/composables/room/useRoomAudio';
 const { sendChatMessage, isConnected } = useRoomAudio();
 const toast = useToast();
 
-// State
 const isOpen = ref(false);
 const messageInput = ref('');
 const inputRef = ref<{ $el: HTMLElement } | null>(null);
 const barRef = ref<HTMLElement | null>(null);
 const triggerRef = ref<HTMLElement | null>(null);
 
-// Composables
 const { inset, isKeyboardOpen, hide: hideKeyboard } = useKeyboardInset(isOpen);
 
 /**
- * Bottom offset of the composer bar.
- *
  * `inset` is how much of the viewport the keyboard covers, so sitting that far
  * up from the bottom edge parks the bar directly on top of it. With no keyboard
  * (desktop, or a device where nothing reports it) this is 0 and the bar simply
@@ -31,12 +27,10 @@ const barStyle = computed(() => ({
     : 'calc(0.5rem + env(safe-area-inset-bottom, 0px))',
 }));
 
-// Handlers
 function getInputEl(): HTMLInputElement | null {
   return (inputRef.value?.$el?.querySelector('input') as HTMLInputElement | null) ?? null;
 }
 
-/** The trigger toggles: tapping it again while the bar is up puts it away. */
 function handleTriggerClick(): void {
   if (isOpen.value) {
     handleClose();
@@ -72,7 +66,7 @@ function handleSend(): void {
   if (!content) return;
 
   // GATE lives in the composable; `false` = socket not connected, nothing was
-  // sent. Keep the draft and say so (room-page-runtime-audit 03) — the Enter
+  // sent. Keep the draft and say so — the Enter
   // key reaches here even while the send button is disabled.
   if (!sendChatMessage(content)) {
     toast.add({

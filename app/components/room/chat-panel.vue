@@ -19,7 +19,7 @@ const DynamicScrollerItem = defineAsyncComponent(async () =>
 const audioStore = useRoomAudioStore();
 const userBlocksStore = useUserBlocksStore();
 
-// One shared context menu + report modal for every message row (ticket 01 step 4).
+// One shared context menu + report modal for every message row.
 // The menu anchors to a fixed-position 0-size trigger placed at the gesture point.
 const {
   target: actionTarget,
@@ -31,8 +31,6 @@ const {
 } = useChatMessageActions();
 const menuAnchorStyle = computed(() => ({ left: `${menuAnchor.value.x}px`, top: `${menuAnchor.value.y}px` }));
 
-// Filter tabs (All / Chat / Gifts) — local UI-only state, trivial predicate
-// filtering via the pure `filterChatMessages` util (no business logic here).
 const chatTabs: { id: ChatTab; label: string }[] = [
   { id: CHAT_TAB_ALL, label: 'All' },
   { id: CHAT_TAB_CHAT, label: 'Chat' },
@@ -50,7 +48,6 @@ const unblockedMessages = computed(() =>
 );
 const filteredMessages = computed(() => filterChatMessages(unblockedMessages.value, activeChatTab.value));
 
-// Sticky-bottom scroll: pinned = auto-follow new messages; unpinned = show pill instead.
 const scrollerRef = ref<{ scrollToBottom?: () => void; $el?: HTMLElement & StickyScrollTarget } | null>(null);
 
 const { hasNewMessages, unseenCount, onScroll, onNewMessages, scrollToBottomAndPin, onPillClick } =
@@ -75,7 +72,7 @@ onBeforeUnmount(() => {
 
 // Watch the store's append counter, NOT `messages.length`: at the 500 cap the
 // length is pinned (splice+push in one sync call) and a length watcher never
-// fires again (room-page-runtime-audit 02). Count only the appends the active
+// fires again. Count only the appends the active
 // tab + block list will render, so a gift on the Chat tab can't raise the pill.
 watch(
   () => audioStore.appendSeq,
@@ -115,7 +112,6 @@ function handleClearChat() {
       Clear
     </UButton>
 
-    <!-- Filter tabs: All / Chat / Gifts -->
     <div class="flex items-center gap-1 pl-2" role="tablist" aria-label="Chat filter">
       <button
           v-for="tab in chatTabs"
@@ -133,7 +129,6 @@ function handleClearChat() {
       </button>
     </div>
 
-    <!-- Messages Container -->
     <div class="relative flex-1 overflow-hidden">
       <DynamicScroller
         ref="scrollerRef"
@@ -163,7 +158,6 @@ function handleClearChat() {
         <span class="fixed size-0 pointer-events-none" :style="menuAnchorStyle" aria-hidden="true" />
       </UDropdownMenu>
 
-      <!-- New messages pill -->
       <UButton
           v-if="hasNewMessages"
           icon="i-lucide-arrow-down"
@@ -175,7 +169,6 @@ function handleClearChat() {
       </UButton>
     </div>
 
-    <!-- Empty State -->
     <p v-if="filteredMessages.length === 0 && audioStore.messages.length === 0" class="font-semibold text-sm text-center pt-12 h-full">
       No messages yet.
       <br> Be the first to say hello! 👋

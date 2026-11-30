@@ -1,11 +1,6 @@
 <script setup lang="ts">
 /**
- * Games Drawer — the games surface over the live room (JoyPlay and Fly games).
- *
- * INTENT only. Every decision lives in `useRoomGameLobby` (the open game, routed
- * to its provider's launcher) and `useGameCatalog` (the list, filtered to the
- * Room lobby); this file owns the button, the drawer, the full-screen layer and
- * the bindings between them.
+ * INTENT only.
  *
  * Two states: PICKER (a grid of games, no session minted yet) → GAME (the player
  * tapped a tile). Where the game renders follows its `layout`:
@@ -56,7 +51,7 @@ const {
   },
 });
 
-// Room-covered signal (room-battery-perf/03): pause seat and frame animation
+// Room-covered signal: pause seat and frame animation
 // behind the panel while it is open. A game iframe on top of an active mediasoup
 // session is the heaviest thing this app ever does on a low-end phone.
 const { cover, uncover } = useRoomCovered();
@@ -130,8 +125,8 @@ useBackDismiss(isOverlayOpen, onBackToPicker);
 
 <template>
   <!--
-    🔴 STOCK NUXT UI DRAWER — no `:overlay` and no `:ui` overrides, by request
-    (2026-08-04). Everything below is the library default: dimmed overlay, panel
+    🔴 STOCK NUXT UI DRAWER — no `:overlay` and no `:ui` overrides, by request.
+    Everything below is the library default: dimmed overlay, panel
     background, ring, rounded top, and the default handle.
 
     That means there are TWO ways out and both are ours: the handle, and tapping

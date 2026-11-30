@@ -1,41 +1,16 @@
 <script setup lang="ts">
-// ========================================
-// Invite User Modal
-// ========================================
-//
-// Modal with user search for sending room invitations.
-// Uses UserSearchDrawer for reusable search UI.
-// ========================================
-
 import type { MinimalUser } from '~/types/user/bootstrap'
-
-// ========================================
-// Props
-// ========================================
 
 const props = defineProps<{
   roomId: number
 }>()
 
-// ========================================
-// State
-// ========================================
-
 const open = defineModel<boolean>('open', { default: false })
 const inviting = ref(false)
 
-// ========================================
-// Composables
-// ========================================
-
 const { sendInvitation } = useRoomInvitations()
 
-// ========================================
-// Handlers
-// ========================================
-
 /**
- * Send a room invitation to the selected user.
  * @param user - The user to invite
  */
 async function handleInvite(user: MinimalUser): Promise<void> {

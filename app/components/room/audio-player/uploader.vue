@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Music Drawer — add tracks + manage the playlist queue.
- *
  * Presents a compact drop zone for picking local audio files (no server
  * upload — files stay local, ADR 0006) above the reorderable queue list.
  * Queue state is the module-level singleton in useRoomAudioPlayer, so this
@@ -17,10 +15,6 @@ import {
   MAX_DUCK_LEVEL_PERCENT,
 } from '~/stores/audioPreferences';
 
-// ========================================
-// Props & Emits
-// ========================================
-
 const open = defineModel<boolean>('open', { default: false });
 
 const props = defineProps<{
@@ -30,10 +24,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   filesSelected: [files: File[]];
 }>();
-
-// ========================================
-// Dependencies
-// ========================================
 
 const roomStore = useRoomStore();
 const { socket } = useAudioSocket();
@@ -50,10 +40,6 @@ const {
 
 const audioPrefs = useAudioPreferencesStore();
 
-// ========================================
-// State
-// ========================================
-
 const isDragging = ref(false);
 const fileInput = ref<HTMLInputElement | null>(null);
 const error = ref<string | null>(null);
@@ -68,10 +54,6 @@ watch(
   { immediate: true, flush: 'sync' },
 );
 
-// ========================================
-// Constants
-// ========================================
-
 const ALLOWED_TYPES = [
   'audio/mpeg',   // .mp3
   'audio/mp4',    // .m4a
@@ -85,17 +67,8 @@ const ALLOWED_TYPES = [
 const MAX_SIZE_MB = 50;
 const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
 
-// ========================================
-// Computed
-// ========================================
-
 const currentRoomId = computed(() => roomStore.currentRoom?.id?.toString() ?? '');
 
-// ========================================
-// Handlers — file picking
-// ========================================
-
-/** Returns a specific rejection reason for `file`, or `null` when it is valid. */
 function rejectionReason(file: File): string | null {
   if (!ALLOWED_TYPES.includes(file.type) && !file.name.match(/\.(mp3|m4a|ogg|webm|wav|aac|flac)$/i)) {
     return `"${file.name}" is not a supported audio file.`;
@@ -106,7 +79,6 @@ function rejectionReason(file: File): string | null {
   return null;
 }
 
-/** Validate each picked file; emit the valid ones and surface the first reject. */
 function handleFiles(fileList: FileList | null | undefined) {
   error.value = null;
   const files = Array.from(fileList ?? []);
@@ -150,10 +122,6 @@ function openFilePicker() {
   fileInput.value?.click();
 }
 
-// ========================================
-// Handlers — queue
-// ========================================
-
 async function handleRemove(id: string): Promise<void> {
   if (currentRoomId.value) await removeTrack(id, currentRoomId.value);
 }
@@ -174,10 +142,6 @@ function handleReorder(event: DraggableEvent): void {
   reorderModel.value = queueTracks.value.slice() as Track[]; // revert before re-render
   if (from !== to) reorderTracks(from, to);
 }
-
-// ========================================
-// Handlers — duck-level preview
-// ========================================
 
 /** Slider drag: preview the duck live so the user hears the effect. */
 function handleDuckInput(percent: number): void {
@@ -204,7 +168,6 @@ onBeforeUnmount(releasePreview);
     <template #content>
       <div class="px-4 pb-6 flex flex-col gap-4 max-h-[75vh]">
 
-        <!-- Add tracks: compact drop zone -->
         <button
           type="button"
           class="relative flex items-center gap-3 w-full rounded-2xl border border-dashed p-3 text-left transition-colors overflow-hidden"
@@ -217,7 +180,6 @@ onBeforeUnmount(releasePreview);
           @dragover="handleDragOver"
           @dragleave="handleDragLeave"
         >
-          <!-- Room-theme wash -->
           <div
             class="absolute inset-0 pointer-events-none opacity-20"
             style="background: radial-gradient(120% 160% at 0% 50%, var(--room-theme, var(--ui-primary)) 0%, transparent 60%);"
@@ -239,12 +201,10 @@ onBeforeUnmount(releasePreview);
           </span>
         </button>
 
-        <!-- Error Message -->
         <p v-if="error" class="text-xs text-error text-center -mt-2">
           {{ error }}
         </p>
 
-        <!-- Hidden File Input -->
         <input
           ref="fileInput"
           type="file"
@@ -254,7 +214,6 @@ onBeforeUnmount(releasePreview);
           @change="handleFileChange"
         >
 
-        <!-- Talk-over duck level -->
         <div class="rounded-2xl bg-white/5 p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-neutral-200">Duck to {{ audioPrefs.duckLevelPercent }}%</span>
@@ -273,7 +232,6 @@ onBeforeUnmount(releasePreview);
           </p>
         </div>
 
-        <!-- Queue -->
         <div class="flex flex-col gap-2 min-h-0">
           <div class="flex items-center justify-between px-1">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 select-none">Up next</span>
@@ -282,7 +240,6 @@ onBeforeUnmount(releasePreview);
             </span>
           </div>
 
-          <!-- Empty state -->
           <div
             v-if="reorderModel.length === 0"
             class="flex flex-col items-center gap-2 py-8 text-center select-none"
@@ -317,7 +274,6 @@ onBeforeUnmount(releasePreview);
                   class="queue-drag-handle shrink-0 text-base cursor-grab touch-none text-neutral-500 py-1.5"
                   @click.stop
                 />
-                <!-- Now-playing rows get the spinning vinyl -->
                 <img
                   v-if="track.id === currentTrackId"
                   :src="ASSETS.MUSIC_PLAYER"
