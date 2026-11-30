@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Choose ID / Rare Auction (order follows the auction flag) — two plaque links under the hero. Real
+ * Real
  * routes, so the active tab comes from the router and the phone's back button
  * walks the tabs like any other navigation.
  */

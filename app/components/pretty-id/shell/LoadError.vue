@@ -7,7 +7,6 @@
 import { PRETTY_ID_EXIT_ROUTE } from '~/constants/pretty-id'
 
 defineProps<{
-  /** A retry is in flight. */
   retrying: boolean
 }>()
 

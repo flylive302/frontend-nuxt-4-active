@@ -8,10 +8,6 @@ import { PRETTY_ID_CATEGORY_LABEL } from '~/constants/pretty-id'
 import { usePrettyIdStore } from '~/stores/prettyId'
 import type { PrettyIdItem } from '~/types/pretty-id'
 
-// ========================================
-// State
-// ========================================
-
 const store = usePrettyIdStore()
 const { closeClaim, confirmClaim } = usePrettyIdClaimActions()
 

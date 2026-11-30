@@ -1,14 +1,8 @@
 <script setup lang="ts">
 /**
- * The tier switch: one chip per level reward ("6-character · Lv 17" / "4-character ·
- * Lv 34"). The levels come from the server's `me`, never from literals here.
- * Emits `select` — the parent decides what switching means.
+ * The levels come from the server's `me`, never from literals here.
  */
 import type { PrettyIdTier, PrettyIdTierState } from '~/types/pretty-id'
-
-// ========================================
-// Config
-// ========================================
 
 defineProps<{
   tiers: PrettyIdTierState[]

@@ -5,27 +5,22 @@
  * the order the server sends them. Mounted by <PrettyIdAuctionTab> only while
  * the auction switch is on; the refetching is `usePrettyIdAuctionsPolling`
  * (called there), and a tap on a card just navigates: live and upcoming cards to their
- * auction page, an ended one to the Weekly Record of the month it ended in. Two chips open
- * Big Winners and the Weekly Record.
+ * auction page, an ended one to the Weekly Record of the month it ended in.
  */
 import { usePrettyIdAuctionStore } from '~/stores/prettyIdAuction'
 import type { PrettyIdAuctionCard } from '~/types/pretty-id-auction'
 import { groupPrettyIdAuctions, prettyIdAuctionCardRoute } from '~/utils/pretty-id-auction'
 import { prettyIdHistoryRoute } from '~/utils/pretty-id-history'
 
-// Config
 const emit = defineEmits<{
   retry: []
 }>()
 
-// Constants
 /** Placeholder cards while the first load is in flight. */
 const SKELETON_COUNT = 2
 
-// Composables
 const store = usePrettyIdAuctionStore()
 
-// State
 const groups = computed(() => groupPrettyIdAuctions(store.auctions))
 const sections = computed(() => [
   { key: 'live', title: 'Live', cards: groups.value.live },
@@ -37,7 +32,6 @@ const sections = computed(() => [
 const isSkeletonShown = computed(() => store.isAuctionsLoading && !store.isAuctionsLoaded)
 const isFailed = computed(() => store.isAuctionsFailed && !store.isAuctionsLoading)
 
-// Handlers
 function openAuction(auction: PrettyIdAuctionCard): void {
   void navigateTo(prettyIdAuctionCardRoute(auction))
 }

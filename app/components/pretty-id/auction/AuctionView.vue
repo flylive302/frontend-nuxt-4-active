@@ -7,7 +7,6 @@
  * starts the polling (which would fetch a request that cannot succeed).
  */
 
-// Config
 defineProps<{
   /** `null` when the URL segment is not a valid auction id. */
   auctionId: number | null

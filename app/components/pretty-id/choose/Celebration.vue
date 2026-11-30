@@ -4,17 +4,13 @@
  * (the confetti burst is fired by the claim action), the new number
  * letter-spaced in a panel, "View in My Props" and "Done" (closes it, stays on
  * the Choose tab). It REPLACES the screen (a fixed layer over the page, see
- * <PrettyIdCelebrationLayer>) rather than stacking a dialog on it. Shown while
- * `celebration` is set. Mounted once by <PrettyIdShell>, inside the theme root
+ * <PrettyIdCelebrationLayer>) rather than stacking a dialog on it.
+ * Mounted once by <PrettyIdShell>, inside the theme root
  * (so the tokens and helper classes apply) — which is why it is not teleported.
  */
 import { PRETTY_ID_ASSETS } from '~/constants/assets'
 import { PRETTY_ID_ELITE_TIER } from '~/constants/pretty-id'
 import { usePrettyIdStore } from '~/stores/prettyId'
-
-// ========================================
-// State
-// ========================================
 
 const store = usePrettyIdStore()
 const { finishCelebration, viewInMyProps } = usePrettyIdClaimActions()

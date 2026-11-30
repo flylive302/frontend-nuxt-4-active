@@ -1,8 +1,6 @@
 <script setup lang="ts">
 /**
- * Weekly Record page (`/pretty-id/weekly`): a full-bleed hero band, the month's total of winning
- * bids, and every finished auction of the month by week (Rare ID, winner or "No winner", winning
- * bid, bidders, keep-period). Owns its gutter (the band runs edge to edge, like the main hero).
+ * Owns its gutter (the band runs edge to edge, like the main hero).
  *
  * Intent only: `usePrettyIdAuctionHistoryActions` loads the month in the URL and moves it.
  */
@@ -10,21 +8,17 @@ import { usePrettyIdAuctionStore } from '~/stores/prettyIdAuction'
 import { formatCoins } from '~/utils/currency'
 import { formatPrettyIdWeekRange, prettyIdMonthLabel } from '~/utils/pretty-id-history'
 
-// Config
 const props = defineProps<{
   /** The `?month=` of the URL (`YYYY-MM`), or `null` for the current month. */
   month: string | null
 }>()
 
-// Constants
 /** Placeholder rows while the first load is in flight. */
 const SKELETON_ROW_COUNT = 3
 
-// Composables
 const auctionStore = usePrettyIdAuctionStore()
 const { status, goToMonth, retry } = usePrettyIdAuctionHistoryActions('weekly', () => props.month)
 
-// State
 const record = computed(() => auctionStore.weekly)
 const total = computed(() => (record.value === null ? '—' : formatCoins(record.value.total_winning_bids)))
 const totalCaption = computed(() => (record.value === null

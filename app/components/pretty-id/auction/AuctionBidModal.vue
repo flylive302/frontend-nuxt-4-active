@@ -1,10 +1,7 @@
 <script setup lang="ts">
 /**
- * "Confirm bid" dialog: the amount in full and short form, that the coins are
- * held until the viewer is outbid, that a placed bid cannot be taken back, and a
- * red warning above ten times the minimum. After an `insufficient_coins`
- * refusal it offers "Top up" instead of "Place bid". Open while the bid store
- * holds a `confirmId`. Mounted by <PrettyIdAuctionBidArea>.
+ * After an `insufficient_coins`
+ * refusal it offers "Top up" instead of "Place bid".
  */
 import { usePrettyIdAuctionBidActions } from '~/composables/pretty-id/usePrettyIdAuctionBidActions'
 import { usePrettyIdAuctionStore } from '~/stores/prettyIdAuction'
@@ -13,12 +10,10 @@ import { PRETTY_ID_AUCTION_BID_WARN_MULTIPLE } from '~/constants/pretty-id-aucti
 import { formatCoins } from '~/utils/currency'
 import { formatPrettyIdShort } from '~/utils/pretty-id-format'
 
-// Composables
 const auctionStore = usePrettyIdAuctionStore()
 const bidStore = usePrettyIdAuctionBidStore()
 const { closeBid, confirmBid, openTopUp, isLargeBid } = usePrettyIdAuctionBidActions()
 
-// State
 /**
  * The last open auction. `confirmId` resets the moment the bid succeeds, while the
  * dialog is still fading out: rendering from the live store would blank it mid-close.

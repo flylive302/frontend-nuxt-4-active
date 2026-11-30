@@ -1,22 +1,19 @@
 <script setup lang="ts">
 /**
- * "Auction alerts" bell toggle at the top of the auction tab. On by default; off mutes
+ * On by default; off mutes
  * the global auction pushes only (reminders, bid pushes). Pushes about the viewer's
  * own coins and Signature are never muted. The whole row is the switch (44 px tap target).
  */
 import { usePrettyIdAuctionAlerts } from '~/composables/pretty-id/usePrettyIdAuctionAlerts'
 import { usePrettyIdAuctionAlertsStore } from '~/stores/prettyIdAuctionAlerts'
 
-// Composables
 const store = usePrettyIdAuctionAlertsStore()
 const { load, setEnabled } = usePrettyIdAuctionAlerts()
 
-// Lifecycle
 onMounted(() => {
   void load()
 })
 
-// Handlers
 function toggle(): void {
   void setEnabled(!store.enabled)
 }

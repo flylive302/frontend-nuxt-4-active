@@ -1,16 +1,11 @@
 <script setup lang="ts">
 /**
- * "Just taken" dialog: shown when the number the user was confirming got
- * claimed by someone else first. No look-alikes are offered — the list behind
- * it has already been refreshed. Open while `raceConflict` is set. Mounted once
+ * No look-alikes are offered — the list behind
+ * it has already been refreshed. Mounted once
  * by <PrettyIdShell>.
  */
 import { usePrettyIdStore } from '~/stores/prettyId'
 import type { PrettyIdRaceConflict } from '~/types/pretty-id'
-
-// ========================================
-// State
-// ========================================
 
 const store = usePrettyIdStore()
 const { closeRace } = usePrettyIdClaimActions()

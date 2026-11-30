@@ -1,9 +1,7 @@
 <script setup lang="ts">
 /**
- * One auction, view only: summary (Rare ID, countdown, terms), the leader and
- * the bidders, or the result once ended. Mounted by <PrettyIdAuctionView> for a
- * valid id; polls the auction while it is on screen. Entering and
- * bidding are in <PrettyIdAuctionEntry> (-> <PrettyIdAuctionBidArea>).
+ * Mounted by <PrettyIdAuctionView> for a
+ * valid id; polls the auction while it is on screen.
  *
  * `status` tells "no such auction" (404) from "could not load": only the first
  * shows the not-found view, the second offers a retry.
@@ -12,12 +10,10 @@ import { usePrettyIdAuctionStore } from '~/stores/prettyIdAuction'
 import { formatCoins } from '~/utils/currency'
 import { PRETTY_ID_DISQUALIFIED_MESSAGE, PRETTY_ID_TOP_BID_REMOVED_MESSAGE } from '~/utils/pretty-id-auction-error'
 
-// Config
 const props = defineProps<{
   auctionId: number
 }>()
 
-// Composables
 const store = usePrettyIdAuctionStore()
 const { status, retry } = usePrettyIdAuctionPagePolling(() => props.auctionId)
 /** Live, but the end has passed: the server already refuses bids, so no entry or bid controls. */
@@ -25,7 +21,6 @@ const isFinalizing = usePrettyIdAuctionFinalizing(() => store.snapshots[props.au
 /** Live, bids on the board, but nobody leads: the top bidder was removed. */
 const isTopBidRemoved = usePrettyIdAuctionTopBidRemoved(() => store.snapshots[props.auctionId])
 
-// State
 const auction = computed(() => store.snapshots[props.auctionId])
 const myStanding = computed(() => store.myStanding[props.auctionId])
 const result = computed(() => auction.value?.result ?? null)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * "Confirm entry" dialog: the entry fee and that it is not refundable. After an
+ * After an
  * `insufficient_coins` refusal it offers "Top up" instead of "Confirm". Open
  * while the entry store holds a `confirmId`. Mounted by <PrettyIdAuctionEntry>.
  */
@@ -9,12 +9,10 @@ import { usePrettyIdAuctionStore } from '~/stores/prettyIdAuction'
 import { usePrettyIdAuctionEnterStore } from '~/stores/prettyIdAuctionEnter'
 import { formatCoins } from '~/utils/currency'
 
-// Composables
 const auctionStore = usePrettyIdAuctionStore()
 const enterStore = usePrettyIdAuctionEnterStore()
 const { closeEntry, confirmEntry, openTopUp } = usePrettyIdAuctionEnterActions()
 
-// State
 /**
  * The last open auction. `confirmId` resets the moment entry succeeds, while the
  * dialog is still fading out: rendering from the live store would blank the fee mid-close.

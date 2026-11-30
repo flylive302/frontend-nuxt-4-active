@@ -1,8 +1,6 @@
 <script setup lang="ts">
 /**
- * App-wide congratulations for a Rare Auction the viewer won: the unlock
- * animation, "Congratulations!", the Rare ID letter-spaced, "Yours for N days",
- * "View in My Props" and "Done". Confetti and the mark-seen call are fired by
+ * Confetti and the mark-seen call are fired by
  * `usePrettyIdUnseenWins`. Mounted once by the global shell, which has no
  * Pretty ID theme root, so it brings its own (the stylesheet loads with it —
  * the shell mounts this component lazily, only when there is a win to show).
@@ -11,16 +9,8 @@ import { PRETTY_ID_ASSETS } from '~/constants/assets'
 import { usePrettyIdAuctionStore } from '~/stores/prettyIdAuction'
 import { prettyIdRareWinView } from '~/utils/pretty-id-auction'
 
-// ========================================
-// Composables
-// ========================================
-
 const store = usePrettyIdAuctionStore()
 const { finishWinCelebration, viewWinInMyProps } = usePrettyIdUnseenWins()
-
-// ========================================
-// State
-// ========================================
 
 const titleId = useId()
 

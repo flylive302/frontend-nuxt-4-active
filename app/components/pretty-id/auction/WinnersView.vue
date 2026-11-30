@@ -1,8 +1,7 @@
 <script setup lang="ts">
 /**
  * Big Winners page (`/pretty-id/winners`): every Rare ID won in a month, newest first, with a
- * pager over the months that have data. Owns the gutter. A tap on a card opens the winner
- * sheet (mounted here, fed the selected winner).
+ * pager over the months that have data. Owns the gutter.
  *
  * Intent only: `usePrettyIdAuctionHistoryActions` loads the month in the URL, moves it and holds
  * the winner selection.
@@ -10,21 +9,17 @@
 import { usePrettyIdAuctionStore } from '~/stores/prettyIdAuction'
 import { prettyIdMonthLabel } from '~/utils/pretty-id-history'
 
-// Config
 const props = defineProps<{
   /** The `?month=` of the URL (`YYYY-MM`), or `null` for the current month. */
   month: string | null
 }>()
 
-// Constants
 /** Placeholder cards while the first load is in flight. */
 const SKELETON_CARD_COUNT = 2
 
-// Composables
 const auctionStore = usePrettyIdAuctionStore()
 const { status, goToMonth, retry, selectedWinner, selectWinner } = usePrettyIdAuctionHistoryActions('winners', () => props.month)
 
-// State
 const board = computed(() => auctionStore.winners)
 
 /** Loading flags flip on every refetch, so the skeleton is only for "loading AND nothing to show yet". */

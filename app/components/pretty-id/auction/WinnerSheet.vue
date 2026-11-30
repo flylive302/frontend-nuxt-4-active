@@ -1,15 +1,13 @@
 <script setup lang="ts">
 /**
- * Bottom sheet with one winner's details, open while `winner` is set. Closing (button, outside
- * tap, Escape, Android back) emits `close`; the parent clears the selection. "View profile" is
- * drawn only for a winner who still has a profile (an account that was deleted has no id).
+ * Closing (button, outside
+ * tap, Escape, Android back) emits `close`; the parent clears the selection.
  */
 import type { PrettyIdAuctionWinnerEntry } from '~/types/pretty-id-auction'
 import { formatCoins } from '~/utils/currency'
 import { prettyIdWinnerProfileRoute } from '~/utils/pretty-id-auction'
 import { formatPrettyIdPktDateTime } from '~/utils/pretty-id-history'
 
-// Config
 const props = defineProps<{
   /** The selected winner; `null` keeps the sheet closed. */
   winner: PrettyIdAuctionWinnerEntry | null
@@ -19,10 +17,8 @@ const emit = defineEmits<{
   close: []
 }>()
 
-// Constants
 const AVATAR_SIZE = 96
 
-// State
 const isOpen = computed(() => props.winner !== null)
 
 /** The last selected winner, kept through the close animation so the content does not blank. */
@@ -35,7 +31,6 @@ watch(() => props.winner, (entry) => {
 /** `null` hides the button: no id (deleted account) or nothing to open the profile by. */
 const profileRoute = computed(() => (shownEntry.value === null ? null : prettyIdWinnerProfileRoute(shownEntry.value.winner)))
 
-// Handlers
 function close(): void {
   emit('close')
 }

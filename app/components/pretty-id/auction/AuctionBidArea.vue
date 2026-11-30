@@ -1,8 +1,6 @@
 <script setup lang="ts">
 /**
- * What an entered viewer sees on a live auction: the bid form (amount field,
- * quick-add chips, "Place bid") or, while they lead, "You are the highest
- * bidder". "Place bid" opens <PrettyIdAuctionBidModal> (mounted here, outside
+ * "Place bid" opens <PrettyIdAuctionBidModal> (mounted here, outside
  * the v-if so it can fade out after a successful bid).
  *
  * The field follows `min_next_bid` upwards (a rival bid) but never overwrites a
@@ -13,12 +11,10 @@ import type { PrettyIdAuctionSnapshot } from '~/types/pretty-id-auction'
 import { formatCoins } from '~/utils/currency'
 import { formatPrettyIdShort } from '~/utils/pretty-id-format'
 
-// Config
 const props = defineProps<{
   auction: PrettyIdAuctionSnapshot
 }>()
 
-// Composables
 const {
   isLeading,
   isDraftValid,
@@ -31,7 +27,6 @@ const {
   openBid,
 } = usePrettyIdAuctionBidActions()
 
-// State
 const leading = computed(() => isLeading(props.auction.id))
 const chips = bidChips()
 const draftText = computed(() => draftTextFor(props.auction.id))
@@ -41,7 +36,6 @@ const isBusy = computed(() => isBidFormBusy())
 
 keepDraftAtMinimum(() => props.auction)
 
-// Handlers
 function onInput(event: Event): void {
   setDraftText(props.auction.id, (event.target as HTMLInputElement).value)
 }

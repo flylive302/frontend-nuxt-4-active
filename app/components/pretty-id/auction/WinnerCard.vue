@@ -1,14 +1,9 @@
 <script setup lang="ts">
-/**
- * One winner on the Big Winners board: avatar, name, the Rare ID they won, the winning bid and
- * when. Emits `view`; the parent opens the details sheet.
- */
 import type { PrettyIdAuctionWinnerEntry } from '~/types/pretty-id-auction'
 import { formatCoins } from '~/utils/currency'
 import { prettyIdRareFontPx } from '~/utils/pretty-id-auction'
 import { formatPrettyIdPktDateTime } from '~/utils/pretty-id-history'
 
-// Config
 const props = defineProps<{
   entry: PrettyIdAuctionWinnerEntry
 }>()
@@ -17,12 +12,10 @@ const emit = defineEmits<{
   view: [entry: PrettyIdAuctionWinnerEntry]
 }>()
 
-// Constants
 const AVATAR_SIZE = 70
 /** A two-up card is about 128px wide on a phone: an 8-character Rare ID has to shrink to fit its plate. */
 const RARE_ID_FONT = { max: 22, min: 14 }
 
-// State
 const rareIdFontSize = computed(() => `${prettyIdRareFontPx(props.entry.rare_id, RARE_ID_FONT)}px`)
 </script>
 

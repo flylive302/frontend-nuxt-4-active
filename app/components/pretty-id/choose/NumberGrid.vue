@@ -1,16 +1,5 @@
 <script setup lang="ts">
-/**
- * The "Available Pretty IDs · N" heading and the 3-up grid under it: number
- * cards, a pulsing placeholder grid while the first load is in flight, a retry
- * after a failed load, or the empty text — plus "Load more" while the server
- * has another page. Emits `pick` / `load-more` / `retry`; the parent decides
- * what they mean.
- */
 import type { PrettyIdItem } from '~/types/pretty-id'
-
-// ========================================
-// Config
-// ========================================
 
 const props = defineProps<{
   items: PrettyIdItem[]
@@ -28,16 +17,8 @@ const emit = defineEmits<{
   retry: []
 }>()
 
-// ========================================
-// Constants
-// ========================================
-
 const SKELETON_COUNT = 6
 const SKELETON_SLOTS = Array.from({ length: SKELETON_COUNT }, (_, index) => index)
-
-// ========================================
-// State
-// ========================================
 
 /** Loading flags flip on every refetch; only an empty first load gets the skeleton. */
 const showSkeleton = computed(() => props.isLoading && props.items.length === 0)

@@ -1,18 +1,9 @@
 <script setup lang="ts">
-/**
- * One auction on the Rare Auction tab: the Rare ID, then what matters for its
- * state. Live: countdown to the actual end ("Finalizing…" once it has passed)
- * and the top bid. Upcoming: countdown
- * to the start and the terms (entry fee, opening bid, keep-period). Ended: the
- * closing bid. A single tap target; it emits `open` with its auction and the parent decides
- * where that goes.
- */
 import type { PrettyIdAuctionCard } from '~/types/pretty-id-auction'
 import { formatCoins } from '~/utils/currency'
 import { prettyIdRareFontPx } from '~/utils/pretty-id-auction'
 import { formatPrettyIdDays, formatPrettyIdShort } from '~/utils/pretty-id-format'
 
-// Config
 const props = defineProps<{
   auction: PrettyIdAuctionCard
 }>()
@@ -21,19 +12,15 @@ const emit = defineEmits<{
   open: [auction: PrettyIdAuctionCard]
 }>()
 
-// Constants
 const RARE_ID_FONT = { max: 38, min: 20 }
 
-// Composables
 /** Live, but the end has passed: the result is being settled. */
 const isFinalizing = usePrettyIdAuctionFinalizing(() => props.auction)
 
-// State
 const isLive = computed(() => props.auction.state === 'live')
 const isUpcoming = computed(() => props.auction.state === 'upcoming')
 const rareIdFontSize = computed(() => `${prettyIdRareFontPx(props.auction.rare_id, RARE_ID_FONT)}px`)
 
-/** "3.4M" / "No bids yet". */
 const topBidLine = computed(() => {
   const { top_bid: top } = props.auction
   return top === null ? 'No bids yet' : formatPrettyIdShort(top)

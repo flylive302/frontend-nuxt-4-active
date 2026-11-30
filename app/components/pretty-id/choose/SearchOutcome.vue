@@ -3,16 +3,11 @@
  * Outcome of the inline exact search, shown under the search box:
  * searching, a found available number as a tappable card, "isn't available —
  * pick one below" for anything else (never says why, never names an owner), or
- * a failed lookup. Presentational: emits `pick`; the list stays underneath.
+ * a failed lookup.
  */
 import type { PrettyIdItem, PrettyIdSearchStatus } from '~/types/pretty-id'
 
-// ========================================
-// Config
-// ========================================
-
 defineProps<{
-  /** The searched number. */
   query: string
   status: PrettyIdSearchStatus
   /** The number when `status` is `available`. */

@@ -1,23 +1,18 @@
 <script setup lang="ts">
 /**
  * The leading bidder of a live auction: avatar, name and Signature (the user id stays in the payload for "am I leading" and is not shown).
- * Tapping opens their profile (when their Signature is known).
  */
 import type { PrettyIdAuctionUser } from '~/types/pretty-id-auction'
 import { prettyIdProfileRoute } from '~/utils/pretty-id-auction'
 
-// Config
 const props = defineProps<{
   leader: PrettyIdAuctionUser
 }>()
 
-// Constants
 const AVATAR_SIZE = 56
 
-// State
 const profileRoute = computed(() => prettyIdProfileRoute(props.leader.signature))
 
-// Handlers
 function openProfile(): void {
   if (profileRoute.value) void navigateTo(profileRoute.value)
 }

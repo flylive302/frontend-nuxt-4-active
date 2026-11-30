@@ -1,17 +1,14 @@
 <script setup lang="ts">
 /**
- * Month pager of the Big Winners and Weekly Record pages: previous / next month with data
- * around the shown month. Intent only: it emits the month to move to.
+ * Intent only: it emits the month to move to.
  */
 import { prettyIdMonthLabel, prettyIdMonthNeighbours } from '~/utils/pretty-id-history'
 
-// Config
 const props = defineProps<{
   /** The month on screen (`YYYY-MM`), or `null` before the first load. */
   month: string | null
   /** Months with data, newest first. */
   months: readonly string[]
-  /** A month request is in flight: the arrows rest. */
   loading: boolean
 }>()
 
@@ -19,7 +16,6 @@ const emit = defineEmits<{
   select: [month: string]
 }>()
 
-// State
 const neighbours = computed(() => (props.month === null
   ? { older: null, newer: null }
   : prettyIdMonthNeighbours(props.months, props.month)))
@@ -27,7 +23,6 @@ const olderMonth = computed(() => neighbours.value.older)
 const newerMonth = computed(() => neighbours.value.newer)
 const label = computed(() => (props.month === null ? '' : prettyIdMonthLabel(props.month)))
 
-// Handlers
 function go(month: string | null): void {
   if (month !== null) emit('select', month)
 }

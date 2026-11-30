@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * The "Hall of Numbers" hero: the lion poster with the looping SVGA on top.
- *
  * Full height (750x1000) on the Choose tab, cropped to a 750x620 band on the
  * other tabs. It is ONE mounted instance for the whole tab layout — `compact`
  * only changes the crop, so the 3.8 MB animation is parsed once and keeps

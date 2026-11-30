@@ -1,17 +1,11 @@
 <script setup lang="ts">
 /**
- * The five category shield filters of the Choose tab (Lucky, Sequence, Legend,
- * Mirror, Couple). The active one is drawn larger and glows, the rest are
- * dimmed. Emits `toggle` — re-tapping the active shield clears the filter,
+ * Emits `toggle` — re-tapping the active shield clears the filter,
  * which is the parent's call.
  */
 import { PRETTY_ID_CATEGORIES, PRETTY_ID_CATEGORY_LABEL } from '~/constants/pretty-id'
 import { PRETTY_ID_CATEGORY_SHIELD } from '~/constants/pretty-id-theme'
 import type { PrettyIdCategory } from '~/types/pretty-id'
-
-// ========================================
-// Config
-// ========================================
 
 defineProps<{
   /** The category currently filtered on, or `null` for no filter. */
@@ -21,10 +15,6 @@ defineProps<{
 const emit = defineEmits<{
   toggle: [category: PrettyIdCategory]
 }>()
-
-// ========================================
-// State
-// ========================================
 
 const shields = PRETTY_ID_CATEGORIES.map(category => ({
   category,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Rare Auction tab. While the auction switch is off (`prettyIdAuctionEnabled`)
+ * While the auction switch is off (`prettyIdAuctionEnabled`)
  * it is the static "Coming soon" panel and makes NO API call; once the switch
  * is on it shows the auction board and refetches it every 60 s. Mounted by
  * `pages/pretty-id/auction/index.vue` inside the tab layout (which owns the gutter).

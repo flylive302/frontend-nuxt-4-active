@@ -1,27 +1,13 @@
 <script setup lang="ts">
-/**
- * The locked state of a tier on the Choose tab: the padlock animation,
- * "Pretty ID Locked", and a "Your level" panel showing how far the user is
- * from the tier's `required_level` (e.g. "12 / 17"), with a way to level up.
- */
 import { PRETTY_ID_ASSETS } from '~/constants/assets'
 import { PRETTY_ID_ELITE_TIER } from '~/constants/pretty-id'
 import { usePrettyIdStore } from '~/stores/prettyId'
 import type { PrettyIdTier } from '~/types/pretty-id'
 
-// ========================================
-// Config
-// ========================================
-
 const props = defineProps<{
   tier: PrettyIdTier
-  /** Level at which this tier unlocks. */
   requiredLevel: number
 }>()
-
-// ========================================
-// Constants
-// ========================================
 
 const PERCENT = 100
 
@@ -29,10 +15,6 @@ const PERCENT = 100
 const HINT_ELITE = 'Elite 4-character IDs come with the diamond crown'
 /** Hint while the elite threshold is not known. */
 const HINT_ELITE_FALLBACK = 'Higher levels unlock 4-character elite IDs'
-
-// ========================================
-// State
-// ========================================
 
 const store = usePrettyIdStore()
 const { openLevelHelp } = usePrettyIdClaimActions()

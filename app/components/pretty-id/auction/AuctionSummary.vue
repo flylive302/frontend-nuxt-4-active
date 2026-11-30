@@ -1,35 +1,27 @@
 <script setup lang="ts">
 /**
- * Top panel of an auction page: the Rare ID, then the facts for its state.
- * Upcoming: countdown to the start plus the terms (entry fee, opening bid,
- * minimum raise, keep-period). Live: countdown to the actual end, the top bid,
+ * Live: countdown to the actual end, the top bid,
  * the lowest bid that would take the lead, and the same terms; once the end has
- * passed it reads "Finalizing…" until the result is settled. Ended /
- * cancelled: the state itself.
+ * passed it reads "Finalizing…" until the result is settled.
  */
 import type { PrettyIdAuctionSnapshot } from '~/types/pretty-id-auction'
 import { formatCoins } from '~/utils/currency'
 import { prettyIdRareFontPx } from '~/utils/pretty-id-auction'
 import { formatPrettyIdDays } from '~/utils/pretty-id-format'
 
-// Config
 const props = defineProps<{
   auction: PrettyIdAuctionSnapshot
 }>()
 
-// Constants
 const RARE_ID_FONT = { max: 72, min: 36 }
 
-// Composables
 /** Live, but the end has passed: bids are refused, the result is being settled. */
 const isFinalizing = usePrettyIdAuctionFinalizing(() => props.auction)
 
-// State
 const rareIdFontSize = computed(() => `${prettyIdRareFontPx(props.auction.rare_id, RARE_ID_FONT)}px`)
 /** The standing price floor — the same figure the tab card shows. */
 const topBid = computed(() => props.auction.price_floor)
 
-/** `[label, value]` pairs under the countdown. */
 const facts = computed<Array<[string, string]>>(() => {
   const { state, entry_fee: entryFee, opening_bid: openingBid, min_raise: minRaise, keep_days: keepDays } = props.auction
   const terms: Array<[string, string]> = [

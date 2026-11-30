@@ -1,16 +1,11 @@
 <script setup lang="ts">
 /**
- * The ID search box: a text field on the row frame and a gold SEARCH button.
  * Keeps its own text (letters A–Z and digits 0–9, shown UPPERCASE as typed, at
  * most `length` long) and emits it on submit — the parent decides what a search
  * does. An empty submit clears it.
  */
 
 import { normalizeSignatureInput } from '~/utils/pretty-id-signature'
-
-// ========================================
-// Config
-// ========================================
 
 const props = defineProps<{
   /** Character count of the tier being searched. */
@@ -23,20 +18,12 @@ const emit = defineEmits<{
   submit: [value: string]
 }>()
 
-// ========================================
-// State
-// ========================================
-
 const text = ref(props.initial ?? '')
 
 // A search set from outside (cleared by a tier switch) replaces whatever was typed.
 watch(() => props.initial, (next) => {
   text.value = next ?? ''
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 function onInput(event: Event): void {
   const input = event.target as HTMLInputElement

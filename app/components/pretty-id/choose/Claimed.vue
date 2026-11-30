@@ -6,17 +6,9 @@
 import { PRETTY_ID_CATEGORY_LABEL } from '~/constants/pretty-id'
 import type { PrettyIdClaimed } from '~/types/pretty-id'
 
-// ========================================
-// Config
-// ========================================
-
 const props = defineProps<{
   claimed: PrettyIdClaimed
 }>()
-
-// ========================================
-// State
-// ========================================
 
 const { viewInMyProps } = usePrettyIdClaimActions()
 

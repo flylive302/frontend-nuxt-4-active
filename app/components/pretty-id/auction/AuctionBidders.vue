@@ -1,15 +1,9 @@
 <script setup lang="ts">
-/**
- * Bidders panel body of an auction page: the top bids, highest first, one framed
- * row each (rank, avatar, name + Signature, amount). A row opens the bidder's
- * profile when their Signature is known.
- */
 import { PRETTY_ID_AUCTION_BIDDERS_SHOWN } from '~/constants/pretty-id-auction'
 import type { PrettyIdAuctionBid } from '~/types/pretty-id-auction'
 import { formatCoins } from '~/utils/currency'
 import { prettyIdProfileRoute } from '~/utils/pretty-id-auction'
 
-// Config
 const props = defineProps<{
   /** Highest first, as the auction delivers them. */
   bids: PrettyIdAuctionBid[]
@@ -17,13 +11,10 @@ const props = defineProps<{
   ended?: boolean
 }>()
 
-// Constants
 const AVATAR_SIZE = 34
 
-// State
 const shown = computed(() => props.bids.slice(0, PRETTY_ID_AUCTION_BIDDERS_SHOWN))
 
-// Handlers
 function openProfile(bid: PrettyIdAuctionBid): void {
   const route = prettyIdProfileRoute(bid.user.signature)
   if (route) void navigateTo(route)
