@@ -1,16 +1,10 @@
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
 import { ref, computed, watch } from 'vue'
 import { useDebounce } from '@vueuse/core'
 import { useUserSearch } from '~/composables/user/useUserSearch'
 import { useColorClasses } from '~/composables/shared/useColorClasses'
 import type { MinimalUser } from '~/types/user/bootstrap'
 
-// ========================================
-// Props & Emits
-// ========================================
 const props = withDefaults(defineProps<{
   open?: boolean
 }>(), {
@@ -22,15 +16,9 @@ const emit = defineEmits<{
   'select': [user: MinimalUser]
 }>()
 
-// ========================================
-// Composables
-// ========================================
 const { users, loading, error, searchUsers } = useUserSearch()
 const { borderClass, gradientClass } = useColorClasses(ref('primary'))
 
-// ========================================
-// State
-// ========================================
 const isOpen = computed({
   get: () => props.open,
   set: (value) => emit('update:open', value)
@@ -40,16 +28,13 @@ const searchTerm = ref('')
 const debouncedSearchTerm = useDebounce(searchTerm, 300)
 const selectedUser = ref<MinimalUser | null>(null)
 
-// ========================================
-// Types for Command Palette
-// ========================================
 type CommandItem = {
   id: number
   label: string // Searchable text (Name / Signature)
   name: string
   suffix?: string
   avatar?: { src: string }
-  user: MinimalUser // Keep ref to original search result
+  user: MinimalUser
 }
 
 type CommandGroup = {
@@ -59,15 +44,12 @@ type CommandGroup = {
   ignoreFilter: boolean
 }
 
-// ========================================
-// Computed
-// ========================================
 const commandItems = computed<CommandItem[]>(() =>
   users.value.map((u) => ({
     id: u.id,
     label: u.name || `User ${u.id}`,
     name: `ID: ${u.signature}`,
-    avatar: u.avatar ? { src: u.avatar } : undefined,  // Avatar is now string
+    avatar: u.avatar ? { src: u.avatar } : undefined,
     user: u
   }))
 )
@@ -82,9 +64,6 @@ const paletteGroups = computed<CommandGroup[]>(() => [
   }
 ])
 
-// ========================================
-// Watchers
-// ========================================
 watch(
   debouncedSearchTerm,
   (value) => {
@@ -94,7 +73,6 @@ watch(
   }
 )
 
-// Reset state when drawer opens
 watch(isOpen, (val) => {
   if (val) {
     searchTerm.value = ''
@@ -104,9 +82,6 @@ watch(isOpen, (val) => {
   }
 })
 
-// ========================================
-// Actions
-// ========================================
 function handleSelect(item: CommandItem) {
   selectedUser.value = item.user
 }
@@ -126,7 +101,6 @@ function handleConfirm() {
     description="Search by @Signature"
   >
     <template #content>
-      <!-- Search Mode -->
       <template v-if="!selectedUser">
         <UCommandPalette
           v-model:search-term="searchTerm"
@@ -168,11 +142,9 @@ function handleConfirm() {
         </UCommandPalette>
       </template>
 
-      <!-- Preview Mode (Selected) -->
       <template v-else>
         <div class="p-4 space-y-6">
           <div class="rounded-xl p-4 shadow-sm border border-white/10 bg-elevated/50 relative overflow-hidden" :class="[gradientClass]">
-            <!-- Background decoration -->
             <div class="absolute -right-6 -top-6 size-24 bg-primary/20 blur-2xl rounded-full pointer-events-none" />
             
             <div class="flex flex-col items-center text-center relative z-10">

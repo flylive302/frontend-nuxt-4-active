@@ -48,7 +48,6 @@ function badgeImageSrc(imageUrl: string): string {
   return withImageKitTransform(imageUrl, { w: 80, q: 75 })
 }
 
-// Check if the track overflows the container
 function checkOverflow() {
   if (!containerRef.value || !trackRef.value) return
   isOverflowing.value = trackRef.value.scrollWidth > containerRef.value.clientWidth

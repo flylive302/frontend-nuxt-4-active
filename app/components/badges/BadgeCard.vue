@@ -1,13 +1,7 @@
-<!-- ~/components/badges/BadgeCard.vue -->
-<!-- Displays a single badge entry from the unified catalog grid -->
 <script setup lang="ts">
 import type { Badge, BadgeStatus } from '~/types/progression/badge'
 import { withImageKitTransform } from '~/utils/imagekit'
 import { formatBadgeExpiryLabel, badgeExpiryColorClass } from '~/utils/badgeExpiry'
-
-// ========================================
-// Props + Emits
-// ========================================
 
 defineOptions({ name: 'BadgeCard' })
 
@@ -25,10 +19,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   select: [badgeId: number]
 }>()
-
-// ========================================
-// Computed
-// ========================================
 
 const displayImageUrl = computed(() =>
   withImageKitTransform(props.badge.image_url, { w: 128, q: 75 }),
@@ -66,7 +56,6 @@ function handleClick() {
       :aria-disabled="isLocked || isExpired ? 'true' : undefined"
       @click="handleClick"
     >
-      <!-- Lock overlay -->
       <div
         v-if="isLocked"
         class="absolute inset-0 flex items-center justify-center bg-muted/30 rounded-lg"
@@ -74,7 +63,6 @@ function handleClick() {
         <UIcon name="i-lucide-lock" class="size-8 text-muted" />
       </div>
 
-      <!-- Selected indicator -->
       <div
         v-if="selected"
         class="absolute top-1.5 left-1.5 size-4 bg-primary-500 rounded-full flex items-center justify-center"
@@ -82,7 +70,6 @@ function handleClick() {
         <UIcon name="i-lucide-check" class="size-3 text-white" />
       </div>
 
-      <!-- Badge Image -->
       <BadgeVisual
         :image-url="displayImageUrl"
         :asset-url="badge.asset_url"
@@ -90,7 +77,6 @@ function handleClick() {
         img-class="size-16 mx-auto mb-2 object-contain"
       />
 
-      <!-- Badge Name -->
       <p class="font-semibold text-sm truncate">{{ badge.name }}</p>
 
       <!-- Expiry / permanent label (earned badges only) -->

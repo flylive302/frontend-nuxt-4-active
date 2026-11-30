@@ -1,19 +1,10 @@
-<!-- ~/components/agency/income/MembersToolbar.vue -->
 <!-- Search + sort bar for the owner/admin members list. Search emits on every
      keystroke (the caller debounces); sort direction toggles asc/desc. Local
      text is seeded from the `search` prop on mount only — the parent re-keys
      this component per cycle, so watching the prop would clobber typing. -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import { ref } from 'vue'
 import type { OwnerIncomeMemberSort, OwnerIncomeSortDirection } from '~/types/income/ownerIncome'
-
-// ========================================
-// Constants
-// ========================================
 
 const SORT_OPTIONS: { label: string, value: OwnerIncomeMemberSort }[] = [
   { label: 'Income', value: 'income' },
@@ -23,10 +14,6 @@ const SORT_OPTIONS: { label: string, value: OwnerIncomeMemberSort }[] = [
   { label: 'Gift coins', value: 'xp' },
   { label: 'Name', value: 'name' },
 ]
-
-// ========================================
-// Props / Emits
-// ========================================
 
 const props = withDefaults(defineProps<{
   search: string
@@ -43,15 +30,7 @@ const emit = defineEmits<{
   direction: [value: OwnerIncomeSortDirection]
 }>()
 
-// ========================================
-// State
-// ========================================
-
 const searchText = ref(props.search)
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleSearchInput(value: string | number): void {
   const text = String(value)

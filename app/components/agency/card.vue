@@ -1,16 +1,8 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import type { AgencyStatus } from '~/types/agency/agency'
 import { AGENCY_STATUS_CONFIG } from '~/types/agency/agency'
 import { withImageKitTransform } from '~/utils/imagekit'
 import MarqueeName from '~/components/common/marquee-name.vue'
-
-// ========================================
-// Props
-// ========================================
 
 const props = withDefaults(defineProps<{
   id: string
@@ -25,10 +17,6 @@ const props = withDefaults(defineProps<{
   avatar: undefined,
   status: 'approved',
 })
-
-// ========================================
-// Computed
-// ========================================
 
 const statusConfig = computed(() => AGENCY_STATUS_CONFIG[props.status])
 
@@ -50,7 +38,6 @@ const isApproved = computed(() => props.status === 'approved')
       isApproved ? 'border-primary hover:border-primary/80' : 'border-muted opacity-75'
     ]"
   >
-    <!-- Logo -->
     <div class="relative">
       <NuxtImg 
         :src="avatarSrc" 
@@ -58,7 +45,6 @@ const isApproved = computed(() => props.status === 'approved')
         class="aspect-square object-cover w-full"
       />
       
-      <!-- Status Badge (for non-approved) -->
       <div
         v-if="!isApproved"
         class="absolute top-2 right-2 px-2 py-0.5 rounded text-xs font-semibold"
@@ -72,7 +58,6 @@ const isApproved = computed(() => props.status === 'approved')
       </div>
     </div>
     
-    <!-- Info -->
     <div class="p-2 bg-gradient-to-br from-transparent to-primary/40">
       <!-- Name + public agency number. `min-w-0` is load-bearing: a flex item
            defaults to `min-width: auto` and would grow to fit the name, so

@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Reusable "Invite to Agency" button.
- *
  * INTENT (click) → GATE/EXECUTE (useAgencyInviteActions) → REACT (toasts, raised
  * inside the composable).
  *
@@ -11,10 +9,6 @@
  */
 
 defineOptions({ name: 'AgencyInviteButton' })
-
-// ========================================
-// Props
-// ========================================
 
 const props = withDefaults(defineProps<{
   /** User to invite into the viewer's agency. */
@@ -35,18 +29,10 @@ const props = withDefaults(defineProps<{
   variant: 'subtle',
 })
 
-// ========================================
-// Composables
-// ========================================
-
 const { canInvite, isSending, hasInvited, ensureAgencyContext, invite } = useAgencyInviteActions(
   () => props.userId,
   () => props.agencyId,
 )
-
-// ========================================
-// Lifecycle
-// ========================================
 
 onMounted(ensureAgencyContext)
 </script>

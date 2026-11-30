@@ -1,18 +1,9 @@
-<!-- ~/components/agency/income/RunSelector.vue -->
 <!-- Trigger button + mobile sheet for picking a run out of the overview's
      grouped run list (grouped by agency, newest run first per group). -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import { computed, ref } from 'vue'
 import type { OverviewAgencyGroup, OverviewRun } from '~/types/income/income'
 import { toStatusBadgeColor } from '~/utils/incomeFormat'
-
-// ========================================
-// Props / Emits
-// ========================================
 
 const props = defineProps<{
   groups: OverviewAgencyGroup[]
@@ -24,15 +15,7 @@ const emit = defineEmits<{
   'update:modelValue': [runId: number]
 }>()
 
-// ========================================
-// State
-// ========================================
-
 const open = ref(false)
-
-// ========================================
-// Computed
-// ========================================
 
 const selectedRun = computed<OverviewRun | null>(() => {
   for (const group of props.groups) {
@@ -41,10 +24,6 @@ const selectedRun = computed<OverviewRun | null>(() => {
   }
   return null
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 function selectRun(runId: number): void {
   emit('update:modelValue', runId)
@@ -57,7 +36,6 @@ function openSelector(): void {
 </script>
 
 <template>
-  <!-- Loading State -->
   <USkeleton v-if="loading" class="h-12 w-full rounded-lg" />
 
   <template v-else-if="groups.length > 0">

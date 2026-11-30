@@ -1,17 +1,7 @@
-<!-- ~/components/agency/income/IncomeHero.vue -->
-<!-- Big exact income figure for a run: earned minus exchanged minus deducted.
-     May be negative — the exact formatter keeps the leading minus. -->
+<!-- May be negative — the exact formatter keeps the leading minus. -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import type { IncomeTotals } from '~/types/income/income'
 import { formatDiamondsExact } from '~/utils/incomeFormat'
-
-// ========================================
-// Props
-// ========================================
 
 withDefaults(defineProps<{
   totals: IncomeTotals

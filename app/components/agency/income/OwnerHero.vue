@@ -1,18 +1,9 @@
-<!-- ~/components/agency/income/OwnerHero.vue -->
 <!-- Owner-block hero for the owner cycle view: shared IncomeHero big figure,
      the totals breakdown, then an Owner cut / Own hosting split of Earned
      (the two pieces Earned is made of for the owner). -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import type { OwnerIncomeOwnerTotals } from '~/types/income/ownerIncome'
 import { formatDiamondsExact, formatGiftCoinsExact } from '~/utils/incomeFormat'
-
-// ========================================
-// Props
-// ========================================
 
 defineProps<{
   totals: OwnerIncomeOwnerTotals

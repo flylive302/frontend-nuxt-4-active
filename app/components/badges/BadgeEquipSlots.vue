@@ -1,15 +1,9 @@
-<!-- ~/components/badges/BadgeEquipSlots.vue -->
-<!-- Equip-slot row: renders N slot cards above the badge grid. -->
 <!-- Selection state is owned by the parent page (transient UI coordination). -->
 <!-- Drag-and-drop is client-only (VueDraggable wrapped in <ClientOnly>).  -->
 <script setup lang="ts">
 import { VueDraggable, type DraggableEvent } from 'vue-draggable-plus'
 import type { EquippedBadge } from '~/types/progression/badge'
 import { withImageKitTransform } from '~/utils/imagekit'
-
-// ========================================
-// Props + Emits
-// ========================================
 
 defineOptions({ name: 'BadgeEquipSlots' })
 
@@ -27,15 +21,9 @@ const emit = defineEmits<{
   reorderSlots: [fromSlot: number, toSlot: number]
 }>()
 
-// ========================================
-// Store
-// ========================================
-
 const store = useBadgesStore()
 
-// ========================================
 // Slots model (synced from store; VueDraggable v-model)
-// ========================================
 
 const slotsModel = ref<Array<EquippedBadge | null>>([])
 
@@ -52,10 +40,6 @@ watch(
   { immediate: true, flush: 'sync' },
 )
 
-// ========================================
-// Computed
-// ========================================
-
 const selectedBadge = computed<EquippedBadge | null>(() => {
   if (props.selectedSlot === null) return null
   return slotsModel.value[props.selectedSlot - 1] ?? null
@@ -68,10 +52,6 @@ const showEquipButton = computed(
 const showUnequipButton = computed(
   () => props.selectedSlot !== null && selectedBadge.value !== null,
 )
-
-// ========================================
-// Drag event handlers
-// ========================================
 
 // Fires when a badge is dragged from the grid and dropped onto this list.
 // e.data is the CatalogBadgeEntry from the grid (cross-list, so type differs from slotsModel).
@@ -95,10 +75,6 @@ function onSlotsUpdate(e: DraggableEvent): void {
   emit('reorderSlots', fromSlot, toSlot)
 }
 
-// ========================================
-// Helpers
-// ========================================
-
 function slotImageUrl(imageUrl: string | null | undefined): string {
   if (!imageUrl) return ''
   return withImageKitTransform(imageUrl, { w: 140, q: 75 })
@@ -107,7 +83,6 @@ function slotImageUrl(imageUrl: string | null | undefined): string {
 
 <template>
   <div>
-    <!-- Section header -->
     <div class="flex items-center justify-between mb-2.5">
       <p class="text-[11px] font-bold tracking-widest text-muted uppercase">
         Equipped
@@ -117,7 +92,6 @@ function slotImageUrl(imageUrl: string | null | undefined): string {
       </span>
     </div>
 
-    <!-- Slot grid -->
     <ClientOnly>
       <!-- DnD-enabled slot grid (client only; SortableJS is browser-only) -->
       <VueDraggable
@@ -203,7 +177,6 @@ function slotImageUrl(imageUrl: string | null | undefined): string {
       </template>
     </ClientOnly>
 
-    <!-- Contextual action area -->
     <div v-if="selectedSlot !== null" class="mt-3 flex flex-col items-center gap-2">
       <p
         v-if="!selectedBadge && !pendingBadgeId"

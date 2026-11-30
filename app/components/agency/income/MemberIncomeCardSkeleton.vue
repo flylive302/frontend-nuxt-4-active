@@ -1,10 +1,4 @@
-<!-- ~/components/agency/income/MemberIncomeCardSkeleton.vue -->
-<!-- Loading placeholder shaped like `count` MemberIncomeCard rows. -->
 <script setup lang="ts">
-// ========================================
-// Props
-// ========================================
-
 withDefaults(defineProps<{
   count?: number
 }>(), {

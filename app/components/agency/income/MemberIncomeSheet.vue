@@ -1,4 +1,3 @@
-<!-- ~/components/agency/income/MemberIncomeSheet.vue -->
 <!-- Bottom sheet: one agency member's figures for the open window, on the
      owner/admin Member Income page. Run mode shows a run header and reads Gift
      coins off the run; range mode has no single run (`sheet.run` is null) and
@@ -7,18 +6,10 @@
      collapsible totals reset between members. The only local state is the view
      kept on screen while the drawer animates closed. -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import { computed, ref, watch } from 'vue'
 import type { OwnerIncomeMemberSheet, OwnerIncomeSheetMember, OwnerIncomeWindowKind } from '~/types/income/ownerIncome'
 import { formatGiftCoinsExact, formatRunRange, toStatusBadgeColor } from '~/utils/incomeFormat'
 import { ownerIncomeSheetGiftCoins } from '~/utils/ownerIncomeCard'
-
-// ========================================
-// Props / Emits
-// ========================================
 
 const props = defineProps<{
   open: boolean
@@ -34,10 +25,6 @@ const emit = defineEmits<{
   close: []
   retry: []
 }>()
-
-// ========================================
-// State
-// ========================================
 
 interface SheetView {
   member: OwnerIncomeSheetMember | null
@@ -58,10 +45,6 @@ watch(
   },
   { immediate: true }
 )
-
-// ========================================
-// Computed
-// ========================================
 
 const shown = computed<SheetView>(() =>
   props.open
@@ -92,10 +75,6 @@ const giftCoins = computed(() =>
   )
 )
 
-// ========================================
-// Handlers
-// ========================================
-
 function onUpdateOpen(value: boolean): void {
   if (!value) emit('close')
 }
@@ -105,7 +84,6 @@ function onUpdateOpen(value: boolean): void {
   <UDrawer :open="open" :title="drawerTitle" :description="drawerDescription" @update:open="onUpdateOpen">
     <template #content>
       <div class="px-3 py-3 space-y-4 max-h-[85vh] overflow-y-auto">
-        <!-- Member Header -->
         <div v-if="shownMember" class="flex items-center gap-2">
           <UAvatar :src="shownMember.avatar_url ?? undefined" :alt="shownMember.name" :text="fallbackInitial" size="sm" />
           <div class="min-w-0">
@@ -117,7 +95,6 @@ function onUpdateOpen(value: boolean): void {
           </div>
         </div>
 
-        <!-- Loaded Sheet -->
         <template v-if="shownSheet">
           <template v-if="shownSheet.run">
             <div class="flex items-center justify-between gap-2">
@@ -148,7 +125,6 @@ function onUpdateOpen(value: boolean): void {
           </div>
         </template>
 
-        <!-- Loading -->
         <div v-else-if="shown.loading" class="space-y-4">
           <div class="py-4 space-y-2 flex flex-col items-center">
             <USkeleton class="h-3 w-16 rounded" />
@@ -167,7 +143,6 @@ function onUpdateOpen(value: boolean): void {
           </div>
         </div>
 
-        <!-- Error -->
         <div v-else-if="shown.error" class="text-center py-6 bg-elevated rounded-lg space-y-1">
           <p class="text-sm text-muted">{{ errorCopy }}</p>
           <p class="text-xs text-muted">{{ shown.error }}</p>

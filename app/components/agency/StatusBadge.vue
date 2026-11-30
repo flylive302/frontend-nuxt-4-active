@@ -1,22 +1,10 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import type { AgencyStatus } from '~/types/agency/agency'
 import { AGENCY_STATUS_CONFIG } from '~/types/agency/agency'
-
-// ========================================
-// Props
-// ========================================
 
 const props = defineProps<{
   status: AgencyStatus
 }>()
-
-// ========================================
-// Computed
-// ========================================
 
 const config = computed(() => AGENCY_STATUS_CONFIG[props.status])
 </script>

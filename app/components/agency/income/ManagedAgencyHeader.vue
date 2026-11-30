@@ -1,16 +1,7 @@
-<!-- ~/components/agency/income/ManagedAgencyHeader.vue -->
 <!-- Compact identity row for the agency an owner/admin manages: avatar, id,
      and name. Sits at the top of the owner income page. -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import type { IncomeAgency } from '~/types/income/income'
-
-// ========================================
-// Props
-// ========================================
 
 defineProps<{
   agency: IncomeAgency

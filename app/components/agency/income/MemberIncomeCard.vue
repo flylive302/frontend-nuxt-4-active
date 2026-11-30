@@ -1,22 +1,13 @@
-<!-- ~/components/agency/income/MemberIncomeCard.vue -->
 <!-- One roster row: avatar/name/signature, income figure, earned/exchanged/
      deducted breakdown, then Gift coins. In run mode the line is prefixed with
      the tier, or "No run" when the member has no run this cycle, and only a
      row with a run is tappable. In range mode there is no single run, so no
      tier is shown and every row opens its sheet. -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import { computed } from 'vue'
 import type { OwnerIncomeMemberRow, OwnerIncomeWindowKind } from '~/types/income/ownerIncome'
 import { formatDiamondsExact, formatGiftCoinsExact } from '~/utils/incomeFormat'
 import { isOwnerIncomeMemberTappable } from '~/utils/ownerIncomeCard'
-
-// ========================================
-// Props / Emits
-// ========================================
 
 const props = defineProps<{
   member: OwnerIncomeMemberRow
@@ -27,16 +18,8 @@ const emit = defineEmits<{
   open: [member: OwnerIncomeMemberRow]
 }>()
 
-// ========================================
-// Computed
-// ========================================
-
 const fallbackInitial = computed(() => props.member.name.charAt(0).toUpperCase())
 const isTappable = computed(() => isOwnerIncomeMemberTappable(props.windowKind, props.member.run_id))
-
-// ========================================
-// Handlers
-// ========================================
 
 function onTap(): void {
   if (isTappable.value) emit('open', props.member)

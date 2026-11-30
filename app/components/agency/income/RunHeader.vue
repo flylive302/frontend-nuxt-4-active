@@ -1,17 +1,8 @@
-<!-- ~/components/agency/income/RunHeader.vue -->
 <!-- Run detail header: date range, status badge, and the run's agency
      (always shown — a run always belongs to exactly one agency). -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import type { RunDetail } from '~/types/income/income'
 import { formatRunRange, toStatusBadgeColor } from '~/utils/incomeFormat'
-
-// ========================================
-// Props
-// ========================================
 
 defineProps<{
   run: RunDetail

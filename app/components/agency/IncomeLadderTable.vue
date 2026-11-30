@@ -1,26 +1,11 @@
-<!-- ~/components/agency/IncomeLadderTable.vue -->
-<!-- Full milestone ladder for the active run: one row per tier with a
-     crossed / active / locked progress bar and the diamond reward. -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { LadderTier } from '~/types/income/income'
 import { formatGiftCoinsExact } from '~/utils/incomeFormat'
 
-// ========================================
-// Options
-// ========================================
-
 defineOptions({ name: 'IncomeLadderTable' })
 
-// ========================================
-// Store
-// ========================================
-
 const incomeStore = useIncomeStore()
-
-// ========================================
-// Computed
-// ========================================
 
 const ladder = computed<LadderTier[]>(() => incomeStore.activeRun?.ladder ?? [])
 const activeProgress = computed(() => Math.round(incomeStore.activeRun?.progress_percentage ?? 0))

@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { ASSETS } from '~/constants/assets'
 /**
- * Profile Completion Wizard
- *
- * Multi-step onboarding flow with View Transition API animations.
  * INTENT layer: UI + step navigation. All business logic in useProfileCompletion().
  */
 import { CalendarDate } from '@internationalized/date'
@@ -55,7 +52,6 @@ async function handleAllowCamera() {
   cameraState.value = result === 'granted' ? 'granted' : result === 'denied' ? 'denied' : 'idle'
 }
 
-// ── Step computation ──────────────────────────────
 // Snapshot on mount — prevents steps from vanishing when a field
 // is filled mid-flow (e.g. avatar upload updates the store immediately).
 type StepId = 'consent' | 'gender' | 'dob' | 'email' | 'country' | 'phone' | 'avatar'
@@ -67,7 +63,6 @@ const stepIndex = ref(0)
 const currentStep = computed(() => steps.value[stepIndex.value])
 const isLastStep = computed(() => stepIndex.value === steps.value.length - 1)
 
-// ── Step titles ──────────────────────────────
 const stepTitles: Record<StepId, string> = {
   consent: 'Before we begin',
   gender: 'Your gender?',
@@ -78,7 +73,6 @@ const stepTitles: Record<StepId, string> = {
   avatar: 'Add a profile photo',
 }
 
-// ── View Transition navigation ──────────────────
 function transitionStep(delta: number) {
   const next = stepIndex.value + delta
   if (next < 0 || next >= steps.value.length) return
@@ -101,7 +95,6 @@ function transitionStep(delta: number) {
   }
 }
 
-// ── Per-step validation ──────────────────────────
 const stepError = ref('')
 
 const canProceed = computed(() => {
@@ -118,7 +111,6 @@ const canProceed = computed(() => {
   }
 })
 
-// ── Gender helpers ──────────────────────────────
 function selectGender(value: number) {
   formState.gender = value
   stepError.value = ''
@@ -129,7 +121,6 @@ function selectGender(value: number) {
 const otherGenders = GENDER_OPTIONS.filter(g => g.value !== GENDER_MALE && g.value !== GENDER_FEMALE)
 const showOtherGenders = ref(false)
 
-// ── DOB helpers ──────────────────────────────
 const dobString = ref('')
 
 function onDobChange(e: Event) {
@@ -144,14 +135,12 @@ function onDobChange(e: Event) {
   stepError.value = ''
 }
 
-// Max date = 18 years ago from today
 const maxDobDate = computed(() => {
   const d = new Date()
   d.setFullYear(d.getFullYear() - 18)
   return d.toISOString().split('T')[0]
 })
 
-// ── Navigation actions ──────────────────────────
 async function handleContinue() {
   if (!canProceed.value) {
     stepError.value = 'Please complete this step'
@@ -166,7 +155,6 @@ async function handleContinue() {
   }
 }
 
-// ── Lifecycle ──────────────────────────────
 onMounted(() => {
   // Snapshot which steps are needed (prevents reactive shifts mid-flow)
   const s: Step[] = []
@@ -198,7 +186,6 @@ async function onAvatarFileSelected(file: File) {
 
 <template>
   <div class="flex flex-col min-h-[80dvh] py-6 px-4 contain-[layout_style]">
-    <!-- Progress dots -->
     <div class="flex justify-center gap-2 mb-8">
       <button
         v-for="(step, i) in steps" :key="step.id"
@@ -209,7 +196,6 @@ async function onAvatarFileSelected(file: File) {
       />
     </div>
 
-    <!-- Back button -->
     <button
       v-if="stepIndex > 0"
       class="absolute top-6 left-4 size-10 flex items-center justify-center rounded-full bg-neutral-800 border border-neutral-700 text-neutral-300 transition-transform active:scale-90"
@@ -219,7 +205,6 @@ async function onAvatarFileSelected(file: File) {
       <UIcon name="i-lucide-arrow-left" class="size-5" />
     </button>
 
-    <!-- Error banner -->
     <UAlert
       v-if="generalError"
       :description="generalError"
@@ -232,7 +217,6 @@ async function onAvatarFileSelected(file: File) {
     <!-- Step content (view-transition target) -->
     <div v-if="currentStep" class="wizard-content flex-1 flex flex-col items-center">
 
-      <!-- ═══ Consent Step ═══ -->
       <template v-if="currentStep.id === 'consent'">
         <h1 class="text-2xl font-bold text-neutral-50 text-center mb-2">{{ stepTitles.consent }}</h1>
         <p class="text-sm text-neutral-400 text-center mb-8">Please review and accept our agreements to continue</p>
@@ -310,7 +294,6 @@ async function onAvatarFileSelected(file: File) {
         </div>
       </template>
 
-      <!-- ═══ Gender Step ═══ -->
       <template v-if="currentStep.id === 'gender'">
         <h1 class="text-2xl font-bold text-neutral-50 text-center mb-2">{{ stepTitles.gender }}</h1>
 
@@ -334,7 +317,6 @@ async function onAvatarFileSelected(file: File) {
           </button>
         </div>
 
-        <!-- Other options -->
         <button class="flex items-center gap-1 mt-4 text-xs text-neutral-400 cursor-pointer" @click="showOtherGenders = !showOtherGenders">
           <span>More options</span>
           <UIcon
@@ -355,7 +337,6 @@ async function onAvatarFileSelected(file: File) {
         </div>
       </template>
 
-      <!-- ═══ Date of Birth Step ═══ -->
       <template v-else-if="currentStep.id === 'dob'">
         <h1 class="text-2xl font-bold text-neutral-50 text-center mb-2">{{ stepTitles.dob }}</h1>
         <p class="text-sm text-neutral-400 text-center mb-8">You must be at least 18 years old</p>
@@ -373,7 +354,6 @@ async function onAvatarFileSelected(file: File) {
         </div>
       </template>
 
-      <!-- ═══ Email Step ═══ -->
       <template v-else-if="currentStep.id === 'email'">
         <h1 class="text-2xl font-bold text-neutral-50 text-center mb-2">{{ stepTitles.email }}</h1>
         <p class="text-sm text-neutral-400 text-center mb-8">We'll use this to keep your account secure</p>
@@ -390,7 +370,7 @@ async function onAvatarFileSelected(file: File) {
         />
       </template>
 
-      <!-- ═══ Country Step (residence — independent of phone) ═══ -->
+      <!-- Country Step (residence — independent of phone) -->
       <template v-else-if="currentStep.id === 'country'">
         <h1 class="text-2xl font-bold text-neutral-50 text-center mb-2">{{ stepTitles.country }}</h1>
         <p class="text-sm text-neutral-400 text-center mb-8">Select your country of residence</p>
@@ -404,7 +384,7 @@ async function onAvatarFileSelected(file: File) {
         </div>
       </template>
 
-      <!-- ═══ Phone Step (independent number + own dial code) ═══ -->
+      <!-- Phone Step (independent number + own dial code) -->
       <template v-else-if="currentStep.id === 'phone'">
         <h1 class="text-2xl font-bold text-neutral-50 text-center mb-2">{{ stepTitles.phone }}</h1>
         <p class="text-sm text-neutral-400 text-center mb-8">Choose any dial code and enter your number</p>
@@ -419,7 +399,6 @@ async function onAvatarFileSelected(file: File) {
         </div>
       </template>
 
-      <!-- ═══ Avatar Step ═══ -->
       <template v-else-if="currentStep.id === 'avatar'">
         <h1 class="text-2xl font-bold text-neutral-50 text-center mb-2">{{ stepTitles.avatar }}</h1>
         <p class="text-sm text-neutral-400 text-center mb-8">Show the world who you are</p>
@@ -436,7 +415,6 @@ async function onAvatarFileSelected(file: File) {
         </div>
       </template>
 
-      <!-- Step error -->
       <p v-if="stepError" class="mt-3 text-sm text-error-400 text-center">{{ stepError }}</p>
     </div>
 
@@ -473,12 +451,11 @@ async function onAvatarFileSelected(file: File) {
  * animations, color-mix(), complex transitions, vendor pseudo-elements
  */
 
-/* ── Entry animation ───────────────────────────── */
 .wizard-content {
   animation: fadeUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ── Progress dots — width animation + glow ────── */
+/* Progress dots — width animation + glow */
 .dot {
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -493,7 +470,7 @@ async function onAvatarFileSelected(file: File) {
   background: var(--ui-color-primary-400);
 }
 
-/* ── Gender cards — multi-property transition + color-mix ── */
+/* Gender cards — multi-property transition + color-mix */
 .gender-card {
   position: relative;
   display: flex;
@@ -548,7 +525,7 @@ async function onAvatarFileSelected(file: File) {
   transform: scale(1.05);
 }
 
-/* ── Other genders — entry animation + color-mix ── */
+/* Other genders — entry animation + color-mix */
 .other-genders {
   animation: fadeUp 0.25s ease;
 }
@@ -563,7 +540,7 @@ async function onAvatarFileSelected(file: File) {
   color: var(--ui-color-primary-200);
 }
 
-/* ── DOB native input — vendor pseudo + focus state ── */
+/* DOB native input — vendor pseudo + focus state */
 .dob-wrapper {
   transition: border-color 0.2s ease;
 
@@ -582,13 +559,11 @@ async function onAvatarFileSelected(file: File) {
   }
 }
 
-/* ── Keyframes ─────────────────────────────────── */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(0.75rem); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Reduced motion ────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .wizard-content { animation: none; }
   .gender-card, .dot, .other-gender-btn { transition-duration: 0.01s; }

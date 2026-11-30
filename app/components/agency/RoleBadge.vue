@@ -1,22 +1,10 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
-
 import type { AgencyMemberRole } from '~/types/agency/agency'
 import { AGENCY_ROLE_CONFIG } from '~/types/agency/agency'
-
-// ========================================
-// Props
-// ========================================
 
 const props = defineProps<{
   role: AgencyMemberRole
 }>()
-
-// ========================================
-// Computed
-// ========================================
 
 const config = computed(() => AGENCY_ROLE_CONFIG[props.role])
 </script>

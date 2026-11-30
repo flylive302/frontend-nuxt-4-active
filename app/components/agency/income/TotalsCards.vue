@@ -1,22 +1,9 @@
-<!-- ~/components/agency/income/TotalsCards.vue -->
-<!-- Earned / Exchanged / Deducted breakdown. When `collapsible` (default),
-     Exchanged and Deducted expand to a list of their contributing
-     transactions. When not collapsible, every row is a plain static figure
-     (used by the owner/member cycle heroes, which have no transaction list).
-     `earnedSplit` adds an Own hosting / Owner cut line under Earned, shown only
-     when the owner cut is non-zero. -->
+<!-- When not collapsible, every row is a plain static figure
+     (used by the owner/member cycle heroes, which have no transaction list). -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import { ref } from 'vue'
 import type { EarnedSplit, IncomeTotals, RunDeduction, RunExchange } from '~/types/income/income'
 import { formatDiamondsExact, formatRunDate } from '~/utils/incomeFormat'
-
-// ========================================
-// Props
-// ========================================
 
 withDefaults(defineProps<{
   totals: IncomeTotals
@@ -31,17 +18,12 @@ withDefaults(defineProps<{
   collapsible: true,
 })
 
-// ========================================
-// State
-// ========================================
-
 const exchangedOpen = ref(false)
 const deductedOpen = ref(false)
 </script>
 
 <template>
   <div class="space-y-2">
-    <!-- Earned -->
     <div class="bg-linear-to-bl to-neutral-950 border border-neutral-700 rounded-lg p-3">
       <div class="flex items-center justify-between">
         <span class="text-sm font-semibold text-muted">Earned</span>
@@ -69,7 +51,6 @@ const deductedOpen = ref(false)
       </div>
     </div>
 
-    <!-- Exchanged -->
     <div v-if="collapsible" class="bg-linear-to-bl to-neutral-950 border border-neutral-700 rounded-lg p-3">
       <button
         type="button"
@@ -117,7 +98,6 @@ const deductedOpen = ref(false)
       </span>
     </div>
 
-    <!-- Deducted -->
     <div v-if="collapsible" class="bg-linear-to-bl to-neutral-950 border border-neutral-700 rounded-lg p-3">
       <button
         type="button"

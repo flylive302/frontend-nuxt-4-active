@@ -1,11 +1,4 @@
-<!-- ~/components/agency/income/UnclaimedBanner.vue -->
-<!-- Attention banner surfaced when one or more past runs still hold unclaimed
-     rewards. Renders nothing when there is nothing to claim. -->
 <script setup lang="ts">
-// ========================================
-// Props
-// ========================================
-
 defineProps<{
   count: number
 }>()

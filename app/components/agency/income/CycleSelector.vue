@@ -1,13 +1,8 @@
-<!-- ~/components/agency/income/CycleSelector.vue -->
 <!-- Trigger button + mobile sheet for picking a reporting window: either a
      global cycle (Run N) out of the owner/admin overview's cycle list
      (newest first, never re-sorted), or — when ranges are enabled — a custom
      UTC date range. Auto-imported as AgencyIncomeCycleSelector. -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import { computed, ref, watch } from 'vue'
 import type {
   OwnerIncomeCycle,
@@ -15,10 +10,6 @@ import type {
   OwnerIncomeWindowSelection,
 } from '~/types/income/ownerIncome'
 import { checkOwnerIncomeRange, defaultOwnerIncomeRange, ownerIncomeDayLabel } from '~/utils/ownerIncomeWindow'
-
-// ========================================
-// Props / Emits
-// ========================================
 
 const props = defineProps<{
   cycles: OwnerIncomeCycle[]
@@ -34,18 +25,10 @@ const emit = defineEmits<{
   select: [selection: OwnerIncomeWindowSelection]
 }>()
 
-// ========================================
-// State
-// ========================================
-
 const open = ref(false)
 const showRangePicker = ref(false)
 const from = ref('')
 const to = ref('')
-
-// ========================================
-// Computed
-// ========================================
 
 const showCustomDatesEntry = computed(() => props.rangesEnabled && props.rangeLimits !== null)
 
@@ -62,10 +45,6 @@ const limitsHelpText = computed(() => {
   if (limits === null) return null
   return `Up to ${limits.max_span_days} days, from ${ownerIncomeDayLabel(limits.min_day)} to ${ownerIncomeDayLabel(limits.max_day)}`
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 function seedRangeInputs(): void {
   if (props.selection?.kind === 'range') {
@@ -114,7 +93,6 @@ watch(open, (value) => {
 </script>
 
 <template>
-  <!-- Loading State -->
   <USkeleton v-if="loading" class="h-12 w-full rounded-lg" />
 
   <template v-else-if="cycles.length > 0 || showCustomDatesEntry">
@@ -141,7 +119,6 @@ watch(open, (value) => {
     >
       <template #content>
         <div class="px-3 py-3 space-y-2 max-h-[80vh] overflow-y-auto">
-          <!-- Run list + Custom dates entry -->
           <template v-if="!showRangePicker">
             <button
               v-if="showCustomDatesEntry"
@@ -169,7 +146,6 @@ watch(open, (value) => {
             </button>
           </template>
 
-          <!-- Custom date range picker -->
           <div v-else class="space-y-3">
             <button type="button" class="text-xs text-muted flex items-center gap-1" @click="backToList">
               <UIcon name="i-lucide-chevron-left" class="size-3.5" />

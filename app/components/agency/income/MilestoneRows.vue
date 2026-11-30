@@ -1,19 +1,9 @@
-<!-- ~/components/agency/income/MilestoneRows.vue -->
-<!-- One row per crossed milestone: tier, required Gift coins, crossed date,
-     member diamond reward, and claim state. A range spans several runs and
+<!-- A range spans several runs and
      tiers repeat across them, so rows are keyed on run + tier, not tier. -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import type { OwnerIncomeSheetMilestone } from '~/types/income/ownerIncome'
 import { formatDiamondsExact, formatGiftCoinsExact, formatRunDate } from '~/utils/incomeFormat'
 import { ownerIncomeMilestoneKey } from '~/utils/ownerIncomeCard'
-
-// ========================================
-// Props
-// ========================================
 
 defineProps<{
   milestones: OwnerIncomeSheetMilestone[]

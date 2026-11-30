@@ -1,22 +1,8 @@
-<!-- ~/components/agency/income/LifetimeStrip.vue -->
-<!-- Pinned lifetime summary: total income, completed runs, current agency. -->
 <script setup lang="ts">
-// ========================================
-// Imports
-// ========================================
-
 import type { IncomeAgency, IncomeOverview } from '~/types/income/income'
 import { formatDiamondsExact } from '~/utils/incomeFormat'
 
-// ========================================
-// Types
-// ========================================
-
 type Lifetime = IncomeOverview['lifetime']
-
-// ========================================
-// Props
-// ========================================
 
 defineProps<{
   lifetime: Lifetime | null
@@ -27,7 +13,6 @@ defineProps<{
 
 <template>
   <div class="bg-linear-to-bl to-neutral-950 border border-neutral-700 rounded-lg p-3">
-    <!-- Loading State -->
     <div v-if="loading" class="space-y-3">
       <div class="grid grid-cols-2 gap-2">
         <USkeleton class="h-16 rounded-lg" />
@@ -36,7 +21,6 @@ defineProps<{
       <USkeleton class="h-10 rounded-lg" />
     </div>
 
-    <!-- Summary -->
     <div v-else class="space-y-3">
       <div class="grid grid-cols-2 gap-2">
         <div class="text-center">
