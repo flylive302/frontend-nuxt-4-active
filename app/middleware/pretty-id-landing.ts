@@ -1,7 +1,3 @@
-// ========================================
-// Pretty ID Landing Redirect
-// ========================================
-//
 // GATE (routing). `/pretty-id` is entry-only: it sends the user to the tab the
 // event opens on — Rare Auction while the auction is live, else Choose ID.
 // Runs after `pretty-id-enabled`, which already waited for bootstrap to settle.

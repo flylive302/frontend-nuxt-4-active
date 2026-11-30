@@ -34,7 +34,6 @@ export default defineNuxtRouteMiddleware((to, from) => {
   const homeToProfile = to.path === PROFILE_PATH && from.path === HOME_PATH
   const profileToHome = to.path === HOME_PATH && from.path === PROFILE_PATH
 
-  // Avatar morph only on the home⇄profile pair (both endpoints carry an anchor).
   if (homeToProfile || profileToHome) {
     root.dataset.profileAvatar = ''
   } else {

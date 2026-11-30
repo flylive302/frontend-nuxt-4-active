@@ -1,7 +1,3 @@
-// ========================================
-// Pretty ID Rare Auction Gate
-// ========================================
-//
 // GATE. Auction-only routes 404 unless the event AND its own
 // `pretty_id.auction_enabled` switch are on (`prettyIdAuctionEnabled`).
 // Same bounded wait-for-bootstrap as pretty-id-enabled; failed / timed-out

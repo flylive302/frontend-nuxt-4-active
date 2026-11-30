@@ -1,10 +1,7 @@
-// ========================================
-// Inbox Events (DM / thread / official)
-// ========================================
 // Handles dm.message.received, dm.message.unsent, dm.thread.request,
 // dm.thread.accepted, official.message.received socket events — the MSAB
-// pass-through relay of the former Reverb-only Inbox events
-// (dm-realtime-platform/02). REACT-only: store mutation + toast, no
+// pass-through relay of the former Reverb-only Inbox events.
+// REACT-only: store mutation + toast, no
 // business logic, no API calls. Realtime Hints per ADR 0021 — the store
 // stays best-effort/at-most-once; truth is still reconciled via REST
 // (see useInboxReconcile). Do NOT call reconcileInbox from here.
@@ -22,7 +19,6 @@ import type {
 } from '~/types/room/socket-events'
 
 /**
- * Composable to register inbox-related socket event handlers.
  * Captures store/toast dependencies during setup() phase.
  */
 export function useInboxEvents() {
@@ -33,7 +29,7 @@ export function useInboxEvents() {
     socket.on('dm.message.received', (payload: DmMessageReceivedPayload) => {
       const tid = String(payload.threadId)
       // Normalize IDs to strings (backend sends integers, FE routes use strings).
-      // `kind` passes through as-is (dm-messenger-v2): media/voice must keep
+      // `kind` passes through as-is: media/voice must keep
       // their kind so bubbles render payloads instead of raw JSON; an unknown
       // future kind flows to the bubble's stale-OTA placeholder. `media`/`voice`
       // carry the structured payload — dropping them here would push the bubble

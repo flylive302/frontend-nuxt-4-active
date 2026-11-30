@@ -1,7 +1,3 @@
-// ========================================
-// CP Event Gate
-// ========================================
-//
 // GATE. CP Event pages 404 while the server's `cp.enabled` flag is off.
 //
 // Cold deep link: route middleware runs before `/bootstrap` has answered, so

@@ -1,7 +1,3 @@
-// ========================================
-// Economy Events
-// ========================================
-
 import { ref } from 'vue'
 import type { Socket } from 'socket.io-client'
 import type {
@@ -12,15 +8,9 @@ import type {
 import { createFrameCoalescer } from '~/utils/frame-batcher'
 
 
-/**
- * Reactive signal for coin request status changes.
- * Components watching this ref will react when a request's status
- * is updated in real-time (approved/rejected).
- */
 export const lastCoinRequestUpdate = ref<CoinRequestStatusChangedPayload | null>(null)
 
 /**
- * Composable to register economy-related socket event handlers.
  * Captures store, action, and toast dependencies during setup() phase.
  */
 export function useEconomyEvents() {
@@ -38,7 +28,7 @@ export function useEconomyEvents() {
       latestBalance = null
       if (!payload) return
 
-      // gift-authority-tick-fanout ticket 13: a push carrying `seq` (i.e. the
+      // a push carrying `seq` (i.e. the
       // connection advertised `ackBalance`) goes through the sequence-guarded
       // setter so an out-of-order push can never move the balance backwards.
       // No `seq` ⇒ legacy path, unchanged.
@@ -64,7 +54,7 @@ export function useEconomyEvents() {
     })
 
     socket.on('balance.updated', (payload: BalanceUpdatedPayload) => {
-      // "Latest wins within a frame, but only if newer" (ticket 13): if a
+      // "Latest wins within a frame, but only if newer": if a
       // lower-`seq` payload lands after a higher-`seq` one inside the SAME
       // frame, keep the higher one — otherwise the frame coalescer would
       // hand the stale one to `applyBalance`, which drops it, losing the

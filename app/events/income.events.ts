@@ -1,6 +1,4 @@
-// ========================================
 // Income Events (REACT — socket → store)
-// ========================================
 
 import type { Socket } from 'socket.io-client'
 import type {
@@ -9,13 +7,10 @@ import type {
 } from '~/types/room/socket-events'
 
 /**
- * Register agency-XP run socket handlers: live progress + member milestone
- * crossings. Socket → store mutation only.
- *
  * Celebration modals are no longer fired here — they are page-gated on
- * /agency/my-income via useMilestoneDrain (level-up-celebrations, ticket 05).
+ * /agency/my-income via useMilestoneDrain.
  * The former `agency_milestone.member_crossed` (owner-view modal) handler was
- * dropped with that ticket: the owner-view crossing has no modal, and the
+ * dropped: the owner-view crossing has no modal, and the
  * event carried no store mutation, so its listener is gone entirely.
  */
 export function useIncomeEvents() {

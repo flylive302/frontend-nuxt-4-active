@@ -1,7 +1,3 @@
-// ========================================
-// CP Events (CP event)
-// ========================================
-
 import type { Socket } from 'socket.io-client'
 import type {
   CpPairBoundPayload,

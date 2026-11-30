@@ -1,14 +1,9 @@
-// ========================================
-// VIP Events
-// ========================================
-
 import type { Socket } from 'socket.io-client'
 import type { VipGiftedPayload, VipUpdatedPayload } from '~/types/vip/vip-level'
 import { vipCongratsEvent } from '~/utils/vip-congrats-event'
 
 
 /**
- * Composable to register VIP-related socket event handlers.
  * Captures store and toast dependencies during setup() phase.
  */
 export function useVipEvents() {
@@ -27,7 +22,6 @@ export function useVipEvents() {
         vip_expires_at: payload.vip_expires_at,
       })
 
-      // Fire congrats event if level increased
       if (payload.vip_level > previousLevel) {
         vipCongratsEvent.emit(payload.vip_level)
       }

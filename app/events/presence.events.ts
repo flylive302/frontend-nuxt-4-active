@@ -1,6 +1,3 @@
-// ========================================
-// Presence Events (dm-realtime-platform/07)
-// ========================================
 // Handles the `presence.update` MSAB push event — REACT-only: store
 // mutation, no business logic, no API calls. Delivery is already scoped
 // server-side to subscribed sockets (presence:user:{id} rooms), so no

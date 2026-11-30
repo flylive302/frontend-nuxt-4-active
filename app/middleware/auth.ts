@@ -1,6 +1,3 @@
-// ========================================
-// Auth Middleware
-// ========================================
 import { Capacitor } from '@capacitor/core'
 
 /**
@@ -16,7 +13,6 @@ import { Capacitor } from '@capacitor/core'
 export default defineNuxtRouteMiddleware(async () => {
   const authStore = useAuthStore()
 
-  // Check for token — user data is hydrated by bootstrap plugin
   if (!authStore.token) {
     // `/welcome` is a web-only marketing page served outside this SPA (hence the
     // external hard-nav). The native bundle has no such page, so a hard-nav there

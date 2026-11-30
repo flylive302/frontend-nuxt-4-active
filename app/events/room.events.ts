@@ -1,7 +1,3 @@
-// ========================================
-// Room Events
-// ========================================
-
 import type { Socket } from 'socket.io-client'
 import type {
   RoomParticipantCountPayload,
@@ -10,7 +6,6 @@ import type {
 
 
 /**
- * Composable to register room-level socket event handlers.
  * Captures store dependencies during setup() phase.
  */
 export function useRoomEvents() {
@@ -19,7 +14,6 @@ export function useRoomEvents() {
 
   return function registerRoomEvents(socket: Socket): void {
     socket.on('room.participant_count', (payload: RoomParticipantCountPayload) => {
-      // Update room store participant count if in a room
       if (roomStore.currentRoom) {
         roomStore.updateParticipantCount(payload.count)
       }

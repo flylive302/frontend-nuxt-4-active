@@ -1,7 +1,3 @@
-// ========================================
-// Blocked Wall (global) — account-bans 03
-// ========================================
-//
 // GATE. While a block is stored (`authStore.blockInfo`, persisted), every
 // navigation lands on /blocked — including the first one after a kill +
 // relaunch, before any API call has had a chance to come back blocked again.

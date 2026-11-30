@@ -1,6 +1,4 @@
-// ========================================
 // Slide Overlay Events (REACT)
-// ========================================
 // socket.on('slide:play') → store mutation. Registered globally via the event
 // registry (bound on socket connect in useAudioSocket), NOT in
 // useRoomEventHandlers — so app-scope slides reach users who are in no room.
@@ -22,7 +20,7 @@ function formatLuckyMultiplier(multiplier: number): string {
 }
 
 /**
- * Chat lucky-win announcement bubble (lucky-burst-draw ticket 10) — synthesized
+ * Chat lucky-win announcement bubble — synthesized
  * locally off the room-wide `slide:play` broadcast every client already
  * receives. The `lucky` block's mere presence means the win crossed the
  * server-side slide-binding threshold (only slide-bound tiers emit
@@ -53,7 +51,7 @@ export function useSlideEvents() {
 
   return function registerSlideEvents(socket: Socket): void {
     socket.on('slide:play', (payload: SlidePlayPayload) => {
-      // GATE — ignore malformed payloads.
+      // GATE
       if (!payload?.svgaUrl) {
         log.warn('Ignoring slide:play with no svgaUrl')
         return
@@ -65,8 +63,8 @@ export function useSlideEvents() {
       // coalesce is currently sender-scoped. See ADR 0009.
       admitPayload(payload)
 
-      // REACT — lucky-win chat bubble, everywhere the slide itself plays
-      // (HITL 2026-07-23): the slide's server-resolved scope already decides
+      // REACT — lucky-win chat bubble, everywhere the slide itself plays:
+      // the slide's server-resolved scope already decides
       // distribution (room-scope → that room's sockets, app-scope → everyone),
       // so the bubble simply follows the slide. Only slide-bound wins carry
       // the `lucky` block — sub-threshold wins never announce.

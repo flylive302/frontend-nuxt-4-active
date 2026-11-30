@@ -1,6 +1,3 @@
-// ========================================
-// Room Block Middleware
-// ========================================
 import { resolveHttpBlockedMessage } from '~/utils/socket/socketErrorMessages'
 
 /**

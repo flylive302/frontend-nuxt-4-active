@@ -1,6 +1,6 @@
 /**
- * Turns the native View Transition off per navigation on weak devices
- * (cost-and-speed-tuning/14). `nuxt.config` keeps `app.viewTransition: true`;
+ * Turns the native View Transition off per navigation on weak devices.
+ * `nuxt.config` keeps `app.viewTransition: true`;
  * Nuxt's `view-transitions.client` plugin reads `to.meta.viewTransition` in
  * `router.beforeResolve`, which runs after route middleware, so setting it to
  * `false` here skips the snapshot for that navigation only. `to.meta` is a

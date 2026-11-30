@@ -1,7 +1,3 @@
-// ========================================
-// Mission Events (Recharge Activity)
-// ========================================
-
 import { ref } from 'vue'
 import type { Socket } from 'socket.io-client'
 import type {

@@ -1,7 +1,3 @@
-// ========================================
-// Progression Events
-// ========================================
-
 import type { Socket } from 'socket.io-client'
 import type {
   BadgeEarnedPayload,
@@ -9,14 +5,10 @@ import type {
 } from '~/types/room/socket-events'
 
 /**
- * Composable to register progression-related socket event handlers.
- *
- * Celebration modals are no longer fired from here — they are page-gated
- * (level-up-celebrations epic). Level-up shows on /levels/wealth|charm via
+ * Celebration modals are no longer fired from here — they are page-gated.
+ * Level-up shows on /levels/wealth|charm via
  * useLevelUpDrain; the badge earns a toast; seat-cap unlocks are delivered as
- * a durable official inbox message from the backend. The old app-wide modal
- * queue (useAchievementModals), the `level.up` back-compat listener, and the
- * `room.seat_cap_unlocked` modal handler were removed with ticket 06.
+ * a durable official inbox message from the backend.
  */
 export function useProgressionEvents() {
   const { onBadgeEarned } = useBadgeActions()

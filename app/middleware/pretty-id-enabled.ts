@@ -1,7 +1,3 @@
-// ========================================
-// Pretty ID Event Gate
-// ========================================
-//
 // GATE. Pretty ID pages 404 while the server's `pretty_id.enabled` flag is off.
 //
 // Cold deep link: route middleware runs before `/bootstrap` has answered, so

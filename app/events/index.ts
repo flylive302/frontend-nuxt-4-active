@@ -1,7 +1,3 @@
-// ========================================
-// Domain Event Registry
-// ========================================
-
 import type { Socket } from 'socket.io-client'
 import { useEconomyEvents } from './economy.events'
 import { useProgressionEvents } from './progression.events'
@@ -19,8 +15,6 @@ import { useInboxEvents } from './inbox.events'
 import { usePresenceEvents } from './presence.events'
 
 /**
- * Registry of all domain-specific socket event handlers.
- *
  * This is a composable that captures dependencies once (during setup)
  * and returns a function to bind those captured dependencies to a socket.
  *

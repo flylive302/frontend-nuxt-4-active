@@ -1,7 +1,3 @@
-// ========================================
-// Maintenance Wall (global)
-// ========================================
-//
 // GATE. When the bundle was built with `NUXT_PUBLIC_MAINTENANCE_MODE=true`,
 // every route in the app is unreachable and every navigation lands on
 // /maintenance. There is no per-user bypass and no partial/read-only tier —

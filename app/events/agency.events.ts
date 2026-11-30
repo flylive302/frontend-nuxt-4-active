@@ -1,7 +1,3 @@
-// ========================================
-// Agency Events
-// ========================================
-
 import type { Socket } from 'socket.io-client'
 import type {
   AgencyInvitationPayload,
@@ -13,7 +9,6 @@ import type {
 
 
 /**
- * Composable to register agency-related socket event handlers.
  * Captures toast dependencies during setup() phase.
  */
 export function useAgencyEvents() {

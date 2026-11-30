@@ -1,9 +1,3 @@
-// ========================================
-// Room Minimize Interceptor (global)
-// ========================================
-//
-// NavigationInterceptor for the room session lifecycle.
-//
 // Any navigation AWAY from the full-screen room route (device hardware back,
 // in-app links, swipe-back) must MINIMIZE the room — never silently abandon it
 // with a live mic. The room connection itself is app-level (useRoomLifecycle in

@@ -1,6 +1,4 @@
-// ========================================
 // Room Membership Events (REACT layer)
-// ========================================
 // Maps incoming socket events to small, typed setter calls on the
 // roomMembership store. All conditional / routing logic lives here so the
 // store stays state-only.
@@ -18,7 +16,6 @@ interface MinimalUser {
 }
 
 /**
- * Composable to register room membership socket event handlers.
  * Captures store and toast dependencies during setup() phase.
  */
 export function useRoomMembershipEvents() {
@@ -47,7 +44,6 @@ export function useRoomMembershipEvents() {
   }
 
   return function registerRoomMembershipEvents(socket: Socket): void {
-    // ── member.joined ─────────────────────────────────────────────
     socket.on('room.member_joined', (payload: {
       room_id: number
       user_id: number
@@ -70,14 +66,13 @@ export function useRoomMembershipEvents() {
       })
     })
 
-    // ── member.left ───────────────────────────────────────────────
     socket.on('room.member_left', (payload: { room_id: number; user_id: number }) => {
       if (membershipStore.isCurrentRoom(payload.room_id)) {
         membershipStore.removeMember(payload.user_id)
       }
     })
 
-    // ── member.removed (kick + ban, unified) ──────────────────────
+    // member.removed (kick + ban, unified)
     socket.on('room.member_removed', (payload: {
       room_id: number
       user_id: number
@@ -96,7 +91,6 @@ export function useRoomMembershipEvents() {
       }
     })
 
-    // ── member.role_changed ───────────────────────────────────────
     // Backend emits to both room and user directly, so the promoted user
     // gets it twice. Dedupe in the REACT layer.
     let lastRoleChangeKey = ''
@@ -154,7 +148,7 @@ export function useRoomMembershipEvents() {
       }
     })
 
-    // ── join_request_created (owner-side notification) ────────────
+    // join_request_created (owner-side notification)
     socket.on('room.join_request_created', (payload: {
       request_id: number
       room_id: number
@@ -180,7 +174,6 @@ export function useRoomMembershipEvents() {
       }
     })
 
-    // ── invitation_created ────────────────────────────────────────
     socket.on('room.invitation_created', (payload: {
       room_id: number
       room_name: string
@@ -204,7 +197,6 @@ export function useRoomMembershipEvents() {
       membershipStore.addReceivedInvitation(invitation)
     })
 
-    // ── join_request_approved ─────────────────────────────────────
     socket.on('room.join_request_approved', (payload: { room_id: number; room_name: string }) => {
       toast.add({
         title: 'Request Approved!',
@@ -227,7 +219,6 @@ export function useRoomMembershipEvents() {
       }
     })
 
-    // ── join_request_rejected ─────────────────────────────────────
     socket.on('room.join_request_rejected', (payload: { room_id: number; room_name: string }) => {
       toast.add({
         title: 'Request Declined',
@@ -237,7 +228,6 @@ export function useRoomMembershipEvents() {
       membershipStore.clearMyJoinRequest(payload.room_id)
     })
 
-    // ── join_request_cancelled ────────────────────────────────────
     socket.on('room.join_request_cancelled', (payload: {
       room_id: number
       request_id: number
@@ -253,7 +243,6 @@ export function useRoomMembershipEvents() {
       }
     })
 
-    // ── invitation_cancelled ──────────────────────────────────────
     socket.on('room.invitation_cancelled', (payload: {
       room_id: number
       room_name: string
@@ -267,7 +256,7 @@ export function useRoomMembershipEvents() {
       })
     })
 
-    // ── invitation_declined (inviter-side notification) ────────────
+    // invitation_declined (inviter-side notification)
     socket.on('room.invitation_declined', (payload: {
       room_id: number
       room_name: string
@@ -281,7 +270,6 @@ export function useRoomMembershipEvents() {
       })
     })
 
-    // ── user_unblocked ────────────────────────────────────────────
     socket.on('room.user_unblocked', (payload: { room_id: number; room_name: string }) => {
       toast.add({
         title: 'Unblocked',
