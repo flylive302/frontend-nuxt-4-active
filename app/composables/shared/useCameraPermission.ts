@@ -16,7 +16,6 @@ const STORAGE_KEY = 'flylive_camera_granted'
 export type CameraRequestResult = 'granted' | 'denied' | 'unavailable'
 
 export function useCameraPermission() {
-  /** True once the camera has been granted on this device (persisted). */
   function hasGrantedCamera(): boolean {
     if (!import.meta.client) return false
     return localStorage.getItem(STORAGE_KEY) === '1'

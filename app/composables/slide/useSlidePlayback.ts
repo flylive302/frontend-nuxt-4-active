@@ -20,7 +20,7 @@ export function useSlidePlayback() {
   const { $svga } = useNuxtApp()
   const queue = getSlideQueue()
 
-  /** EXECUTE — admit a resolved slide into the engine + mirror the playing set. */
+  /** EXECUTE */
   function admit(input: SlideEnqueueInput): void {
     slideStore.setPlaying(queue.enqueue(input, Date.now()))
 

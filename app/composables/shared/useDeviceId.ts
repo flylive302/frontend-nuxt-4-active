@@ -1,7 +1,7 @@
 /**
  * The device identifier sent as the `X-Device-ID` header (device-level blocking).
  *
- * - Native (account-bans 05): the id the OS gives this app — `Device.getId()`:
+ * - Native: the id the OS gives this app — `Device.getId()`:
  *   Android `ANDROID_ID` (survives a reinstall and an app-data clear), iOS
  *   `identifierForVendor`. Sent raw, never hashed.
  * - Web, or native when `getId()` returns nothing / rejects / hangs: a random

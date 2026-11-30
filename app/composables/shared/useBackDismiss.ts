@@ -35,14 +35,11 @@ interface BackDismissEntry {
 const stack: BackDismissEntry[] = [];
 let nextId = 1;
 
-/** Whether any registered overlay is currently open. */
 export function hasRegisteredOverlay(): boolean {
   return stack.length > 0;
 }
 
 /**
- * Runs the close handler of the topmost registered overlay.
- *
  * Does NOT pop the entry. The entry removes itself when its own `isOpen` flips
  * false, which keeps the registry honest: if a close handler declines to close
  * (a guard, a confirmation), the entry stays and the next press retries it
@@ -63,8 +60,6 @@ export function __resetBackDismissRegistry(): void {
 }
 
 /**
- * Registers an overlay so the Android back button closes it before navigating.
- *
  * Call once from the component that OWNS the overlay's open state.
  *
  * @param isOpen - the overlay's open flag; drives registration both ways.

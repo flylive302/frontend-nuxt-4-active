@@ -1,6 +1,4 @@
 /**
- * useAvatarStillFrame
- *
  * Reactive bridge between `UserAvatar`'s `staticFrame` mode and the
  * `svgaStillFrame` service: resolves the SVGA plugin handle from
  * `useNuxtApp()` (services must not import Nuxt runtime themselves — see
@@ -8,7 +6,7 @@
  * still whenever the frame URL changes to a DIFFERENT frame.
  *
  * Never blanks a still it already holds for the same frame: a seat flipping
- * animated → still (budget/tier, android-client-performance/16) briefly
+ * animated → still (budget/tier) briefly
  * re-requests the same URL, and clearing it first flashed an empty frame.
  * The caller hides the still while it is not in static mode, so a retained
  * value is never shown out of turn. A different URL still clears first — one

@@ -1,13 +1,11 @@
 /**
- * useVideoMotionPause
- *
  * Pauses a decorative, looping `<video>` while the user can't appreciate it:
  * while actively scrolling (resumes after a short idle timeout), and while a
  * modal/drawer covers the page (caller-supplied `covered` getter). Visual
  * appearance is unchanged while idle and visible — this only toggles
  * play/pause, never removes or hides the element.
  *
- * Product decision (capacitor-performance issue 08): PAUSE, never remove.
+ * Product decision: PAUSE, never remove.
  */
 import { toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
 import { useEventListener } from '@vueuse/core'

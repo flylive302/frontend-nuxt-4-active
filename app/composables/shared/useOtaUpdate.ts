@@ -4,7 +4,7 @@ import { CapacitorUpdater, type BundleInfo } from '@capgo/capacitor-updater'
 import { evaluateOtaUpdate, type OtaSwapBundle } from '~/utils/ota-gate'
 
 /**
- * OTA live-update orchestrator (capacitor-07 / ADR 0010) — the EXECUTE brain.
+ * OTA live-update orchestrator (ADR 0010) — the EXECUTE brain.
  *
  * The Capacitor shell BUNDLES the web app, so without OTA every web change forces
  * a Play Store resubmission. This composable owns the full GATE → EXECUTE → REACT
@@ -17,7 +17,6 @@ import { evaluateOtaUpdate, type OtaSwapBundle } from '~/utils/ota-gate'
  *   REACT   log; every failure is caught and swallowed (an OTA hiccup must never
  *           break app boot).
  *
- * ── apply timing ────────────────────────────────────────────────────────────
  * A `next()`-staged bundle would normally apply on the next *backgrounding* too,
  * which could drop a live-audio user mid-session. We pin apply to `{ kind: 'kill' }`
  * so the swap lands ONLY on a true kill + relaunch (cold start) — the semantics the
@@ -26,7 +25,6 @@ import { evaluateOtaUpdate, type OtaSwapBundle } from '~/utils/ota-gate'
  * All native calls are guarded by `isNativePlatform()`; on the web build every
  * function is a no-op.
  *
- * ── instant apply (opt-in via toast) ────────────────────────────────────────
  * Once a bundle is staged, `pendingUpdate` is set so the UI can offer a
  * "Restart now" toast. `applyPendingUpdate()` calls Capgo `set()`, which swaps
  * the bundle and reloads the WebView immediately — user-consented, so dropping
@@ -65,7 +63,7 @@ export function useOtaUpdate() {
   async function runOtaCheck(): Promise<void> {
     if (!Capacitor.isNativePlatform()) return
 
-    // ── GATE ──────────────────────────────────────────────────────────────
+    // GATE
     const manifestUrl = useRuntimeConfig().public.otaManifestUrl
     if (!manifestUrl) {
       log.debug('no manifest URL configured — OTA disabled')
@@ -116,7 +114,7 @@ export function useOtaUpdate() {
       log.warn('getNextBundle failed — proceeding', error)
     }
 
-    // ── EXECUTE ───────────────────────────────────────────────────────────
+    // EXECUTE
     await stageBundle(verdict.bundle)
   }
 
@@ -144,7 +142,7 @@ export function useOtaUpdate() {
       return
     }
 
-    // ── REACT ─────────────────────────────────────────────────────────────
+    // REACT
     pendingUpdate.value = { id: downloaded.id, version: downloaded.version }
     log.info(`staged bundle ${downloaded.version} — applies on next app restart or via toast`)
   }
@@ -155,17 +153,17 @@ export function useOtaUpdate() {
    * kill required. On failure the kill-staged fallback remains intact.
    */
   async function applyPendingUpdate(): Promise<void> {
-    // ── GATE ──────────────────────────────────────────────────────────────
+    // GATE
     if (!Capacitor.isNativePlatform()) return
     const pending = pendingUpdate.value
     if (!pending) return
 
-    // ── EXECUTE ───────────────────────────────────────────────────────────
+    // EXECUTE
     try {
       await CapacitorUpdater.set({ id: pending.id })
       // Unreachable on success — set() reloads the WebView.
     } catch (error) {
-      // ── REACT (failure) ──────────────────────────────────────────────────
+      // REACT
       // Bundle stays staged for next kill+relaunch; hide the toast so the user
       // isn't stuck tapping a broken button.
       pendingUpdate.value = null

@@ -21,13 +21,7 @@ import { createLogger } from '~/utils/logger';
 const log = createLogger('[Geolocation]');
 
 export function useGeolocation() {
-  // ========================================
-  // Business Logic / Core Logic
-  // ========================================
-
   /**
-   * Detects the user's country based on their IP address.
-   *
    * Web calls the internal `/api/detect-country` BFF route. Native has no
    * Nitro server to answer it, so it calls geojs.io directly with the same
    * timeout and shape remap (`{ country }` → uppercased ISO-2) the deleted

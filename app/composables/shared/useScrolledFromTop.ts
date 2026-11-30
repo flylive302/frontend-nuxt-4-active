@@ -1,6 +1,4 @@
 /**
- * useScrolledFromTop
- *
  * Reports whether the document has scrolled away from the very top, without a
  * scroll listener. `sentinel` is an element that sits at the top of the
  * document and scrolls with it; once it has fully left the viewport the page

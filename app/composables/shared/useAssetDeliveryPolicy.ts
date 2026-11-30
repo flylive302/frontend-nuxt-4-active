@@ -1,8 +1,5 @@
-// ========================================
-// Asset Delivery Policy Composable
-// ========================================
 // Role: Infrastructure composable — decides WHEN the asset downloader runs and
-// WHAT it may fetch on the current network (boot-and-asset-delivery 04).
+// WHAT it may fetch on the current network.
 // Pipeline: INTENT (home settled / room entered / fallback timer) → GATE
 // (catalog ready, signed in, once per session, network) → EXECUTE
 // (useBootstrapAssets passes).
@@ -35,9 +32,7 @@ export function useAssetDeliveryPolicy() {
   /** Fallback timer for a first screen that never reports settled. */
   let fallbackTimer: ReturnType<typeof setTimeout> | null = null
 
-  // ========================================
   // INTENT
-  // ========================================
 
   /** The home feed is on screen (called by the home page). */
   function notifyHomeSettled(): void {
@@ -61,9 +56,7 @@ export function useAssetDeliveryPolicy() {
     )
   }
 
-  // ========================================
   // GATE
-  // ========================================
 
   function evaluate(): void {
     // No catalog, no pass. A cold open whose fetch failed has discarded the
@@ -93,9 +86,7 @@ export function useAssetDeliveryPolicy() {
     }, ASSET_CONFIG.BOOT_SETTLE_FALLBACK_MS)
   }
 
-  // ========================================
   // EXECUTE
-  // ========================================
 
   /**
    * Eviction runs on every network (local work only), so stale picture
@@ -125,10 +116,6 @@ export function useAssetDeliveryPolicy() {
       log.warn('Room asset pass failed', e)
     }
   }
-
-  // ========================================
-  // Helpers
-  // ========================================
 
   /** Start delay, then the next idle slot, so a pass never lands on the screen's own work. */
   function afterDelay(pass: () => Promise<void>): void {

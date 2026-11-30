@@ -1,6 +1,4 @@
 /**
- * useDeferredVisibility
- *
  * Tracks whether a target element is on-screen, gated by an `enabled` flag.
  * When disabled, visibility is always `true` (no observer attached, no
  * behavior change for callers that don't opt in to deferring).
@@ -8,8 +6,8 @@
  * flag directly — true on enter, false on exit — so callers can pause/resume
  * expensive work (canvas loops, decode) exactly while off-screen.
  *
- * Extracted from `UserAvatar`'s SVGA-frame defer logic (capacitor-performance
- * issue 02) so the visibility mapping is unit-testable without mounting a
+ * Extracted from `UserAvatar`'s SVGA-frame defer logic
+ * so the visibility mapping is unit-testable without mounting a
  * component (this repo's Vitest environment is plain `node`, no DOM).
  */
 import { computed, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'

@@ -1,6 +1,3 @@
-// ========================================
-// Media Session Composable
-// ========================================
 // Registers the live room as active media with the OS so the browser
 // tab/PWA is not suspended when backgrounded (required on iOS 16.4+ PWA
 // and improves Android TWA lock-screen behaviour).

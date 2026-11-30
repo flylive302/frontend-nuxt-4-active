@@ -1,10 +1,3 @@
-// ========================================
-// Wake Lock Composable
-// ========================================
-// Keeps the screen awake while the PWA is in the foreground.
-// Automatically releases on page hide and re-acquires on page visible.
-// Gracefully degrades on unsupported browsers (no-op).
-
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[WakeLock]')
@@ -18,12 +11,11 @@ export function useWakeLock() {
   const isSupported = typeof navigator !== 'undefined' && 'wakeLock' in navigator
 
   /**
-   * Request a screen wake lock.
    * Safe to call multiple times — only acquires if not already held.
    */
   async function request(): Promise<void> {
     if (!isSupported) return
-    if (wakeLockSentinel) return // Already held
+    if (wakeLockSentinel) return
 
     try {
       wakeLockSentinel = await navigator.wakeLock.request('screen')
@@ -42,9 +34,6 @@ export function useWakeLock() {
     }
   }
 
-  /**
-   * Explicitly release the wake lock.
-   */
   async function release(): Promise<void> {
     if (!wakeLockSentinel) return
 
@@ -58,7 +47,6 @@ export function useWakeLock() {
   }
 
   /**
-   * Initialize auto-management: acquire on visible, release on hidden.
    * Call once at app level — subsequent calls are no-ops.
    */
   function init(): void {

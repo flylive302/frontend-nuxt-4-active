@@ -1,7 +1,7 @@
 /**
  * Health / connectivity probe (ARCHITECTURE: pages stay free of $fetch).
  *
- * observability-audio-quality/12 — this used to issue a bare, RELATIVE fetch to
+ * this used to issue a bare, RELATIVE fetch to
  * the v1 health path. A relative URL resolves against the FRONTEND's origin,
  * where nothing serves it: there is no matching Nitro server route, no route
  * rule, and the native shim does not rewrite it. The real endpoint lives on the
@@ -27,8 +27,6 @@ export function useConnectivityProbe() {
   const { api } = useApi()
 
   /**
-   * Checks whether the API is reachable.
-   *
    * @returns True when the health endpoint answers, false on any failure.
    */
   async function probeHealth(): Promise<boolean> {

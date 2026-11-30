@@ -1,9 +1,4 @@
-// ========================================
-// Connectivity Monitor (frontend-offline-resilience/01 — ADR 0026)
-// ========================================
-// Role: Action/Orchestrator — owns the offline-state pipeline.
-// Pipeline: GATE (should we flip?) → EXECUTE (flip + probe) → REACT (poll).
-//
+// Connectivity Monitor (ADR 0026)
 // ⚠️ The asymmetry here is deliberate and is the whole point of the design:
 //
 //   ENTER on `navigator.onLine` / the `offline` event — it is instant and free.
@@ -19,10 +14,6 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[Connectivity]')
 
-// ========================================
-// Constants
-// ========================================
-
 /**
  * Backoff schedule for the recovery probe, in ms; the last value repeats.
  *
@@ -32,10 +23,6 @@ const log = createLogger('[Connectivity]')
  */
 const PROBE_BACKOFF_MS = [2_000, 4_000, 8_000, 16_000, 30_000] as const
 
-// ========================================
-// Composable
-// ========================================
-
 export function useConnectivityMonitor() {
   const store = useConnectivityStore()
   const { probeHealth } = useConnectivityProbe()
@@ -43,10 +30,6 @@ export function useConnectivityMonitor() {
   let timer: ReturnType<typeof setTimeout> | null = null
   let backoffIndex = 0
   let stopListening: (() => void) | null = null
-
-  // ========================================
-  // Helpers
-  // ========================================
 
   function clearTimer(): void {
     if (timer === null) return
@@ -60,12 +43,10 @@ export function useConnectivityMonitor() {
     return delay ?? 30_000
   }
 
-  // ========================================
   // EXECUTE
-  // ========================================
 
   /**
-   * Enter the offline state. Idempotent — safe to call from both entry paths.
+   * Idempotent — safe to call from both entry paths.
    */
   function enterOffline(reason: 'event' | 'api-failure'): void {
     // GATE — already offline: the poll is running, nothing to do.
@@ -103,7 +84,6 @@ export function useConnectivityMonitor() {
     return true
   }
 
-  /** Queue the next recovery probe on the backoff schedule. */
   function scheduleProbe(): void {
     clearTimer()
     if (!store.isOffline) return
@@ -123,9 +103,7 @@ export function useConnectivityMonitor() {
     return attemptRecovery()
   }
 
-  // ========================================
   // INTENT
-  // ========================================
 
   /**
    * Subscribe to the network detector and take the initial reading.

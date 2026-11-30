@@ -1,10 +1,4 @@
-// ========================================
-// Bootstrap Assets Composable
-// ========================================
-// Role: Infrastructure composable — owns asset download orchestration.
-// Pipeline: GATE → EXECUTE → REACT
-//
-// Scope (boot-and-asset-delivery 04): this file precaches ANIMATIONS ONLY into
+// Scope: this file precaches ANIMATIONS ONLY into
 // Cache Storage — SVGA / video / VAP, the formats the animation players
 // read-through from the cache. Pictures (badge images, thumbnails, etc.) are
 // never queued here: an `<img>` tag never reads Cache Storage, it uses the
@@ -67,9 +61,7 @@ function toEnqueueItem(item: AssetManifestItem): EnqueueItem {
 }
 
 /**
- * Orchestrates asset downloading after bootstrap.
- * Downloads gift, page, prop, and VIP animations into Cache Storage with
- * priority-based queuing and progress tracking. No route awareness — the
+ * No route awareness — the
  * queue is the same regardless of the current page.
  */
 export function useBootstrapAssets() {
@@ -151,7 +143,6 @@ export function useBootstrapAssets() {
   }
 
   /**
-   * Build the download queue.
    * `'gifts'` — bootstrap gift animations only (used for the room-entry fast path).
    * `'all'` — the full animation set: manual manifest + gifts + props + VIP + all page manifests.
    * Page manifests are no longer route-scoped — the full set is always included.
@@ -261,7 +252,6 @@ export function useBootstrapAssets() {
   }
 
   /**
-   * Start downloading the full animation set after bootstrap.
    * `quiet: true` — automatic background pass: enqueue + start only, never
    * touches `assetStore` (no phase, no progress/complete/item-result
    * subscriptions). `quiet: false` (default) — the user's manual button in
@@ -328,15 +318,11 @@ export function useBootstrapAssets() {
     assetDownloader.start()
   }
 
-  /**
-   * Manually enqueue a single asset for download.
-   */
   function enqueueAsset(url: string, options: EnqueueOptions): void {
     assetDownloader.enqueueManual(url, options)
   }
 
   /**
-   * Invalidate a cached asset and optionally re-download.
    * Badges are pictures now, so a badge is never re-enqueued here.
    */
   async function invalidateAsset(payload: AssetInvalidatePayload): Promise<void> {
@@ -357,7 +343,6 @@ export function useBootstrapAssets() {
   }
 
   /**
-   * Re-enqueue the assets that exhausted retries, then reset the failure tracking.
    * Uses the full asset queue to recover original metadata (assetType, scope, priority).
    */
   async function retryFailedAssets(): Promise<void> {

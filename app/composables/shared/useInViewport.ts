@@ -1,6 +1,4 @@
 /**
- * useInViewport
- *
  * Whether a target element is currently on screen, via the app-wide shared
  * IntersectionObserver (`services/sharedObservers`). Use this for surfaces
  * that render by the dozen (names in seats, chat, lists); for one-off

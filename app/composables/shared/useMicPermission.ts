@@ -1,6 +1,4 @@
 /**
- * Device-level microphone permission helper.
- *
  * The seat flow must show its rationale dialog AT MOST ONCE per device, not on
  * every seat take/switch. We can't rely on `navigator.permissions.query` for
  * this: in the Android WebView it keeps returning `'prompt'` even after the OS
@@ -20,7 +18,6 @@ export type MicState = 'granted' | 'prompt' | 'denied' | 'unknown'
 export type MicRequestResult = 'granted' | 'denied' | 'unavailable'
 
 export function useMicPermission() {
-  /** True once the mic has been granted on this device (persisted). */
   function hasGrantedMic(): boolean {
     if (!import.meta.client) return false
     return localStorage.getItem(STORAGE_KEY) === '1'

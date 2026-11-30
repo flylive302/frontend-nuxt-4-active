@@ -1,11 +1,5 @@
-// ========================================
-// Imports & Types
-// ========================================
 import { useApi, type NormalizedError } from './useApi'
 
-// ========================================
-// Types
-// ========================================
 export interface SubmitOptions {
   endpoint: string
   method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -15,13 +9,7 @@ export interface SubmitOptions {
   timeoutMs?: number // default 10_000 (client default)
 }
 
-// ========================================
-// Helpers / Utilities
-// ========================================
-
 /**
- * Converts a payload object into a FormData instance.
- * Handles arrays by appending multiple entries with the same key (suffixed with []).
  * @param payload - The data to convert.
  * @returns A FormData object containing the payload data.
  */
@@ -40,33 +28,16 @@ function toFormData(payload: FormData | Record<string, unknown>): FormData {
   return fd
 }
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Composable for handling API form submissions with built-in state management and cancellation.
  * @returns An object containing the submit function, abort function, submission state, and error mapper.
  */
 export function useSubmitRequest() {
-  // ========================================
-  // Composables / Injected Dependencies
-  // ========================================
   const { api, normalizeError } = useApi()
 
-  // ========================================
-  // Component State
-  // ========================================
   const isSubmitting = ref(false)
   let controller: AbortController | null = null
 
-  // ========================================
-  // Business Logic / Core Logic
-  // ========================================
-
   /**
-   * Submits data to the specified endpoint.
-   * Handles FormData conversion, content-type headers, and request cancellation.
    * @param opts - Configuration options for the request.
    * @returns The response data from the API.
    * @throws Error if a submission is already in progress.
@@ -105,7 +76,6 @@ export function useSubmitRequest() {
       try {
         return await request()
       } catch (error: unknown) {
-        // Optional single retry for POST only if explicitly requested
         if (opts.retryPost) {
           return await request()
         }
@@ -117,9 +87,6 @@ export function useSubmitRequest() {
     }
   }
 
-  /**
-   * Aborts the current submission request if one is in progress.
-   */
   function abort(): void {
     if (controller) {
       controller.abort()
@@ -129,7 +96,6 @@ export function useSubmitRequest() {
   }
 
   /**
-   * Maps an unknown error to a normalized error object.
    * @param error - The error to normalize.
    * @returns A NormalizedError object.
    */

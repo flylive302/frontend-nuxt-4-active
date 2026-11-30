@@ -1,8 +1,6 @@
 /**
- * useRoomCovered
- *
  * Thin composable wrapper around `motionPauseOrchestrator`'s covered-signal
- * mechanism (room-battery-perf issue 03) for full-screen overlays/drawers/
+ * mechanism for full-screen overlays/drawers/
  * sheets that obscure the room. Call `cover()` when the overlay opens and
  * `uncover()` when it closes; both are idempotent (a second `cover()` without
  * an intervening `uncover()` is a no-op — one token per composable instance).
@@ -13,9 +11,7 @@ import { onUnmounted } from 'vue'
 import { acquireCovered, releaseCovered } from '~/services/motionPauseOrchestrator'
 
 export interface UseRoomCovered {
-  /** Mark the room as covered (e.g. a full-screen drawer just opened). */
   cover: () => void
-  /** Clear this instance's covered signal (e.g. the drawer closed). */
   uncover: () => void
 }
 

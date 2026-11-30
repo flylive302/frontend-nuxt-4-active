@@ -1,21 +1,8 @@
-// ========================================
-// Level Lookup Composable
-// ========================================
-// Role: Data/Query — pure level/badge lookup from bootstrap config.
-
 import { computeLevelStatus } from '~/utils/levels'
 import { ASSETS } from '~/constants/assets'
 
-// ========================================
-// Constants
-// ========================================
-
 export const DEFAULT_WEALTH_BADGE = ASSETS.DEFAULT_WEALTH_BADGE
 export const DEFAULT_CHARM_BADGE = ASSETS.DEFAULT_CHARM_BADGE
-
-// ========================================
-// Types
-// ========================================
 
 export type LevelCategory = 'wealth' | 'charm'
 
@@ -25,19 +12,10 @@ export interface LevelInfo {
   badge: { image_url: string } | null
 }
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for XP-to-level and XP-to-badge lookups.
- * Reads from bootstrap store config (read-only).
- */
 export function useLevelLookup() {
   const bootstrapStore = useBootstrapStore()
 
   /**
-   * Get level info from XP value.
    * O(n) search but levels array is small (~50 items max).
    */
   function getLevelFromXp(
@@ -59,9 +37,6 @@ export function useLevelLookup() {
     }
   }
 
-  /**
-   * Get badge image URL from XP value.
-   */
   function getBadgeFromXp(
     xp: string | number | null | undefined,
     category: LevelCategory,

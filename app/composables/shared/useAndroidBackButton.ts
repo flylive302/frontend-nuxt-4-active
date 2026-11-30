@@ -35,22 +35,17 @@ export function useAndroidBackButton() {
 
   /** Cooldown anchor — see `BACK_PRESS_COOLDOWN_MS`. */
   let lastHandledAt: number | null = null;
-  /** When the exit confirmation was armed, or `null` while it is disarmed. */
   let exitPromptedAt: number | null = null;
 
   let listener: PluginListenerHandle | null = null;
-
-  // ── Probes ────────────────────────────────────────────
 
   function hasDialogLayer(): boolean {
     return document.querySelector(DIALOG_LAYER_SELECTOR) !== null;
   }
 
-  // ── EXECUTE ───────────────────────────────────────────
+  // EXECUTE
 
   /**
-   * Closes the topmost Reka dialog layer.
-   *
    * Reka's `DismissableLayer` binds Escape through VueUse `onKeyStroke` with no
    * target option, which defaults to `window`, and its handler no-ops unless
    * the receiving layer is the highest in `layersRoot`. So one dispatched
@@ -109,7 +104,7 @@ export function useAndroidBackButton() {
     }
   }
 
-  // ── INTENT handler ────────────────────────────────────
+  // INTENT
 
   function onBackButton({ canGoBack }: { canGoBack: boolean }): void {
     const now = Date.now();
@@ -136,7 +131,7 @@ export function useAndroidBackButton() {
   }
 
   /**
-   * Starts listening. Returns a teardown; the plugin never calls it (the
+   * Returns a teardown; the plugin never calls it (the
    * handler is app-scoped and Nuxt has no runtime "app unmounted" hook), but
    * the unit tests drive it directly.
    */

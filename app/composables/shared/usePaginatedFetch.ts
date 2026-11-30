@@ -1,36 +1,19 @@
-// ========================================
-// Shared Paginated Fetch Composable
-// ========================================
-
 import type { Ref } from 'vue'
 import type { PaginatedList } from '~/types/shared'
 import { createPaginatedList } from '~/types/shared'
 
-// ========================================
-// Types
-// ========================================
-
-/** Result shape returned by the fetcher callback */
 export interface PaginatedFetchResult<T> {
   items: T[]
   hasMore: boolean
   cursor: string | null
 }
 
-/** Options for the paginated fetch composable */
 export interface PaginatedFetchOptions {
   /** Logger label for error reporting (e.g., '[BadgesCatalog]') */
   logLabel?: string
 }
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Shared composable for cursor-paginated fetching.
- * Eliminates 8 copy-pasted fetch functions across stores (~200 lines of DRY violation).
- *
  * @param list - Reactive ref to a PaginatedList<T> in a store
  * @param fetcher - Async function that takes a cursor and returns the next page
  * @param options - Optional configuration
@@ -60,8 +43,6 @@ export function usePaginatedFetch<T>(
   const log = createLogger(options.logLabel ?? '[PaginatedFetch]')
 
   /**
-   * Fetch the next page (or reset and fetch the first page).
-   *
    * @param reset - If true, clears existing items and restarts from cursor=null
    */
   async function fetch(reset = false): Promise<void> {

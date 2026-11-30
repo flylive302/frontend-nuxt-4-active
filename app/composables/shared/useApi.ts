@@ -1,13 +1,7 @@
-// ========================================
-// Imports & Types
-// ========================================
 import { ofetch, type FetchContext, type FetchOptions } from 'ofetch'
 import { getClientType } from './useClientInfo'
 import { useDeviceId } from './useDeviceId'
 
-// ========================================
-// Types
-// ========================================
 import { normalizeFetchError, type NormalizedError } from '~/utils/api/normalizeFetchError'
 import { XSRF_COOKIE } from '~/constants/persistence'
 import { readCookie } from '~/services/browserCookies'
@@ -17,24 +11,20 @@ export type { NormalizedError }
 
 type HttpMethod = 'GET' | 'HEAD' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
-// ========================================
 // Module-level Singleton
-// ========================================
 // CRITICAL: Client must be at module level to reuse connections across calls.
 
 let _client: ReturnType<typeof ofetch.create> | null = null
 
 /**
- * account-bans 03 — the requests sent while a block was stored. Only their 2xx
+ * the requests sent while a block was stored. Only their 2xx
  * may resume the session: a reply to a request sent BEFORE the block landed
  * proves nothing about the block, and would bounce /blocked → / → /blocked.
  */
 const _sentWhileBlocked = new WeakSet<object>()
 let _baseURL: string | undefined = undefined
 
-// ========================================
 // Connectivity Reporting (ADR 0026)
-// ========================================
 
 /**
  * True when a request failed at the TRANSPORT layer — nothing came back at all.
@@ -54,8 +44,6 @@ function isNetworkLevelFailure(error: unknown): boolean {
 }
 
 /**
- * Feed one request outcome to the connectivity store.
- *
  * ⚠️ Talks to the STORE deliberately, not to `useConnectivityMonitor`: that
  * composable depends on `useConnectivityProbe`, which depends on this file. The
  * monitor watches the store's threshold instead, so the cycle never closes.
@@ -81,7 +69,7 @@ function getClient(baseURL: string | undefined) {
   _client = ofetch.create({
     baseURL,
     timeout: 10_000,
-    // home-room-feed/12: `ofetch` retries GETs once by default, and 429 is on its
+    // `ofetch` retries GETs once by default, and 429 is on its
     // retry list — the exact status where retrying is wrong. `retry: 0` turns that
     // layer off entirely, leaving `api()`'s own idempotent-only, 429-excluding retry
     // below as the ONLY retry layer. Without this, a 5xx cost FOUR attempts (ofetch's
@@ -93,14 +81,13 @@ function getClient(baseURL: string | undefined) {
       // ⛔ No `useCookie()` in a fetch hook (ADR 0048): there is no effect
       // scope here, so each call leaked a cookieStore "change" listener for
       // the life of the page — two per request, the dominant gift-time cost
-      // on the A6x (gift-authority-tick-fanout/17). The token comes from the
+      // on the A6x. The token comes from the
       // store (persisted to localStorage, seeded once from the legacy
       // `sanctum_token` cookie); the CSRF cookie is a plain, listener-free read.
       const authStore = useAuthStore()
       const token = authStore.token
       const xsrfToken = readCookie(XSRF_COOKIE)
 
-      // Auth headers
       if (token) {
         headers.set('Authorization', `Bearer ${token}`)
       }
@@ -108,10 +95,8 @@ function getClient(baseURL: string | undefined) {
         headers.set('X-XSRF-TOKEN', xsrfToken)
       }
 
-      // Standard headers
       headers.set('Accept', 'application/json')
 
-      // Device tracking headers
       headers.set('X-Correlation-ID', crypto.randomUUID())
       headers.set('X-Client-Type', getClientType())
       headers.set('X-Device-ID', useDeviceId())
@@ -126,7 +111,7 @@ function getClient(baseURL: string | undefined) {
       }
     },
     onResponse({ response, options }: FetchContext) {
-      // account-bans 03 — a normal `/auth/user` reply while a block is stored
+      // a normal `/auth/user` reply while a block is stored
       // means the block is over (ended, lifted by staff, or the user moved off
       // a blocked network): resume. `/auth/user` only — it is always behind
       // the account gate, so a 2xx proves the account, IP and device all pass.
@@ -135,7 +120,7 @@ function getClient(baseURL: string | undefined) {
       if (useAuthStore().blockInfo) useBlockedState().resumeAfterBlock()
     },
     onResponseError({ response }: FetchContext) {
-      // account-bans 03 — a blocked account / IP / device. Checked BEFORE the
+      // a blocked account / IP / device. Checked BEFORE the
       // generic 401 path and its URL exemptions: `/auth/user` and `/bootstrap`
       // are exactly the calls a blocked user makes on boot. The token is KEPT
       // (a timed block ends by itself and "Try again" resumes the session), and
@@ -146,7 +131,6 @@ function getClient(baseURL: string | undefined) {
         return
       }
 
-      // Global 401 interceptor — token expired or invalid
       if (response?.status === 401) {
         const url = response?.url || ''
 
@@ -183,28 +167,15 @@ function getClient(baseURL: string | undefined) {
   return _client
 }
 
-// ========================================
-// Composable
-// ========================================
-
 /**
- * Composable for handling API requests with built-in authentication,
- * error normalization, and retry logic.
  * @returns An object containing the api wrapper, the raw client, and error normalization utility.
  */
 export function useApi() {
-    // ========================================
-    // Composables / Injected Dependencies
-    // ========================================
     const config = useRuntimeConfig()
 
-    // ========================================
-    // Get or create singleton client
-    // ========================================
     const client = getClient(config.public.apiBase as string | undefined)
 
     /**
-    * Checks if an HTTP method is safe to retry (GET or HEAD).
     * @param method - The HTTP method to check.
     * @returns True if the method is GET or HEAD, false otherwise.
     */
@@ -213,7 +184,6 @@ export function useApi() {
     }
 
     /**
-    * Performs an API request with automatic retries for idempotent methods on server errors.
     * @param url - The endpoint URL.
     * @param options - Fetch options.
     * @returns The response data.
@@ -238,12 +208,10 @@ export function useApi() {
       // import cycle would be closed here.
       reportConnectivity(isNetworkLevelFailure(err))
 
-      // Only retry for idempotent methods on network/5xx
       if (!isIdempotent(method)) {
         throw err
       }
 
-      // We safely cast to any to inspect the error structure
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const status = (err as any)?.response?.status as number | undefined
 
@@ -262,8 +230,6 @@ export function useApi() {
     }
 
     /**
-    * Normalizes an unknown error into a standard format.
-    * Handles AbortError, Validation Errors (422), and generic API errors.
     * @param error - The error object to normalize.
     * @returns A NormalizedError object.
     */
@@ -272,12 +238,7 @@ export function useApi() {
     }
 
 
-    // ========================================
-    // Business Logic / Core Logic
-    // ========================================
-
     /**
-     * Fetches the CSRF token from the backend.
      * Required before making state-modifying requests (POST, PUT, DELETE).
      */
     async function fetchCsrfToken(): Promise<void> {

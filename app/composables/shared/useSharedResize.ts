@@ -1,6 +1,4 @@
 /**
- * useSharedResize
- *
  * Run `onResize` (next animation frame, batched app-wide) whenever any of the
  * target elements changes size, via the shared ResizeObserver
  * (`services/sharedObservers`). Targets must be block-level — inline elements

@@ -1,8 +1,5 @@
 /**
- * useLegalPages — opens the public legal pages (Terms of Service, Privacy
- * Policy, Coin Policy) from inside the app.
- *
- * Why (Apple 1.2 / ios-app-store-release, build 6): the legal pages are static
+ * Why (Apple 1.2): the legal pages are static
  * HTML shipped inside the web bundle. On the web an anchor with
  * `target="_blank"` opens them in a new tab. In the Capacitor WKWebView the
  * same anchor is handed to `UIApplication.open()` with a

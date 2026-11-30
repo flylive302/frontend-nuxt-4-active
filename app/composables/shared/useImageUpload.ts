@@ -1,7 +1,3 @@
-// ========================================
-// Image Upload Composable
-// ========================================
-
 import { ref } from 'vue'
 import type {
   ImageUploadFolder,
@@ -19,37 +15,17 @@ import { downscaleImageForUpload } from '~/utils/image-file'
 import { normalizeFetchError } from '~/utils/api/normalizeFetchError'
 
 
-// ========================================
-// Types
-// ========================================
-
 interface UploadOptions {
   /** Progress callback (0-100) */
   onProgress?: (percent: number) => void
-  /** Abort signal for cancellation */
   signal?: AbortSignal
 }
 
-// ========================================
-// Composable
-// ========================================
-
-/**
- * Composable for uploading images to ImageKit CDN.
- * Implements the 3-step flow:
- * 1. Get auth params from backend
- * 2. Upload directly to ImageKit
- * 3. Return URL for API submission
- */
 export function useImageUpload() {
   const { api } = useApi()
 
-  // ========================================
-  // Validation
-  // ========================================
-
   /**
-   * Validates a file before upload. GIF is accepted only for folders whose cap
+   * GIF is accepted only for folders whose cap
    * sets `keepAnimatedGif`, with its own size ceiling (`MAX_GIF_UPLOAD_BYTES`)
    * — `ALLOWED_IMAGE_TYPES` itself stays JPG/PNG/WebP because the agency forms
    * mirror it for their own copy.
@@ -71,13 +47,7 @@ export function useImageUpload() {
     }
   }
 
-  // ========================================
-  // Downscale
-  // ========================================
-
   /**
-   * Shrinks a picked image to its asset class's ceiling before upload.
-   *
    * Keyed by `folder` rather than an options argument on purpose: every caller
    * already passes a folder, including the ones going through
    * `createUploadState()`, so no call site has to opt in. Falls back to the
@@ -87,12 +57,7 @@ export function useImageUpload() {
     return downscaleImageForUpload(file, UPLOAD_IMAGE_CAPS[folder])
   }
 
-  // ========================================
-  // Auth Params
-  // ========================================
-
   /**
-   * Gets upload authentication parameters from backend.
    * Rate limited to 10 requests per minute.
    */
   async function getAuthParams(folder: ImageUploadFolder): Promise<ImageUploadAuthParams> {
@@ -106,14 +71,6 @@ export function useImageUpload() {
     return response.data
   }
 
-  // ========================================
-  // ImageKit Upload
-  // ========================================
-
-  /**
-   * Uploads a file directly to ImageKit CDN.
-   * Supports progress tracking via XMLHttpRequest.
-   */
   async function uploadToImageKit(
     file: File,
     authParams: ImageUploadAuthParams,
@@ -121,7 +78,6 @@ export function useImageUpload() {
   ): Promise<ImageUploadResult> {
     const { onProgress, signal } = options
 
-    // Build FormData
     const formData = new FormData()
     formData.append('file', file)
     formData.append('fileName', file.name)
@@ -135,7 +91,6 @@ export function useImageUpload() {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest()
 
-      // Handle abort signal
       if (signal) {
         signal.addEventListener('abort', () => {
           xhr.abort()
@@ -143,7 +98,6 @@ export function useImageUpload() {
         })
       }
 
-      // Progress tracking
       xhr.upload.addEventListener('progress', (e) => {
         if (e.lengthComputable && onProgress) {
           const percent = Math.round((e.loaded / e.total) * 100)
@@ -151,7 +105,6 @@ export function useImageUpload() {
         }
       })
 
-      // Success handler
       xhr.addEventListener('load', () => {
         if (xhr.status >= 200 && xhr.status < 300) {
           try {
@@ -168,7 +121,6 @@ export function useImageUpload() {
             reject(new Error('Invalid response from ImageKit'))
           }
         } else {
-          // Extract error message from ImageKit response
           let errorMessage = `Upload failed with status ${xhr.status}`
           try {
             const errorResponse = JSON.parse(xhr.responseText)
@@ -182,25 +134,15 @@ export function useImageUpload() {
         }
       })
 
-      // Error handlers
       xhr.addEventListener('error', () => reject(new Error('Network error during upload')))
       xhr.addEventListener('timeout', () => reject(new Error('Upload timed out')))
 
-      // Configure and send
       xhr.open('POST', IMAGEKIT_UPLOAD_URL)
       xhr.timeout = 120_000 // 2 minute timeout for large files
       xhr.send(formData)
     })
   }
 
-  // ========================================
-  // Combined Upload
-  // ========================================
-
-  /**
-   * Complete upload flow: validate → get auth → upload to ImageKit.
-   * Returns the uploaded file URL and ID for API submission.
-   */
   async function uploadImage(
     file: File,
     folder: ImageUploadFolder,
@@ -210,24 +152,13 @@ export function useImageUpload() {
     // "what the user may pick", not "what survived the downscale".
     validateFile(file, folder)
 
-    // Shrink to the asset class's ceiling
     const prepared = await prepareForUpload(file, folder)
 
-    // Get auth params
     const authParams = await getAuthParams(folder)
 
-    // Upload to ImageKit
     return uploadToImageKit(prepared, authParams, options)
   }
 
-  // ========================================
-  // Reactive Upload State
-  // ========================================
-
-  /**
-   * Creates a reactive upload state for tracking upload progress.
-   * Useful for UI feedback.
-   */
   function createUploadState() {
     const state = ref<ImageUploadProgress>({
       status: 'idle',
@@ -290,10 +221,6 @@ export function useImageUpload() {
     }
     return error instanceof Error ? error.message : 'Upload failed'
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     validateFile,

@@ -87,8 +87,6 @@ export function useKeyboardInset(active: Ref<boolean>) {
   let previousOverlaysContent = false;
 
   /**
-   * Asks the platform to put the keyboard away.
-   *
    * Blurring the field is the usual lever, but under the VirtualKeyboard API
    * the page has taken ownership of keyboard geometry and some Chromium builds
    * expect this explicit call instead. Harmless where blur was enough; on the
@@ -159,7 +157,6 @@ export function useKeyboardInset(active: Ref<boolean>) {
     inset: readonly(inset),
     /** True once the overlap is too tall to be anything but a keyboard. */
     isKeyboardOpen: readonly(isKeyboardOpen),
-    /** Which measurement strategy this device selected. */
     source: readonly(source),
     /** Explicitly dismiss the keyboard. Call BEFORE dropping `active`. */
     hide,

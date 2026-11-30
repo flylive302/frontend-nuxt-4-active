@@ -1,20 +1,9 @@
-// ========================================
-// Bootstrap Init Composable
-// ========================================
-// Role: Action/Orchestrator — owns the bootstrap fetch pipeline.
-// Pipeline: GATE → EXECUTE → REACT
-
 import type { BootstrapConfig } from '~/types/user/bootstrap'
 import { createLogger } from '~/utils/logger'
 import { scheduleAfterFirstPaint } from '~/utils/schedule-after-first-paint'
 
 const log = createLogger('[BootstrapInit]')
 
-// ========================================
-// Composable
-// ========================================
-
-/** `/bootstrap` envelope. */
 interface BootstrapResponse {
   status: string
   message: string
@@ -29,11 +18,9 @@ interface BootstrapResult {
 }
 
 /**
- * Orchestrates app bootstrap: render the catalog, keep it current.
- *
  * Warm open (persisted catalog of the current shape): ready before any request,
  * then a background `If-None-Match` revalidate — 304 changes nothing, 200 swaps
- * store + tag (boot-and-asset-delivery 07).
+ * store + tag.
  * Cold open (nothing persisted, or a shape mismatch): discard, fetch, seed.
  */
 export function useBootstrapInit() {
@@ -48,10 +35,6 @@ export function useBootstrapInit() {
   /** Dedupes the background revalidate (plugin start + the login watcher). */
   let revalidating = false
 
-  // ========================================
-  // Public API
-  // ========================================
-
   /**
    * Full bootstrap init — called by plugin on app start.
    *
@@ -59,7 +42,7 @@ export function useBootstrapInit() {
    * EXECUTE: warm → ready from cache + background revalidate; cold → fetch and seed
    *
    * Asset downloads are not started here: `useAssetDeliveryPolicy` starts them
-   * once the catalog is ready AND the first screen has settled (04).
+   * once the catalog is ready AND the first screen has settled.
    */
   async function init(): Promise<BootstrapConfig | null> {
     // Capture route synchronously before any await — calling useRoute() after an
@@ -78,8 +61,8 @@ export function useBootstrapInit() {
     if (authStore.token) {
       scheduleAfterFirstPaint(() => {
         void syncUser()
-        // App foreground/bootstrap reconcile trigger (issue 03,
-        // dm-realtime-platform) — closes the gap for any inbox realtime
+        // App foreground/bootstrap reconcile trigger
+        // — closes the gap for any inbox realtime
         // hint missed while the app was closed/backgrounded.
         void reconcileInbox('bootstrap')
       })
@@ -90,7 +73,7 @@ export function useBootstrapInit() {
       // Config came from localStorage; `phase` did not. Flip it so `isReady`
       // consumers (level badges, seat drawer, profile) render immediately.
       bootstrapStore.markReadyFromCache()
-      // Off the first-paint path: the cached-catalog cold boot (gate 1) made
+      // Off the first-paint path: the cached-catalog cold boot made
       // no /bootstrap call at all, and a 200 swap recomputes every level map.
       scheduleAfterFirstPaint(() => {
         void revalidate()
@@ -108,14 +91,14 @@ export function useBootstrapInit() {
     // cold fetch runs or after it fails.
     bootstrapStore.invalidateConfig('all')
 
-    // REACT — telemetry start (fire-and-forget)
+    // REACT
     trackBootstrapStarted()
     const startTime = Date.now()
 
     // EXECUTE
     const data = await fetchBootstrap()
 
-    // REACT — telemetry completion
+    // REACT
     if (data) {
       trackBootstrapCompleted(Date.now() - startTime)
     } else if (bootstrapStore.phase === 'error') {
@@ -128,9 +111,7 @@ export function useBootstrapInit() {
     return data
   }
 
-  // ========================================
   // GATE Helpers
-  // ========================================
 
   /**
    * Cold path: fetch the catalog unconditionally (nothing persisted to keep on
@@ -146,7 +127,6 @@ export function useBootstrapInit() {
       const result = await requestBootstrap(null)
       applyBootstrap(result)
 
-      // Mark bootstrap complete — UI can render
       bootstrapStore.setPhase('complete')
 
       return result.data
@@ -201,7 +181,7 @@ export function useBootstrapInit() {
       headers: ifNoneMatch ? { 'If-None-Match': ifNoneMatch } : undefined,
       // Per-call hook: ofetch spreads call options over the client defaults,
       // which define no onResponse — the default onRequest (auth) still runs.
-      // Needs `ETag` in the API's CORS exposed headers (06).
+      // Needs `ETag` in the API's CORS exposed headers.
       onResponse({ response: res }) {
         meta.status = res.status
         meta.etag = res.headers.get('etag')
@@ -231,9 +211,6 @@ export function useBootstrapInit() {
     bootstrapStore.setEtag(result.etag)
   }
 
-  /**
-   * Check if bootstrap fetch is already in progress.
-   */
   function isFetchInProgress(): boolean {
     return bootstrapStore.phase === 'loading'
   }

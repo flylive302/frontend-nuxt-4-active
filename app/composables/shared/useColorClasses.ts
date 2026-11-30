@@ -1,11 +1,6 @@
-// ========================================
-// Color Classes Composable
-// ========================================
-
 import type { Colors } from '~/types/colors'
 
 /**
- * Pre-defined Tailwind color classes for semantic colors.
  * Uses static class names to avoid JIT compilation issues.
  */
 export const COLOR_CLASSES: Record<Colors, {
@@ -23,9 +18,6 @@ export const COLOR_CLASSES: Record<Colors, {
 }
 
 /**
- * Composable for accessing color-based Tailwind classes.
- * Provides reactive access to border, gradient, and emphasis classes.
- *
  * @param color - Reactive color value
  * @returns Object with computed class getters
  *
@@ -43,7 +35,6 @@ export function useColorClasses(color: Ref<Colors>) {
     borderClass,
     gradientClass,
     emphasisClass,
-    /** Direct access to all classes for the current color */
     classes: computed(() => COLOR_CLASSES[color.value])
   }
 }

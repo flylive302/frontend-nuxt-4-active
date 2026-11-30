@@ -47,11 +47,11 @@ export function useSlideOverlay() {
     slideStore.setPlaying(queue.onComplete(instanceId, Date.now()))
   }
 
-  /** INTENT/EXECUTE — handle a tap on a clickable slide. */
+  /** INTENT/EXECUTE */
   async function handleSlideClick(slide: ActiveSlide): Promise<void> {
     const { type, userId } = slide.link
 
-    // GATE — non-interactive or missing target.
+    // GATE
     if (type === 'none' || userId == null) return
 
     if (type === 'track') {
@@ -62,7 +62,7 @@ export function useSlideOverlay() {
     }
 
     // 'profile' links resolve by user signature, which the slide payload does
-    // not carry; deferred until a later slice supplies it. Track is the S1 path.
+    // not carry; deferred until a later slice supplies it.
     log.debug('Unsupported slide link type for now', type)
   }
 
@@ -75,7 +75,7 @@ export function useSlideOverlay() {
     await trackUserById(userId)
   }
 
-  /** INTENT — user dismissed the prompt; drop the pending target. */
+  /** INTENT */
   function cancelTrack(): void {
     showTrackConfirm.value = false
     pendingTrackUserId.value = null

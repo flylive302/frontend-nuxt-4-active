@@ -1,6 +1,3 @@
-// ========================================
-// Level Actions Composable
-// ========================================
 // Role: Action/Orchestrator — handles realtime XP updates from socket events.
 // Reads bootstrap config, updates auth store user XP.
 // Pipeline: GATE → EXECUTE (callers handle UI feedback as REACT)
@@ -9,10 +6,6 @@ import type { UserLevelUpPayload } from '~/types/room/socket-events'
 import { audioSocketRef } from '~/composables/room/useAudioSocket'
 import { PROFILE_SYNC_THROTTLE_MS } from '~/constants/room'
 import { createTrailingThrottle } from '~/utils/frame-batcher'
-
-// ========================================
-// Composable
-// ========================================
 
 /**
  * Orchestrates XP updates from socket events.
@@ -35,19 +28,15 @@ export function useLevelActions() {
   const balanceStore = useBalanceStore()
   const participantsStore = useRoomParticipantsStore()
 
-  // ========================================
-  // Public API
-  // ========================================
-
   /**
    * Update wealth XP on the auth user.
    * Reactive consumers recompute level status automatically.
    */
   function updateWealthXp(currentXp: number): void {
-    // GATE — require authenticated user
+    // GATE
     if (!authStore.user) return
 
-    // EXECUTE — update balance store XP
+    // EXECUTE
     balanceStore.patch({ wealth_xp: String(currentXp) })
   }
 
@@ -56,16 +45,14 @@ export function useLevelActions() {
    * Reactive consumers recompute level status automatically.
    */
   function updateCharmXp(currentXp: number): void {
-    // GATE — require authenticated user
+    // GATE
     if (!authStore.user) return
 
-    // EXECUTE — update balance store XP
+    // EXECUTE
     balanceStore.patch({ charm_xp: String(currentXp) })
   }
 
   /**
-   * Handle a realtime level.up socket event.
-   * Routes the update by type (wealth/charm) and updates XP.
    * Called exclusively from progression.events.ts (events layer).
    */
   function handleLevelUp(payload: UserLevelUpPayload): void {

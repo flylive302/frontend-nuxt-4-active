@@ -2,10 +2,6 @@ import type { Ref } from 'vue'
 import { z } from 'zod'
 import type { ImageUploadAuthParams } from '~/types/asset/upload'
 
-// ========================================
-// Types
-// ========================================
-
 export type ContactSupportFormData = z.infer<typeof contactSupportSchema>
 
 export interface SupportAttachment {
@@ -19,10 +15,6 @@ export interface UploadingAttachment {
   progress: number
 }
 
-// ========================================
-// Schema
-// ========================================
-
 export const contactSupportSchema = z.object({
   countryCode: z.string().min(2, 'Country is required'),
   dialCode: z.string().startsWith('+', 'Invalid dial code'),
@@ -32,15 +24,7 @@ export const contactSupportSchema = z.object({
   message: z.string().min(10, 'Message must be at least 10 characters').max(2000),
 })
 
-// ========================================
-// Constants
-// ========================================
-
 const MAX_ATTACHMENTS = 6
-
-// ========================================
-// Composable
-// ========================================
 
 interface FormInstance {
   errors: unknown
@@ -55,10 +39,6 @@ export function useContactSupport(
   const { api, normalizeError } = useApi()
   const toast = useToast()
 
-  // ========================================
-  // State
-  // ========================================
-
   const isSubmitting = ref(false)
   const generalError = ref('')
   const submitted = ref(false)
@@ -67,10 +47,6 @@ export function useContactSupport(
   const attachments = ref<SupportAttachment[]>([])
   const uploadingAttachments = ref<UploadingAttachment[]>([])
   const attachmentError = ref<string>('')
-
-  // ========================================
-  // Helpers
-  // ========================================
 
   function getFieldError(fieldName: string): string | undefined {
     const errors = formRef.value?.errors
@@ -82,9 +58,7 @@ export function useContactSupport(
     return error?.message
   }
 
-  // ========================================
   // addAttachment — GATE → EXECUTE → REACT
-  // ========================================
 
   async function addAttachment(file: File): Promise<void> {
     // GATE
@@ -123,17 +97,11 @@ export function useContactSupport(
     }
   }
 
-  // ========================================
-  // removeAttachment
-  // ========================================
-
   function removeAttachment(index: number): void {
     attachments.value.splice(index, 1)
   }
 
-  // ========================================
   // submit — GATE → EXECUTE → REACT
-  // ========================================
 
   async function submit(data: {
     countryCode: string
@@ -193,10 +161,6 @@ export function useContactSupport(
       isSubmitting.value = false
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     isSubmitting,

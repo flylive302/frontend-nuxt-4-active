@@ -23,7 +23,7 @@ export interface CarouselExposeLike {
 
 /**
  * Pause a `UCarousel`'s autoplay while `targetRef` is off-screen and resume it
- * on re-entry (home-page-runtime-audit/1, reused by step 5 for the banners).
+ * on re-entry.
  *
  * Drives the plugin's own `play()` / `stop()` instead of toggling the
  * `autoplay` prop. `@nuxt/ui`'s Carousel watches that prop and on any change

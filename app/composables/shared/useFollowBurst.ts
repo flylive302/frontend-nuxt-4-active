@@ -4,8 +4,6 @@ import { ref } from 'vue'
 const FOLLOW_BURST_DURATION_MS = 600
 
 /**
- * Reusable follow-button celebration animation.
- *
  * REACT-only: owns no follow state and performs no network work. Callers run
  * their own follow flow, then call `burst()` when the result was a *new*
  * follow (never on unfollow).

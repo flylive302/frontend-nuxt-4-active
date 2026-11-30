@@ -1,20 +1,8 @@
-// ========================================
-// Telemetry Composable
-// ========================================
-
-// ========================================
-// Types
-// ========================================
-
 export interface TelemetryEvent {
   name: string
   properties?: Record<string, unknown>
   timestamp?: number
 }
-
-// ========================================
-// Composable
-// ========================================
 
 /**
  * Telemetry composable for tracking application events.
@@ -22,16 +10,11 @@ export interface TelemetryEvent {
  */
 export function useTelemetry() {
   /**
-   * Track an event.
    * Ready to integrate with analytics provider (GA4, Mixpanel, etc.)
    */
   function track(_event: TelemetryEvent): void {
     // Future: Send to analytics provider
   }
-
-  // ========================================
-  // Bootstrap Events
-  // ========================================
 
   function trackBootstrapStarted(): void {
     track({ name: 'bootstrap_started' })
@@ -50,10 +33,6 @@ export function useTelemetry() {
       properties: { error },
     })
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     track,

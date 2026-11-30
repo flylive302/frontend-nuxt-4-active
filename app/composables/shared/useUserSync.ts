@@ -1,8 +1,3 @@
-// ========================================
-// User Sync Composable
-// ========================================
-// Role: Data/Query — re-fetch the authenticated user and seed auth-scoped stores.
-//
 // Shared by two callers:
 //  1. Bootstrap (initial hydrate on app start).
 //  2. Socket reconnect (self-heal). The Laravel→MSAB realtime bridge is
@@ -28,8 +23,6 @@ export function useUserSync() {
   const badgesStore = useBadgesStore()
 
   /**
-   * Re-fetch the authenticated user and seed authStore + badges.
-   *
    * GATE:    skip when unauthenticated (no token → nothing to sync).
    * EXECUTE: GET /auth/user, seed auth + badge stores (idempotent).
    * REACT:   errors are swallowed — a failed background sync must never surface
