@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Ranking tab content for weekly/monthly mission pages.
- *
  * Mounts inside UTabs (unmountOnHide: true), so lifecycle naturally
  * pauses polling when the Task tab is active.
  * Adaptive polling and finale.ready echo live in useRechargeLeaderboard.
@@ -19,10 +17,6 @@ const props = defineProps<{
 
 const { leaderboard, isLoading, error, refresh } = useRechargeLeaderboard(props.timeframe)
 
-// ========================================
-// Finale sound priming
-// ========================================
-
 const store = useMissionStore()
 const sound = useMissionFinaleSound()
 
@@ -39,11 +33,9 @@ onMounted(() => {
   sound.primeGesture()
 })
 
-// Top-1 entry shown in the hero frame; rest listed below
 const top1 = computed(() => leaderboard.value?.entries?.[0] ?? null)
 const restEntries = computed(() => leaderboard.value?.entries.slice(1) ?? [])
 
-// Self: show pinned row only when self exists and isn't in the displayed list
 const self = computed(() => leaderboard.value?.self ?? null)
 const selfInTop = computed(() =>
   self.value !== null
@@ -72,15 +64,12 @@ const top1FrameAsset = computed(() =>
       <img :src="top1FrameAsset" class="relative w-98 z-10" alt="">
       <img :src="top1.user?.avatar ?? ASSETS.AVATAR_PLACEHOLDER" class="w-24 absolute mt-11 z-0 rounded-full" alt="avatar">
     </div>
-    <!-- Empty state -->
     <p v-if="leaderboard?.entries.length === 0" class="text-center text-white/60 text-sm py-6">
       No rankings yet — be the first to recharge!
     </p>
-    <!-- Background decoration -->
     <img :src="RECHARGE_ACTIVITY.rankingListBg" alt="" class="w-full" aria-hidden="true">
 
     <div class="absolute top-54 px-8 space-y-2 w-full">
-      <!-- Loading skeleton -->
       <template v-if="isLoading && !leaderboard">
         <div v-for="i in 5" :key="i" class="flex items-center gap-3 px-3 py-2">
           <USkeleton class="w-8 h-8 rounded-full" />
@@ -90,7 +79,6 @@ const top1FrameAsset = computed(() =>
         </div>
       </template>
 
-      <!-- Error state -->
       <div v-else-if="error && !leaderboard" class="text-center py-6">
         <p class="text-white/60 text-sm">{{ error }}</p>
         <UButton

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /**
- * Static top chrome of the recharge layout: back button, banner, Honor Wall /
- * Rules buttons. No reactive inputs → renders once and never redraws.
+ * No reactive inputs → renders once and never redraws.
  */
 import { RECHARGE_ACTIVITY } from '~/constants/assets'
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Loading / error / milestone list for one timeframe. Presentational only —
+ * Presentational only —
  * the parent owns the data (useRechargeTimeframe) and handles `retry`.
  */
 import type { MissionProgressResponse } from '~/types/mission/recharge'
@@ -27,7 +27,6 @@ defineEmits<{
       <div class="w-6 h-6 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
     </div>
 
-    <!-- Error -->
     <div v-else-if="error && !progress" class="text-center py-8">
       <p class="text-white/60 text-sm">{{ error }}</p>
       <UButton
@@ -39,7 +38,6 @@ defineEmits<{
       </UButton>
     </div>
 
-    <!-- Milestones -->
     <template v-else-if="progress">
       <template v-if="progress.milestones.length > 0">
         <MilestoneCard

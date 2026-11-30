@@ -6,33 +6,19 @@ import type { ResolvedRewardAsset } from '~/utils/mission/resolveRewardAsset'
 import { resolveMiceWaveRingColor } from '~/utils/mice-wave-ring-color'
 import { withImageKitTransform } from '~/utils/imagekit'
 
-// ========================================
-// Props
-// ========================================
-
 const props = defineProps<{
   milestone: MilestoneProgress
   netVolume: number
   timeframe: string
 }>()
 
-// ========================================
-// Stores + actions
-// ========================================
-
 const mallStore = useMallStore()
 const bootstrapStore = useBootstrapStore()
 const { claimMilestone, claimingMilestoneId } = useMissionActions()
 
-// ========================================
-// Modal state
-// ========================================
-
 const previewReward = ref<{ reward: MilestoneReward; resolved: ResolvedRewardAsset } | null>(null)
 
-// ========================================
 // Derived state (INTENT — pure display)
-// ========================================
 
 const progressPercent = computed(() => {
   if (props.milestone.threshold === 0) return 100
@@ -75,9 +61,6 @@ function tileThumbnailSrc(url: string | null | undefined): string {
   return withImageKitTransform(url, { w: 200, q: 75 })
 }
 
-// ========================================
-// Stretchable card frame (9-slice border-image)
-// ========================================
 // task Bg is a decorative frame (gold rounded top/sides, diamond center, bottom
 // flourishes). Used as a border-image so the card grows/shrinks with the rewards
 // grid instead of being locked to the image's fixed aspect ratio.
@@ -97,7 +80,6 @@ const taskCardStyle = { borderImageSource: `url(${RECHARGE_ACTIVITY.taskBg})` }
          with the rewards grid (1, 2, or 4+ rewards) instead of a fixed-aspect image. -->
     <div class="task-card w-full -mt-6" :style="taskCardStyle">
       <div class="flex items-center justify-center gap-2 mb-3 px-8">
-        <!-- Progress bar -->
         <div class="h-4 w-full rounded-full bg-tertiary/30 overflow-hidden">
           <div
             class="h-full rounded-full transition-all duration-500"
@@ -105,13 +87,11 @@ const taskCardStyle = { borderImageSource: `url(${RECHARGE_ACTIVITY.taskBg})` }
             :style="{ width: `${progressPercent}%` }"
           />
         </div>
-        <!-- Volume label -->
         <p class="text-white w-fit text-md" style="white-space: nowrap; width: max-content;">
           {{ formatCurrency(netVolume) }} / {{ formatCurrency(milestone.threshold) }}
         </p>
       </div>
 
-      <!-- Rewards grid: 2 columns, flows to new rows for >2 rewards -->
       <div
         v-if="milestone.rewards.length > 0"
         class="grid gap-2 w-fit mx-auto"
@@ -122,13 +102,11 @@ const taskCardStyle = { borderImageSource: `url(${RECHARGE_ACTIVITY.taskBg})` }
           :key="reward.id"
           class="flex flex-col justify-center items-center gap-2"
         >
-          <!-- Coin reward -->
           <template v-if="reward.reward_type === 'coins'">
             <img :src="ASSETS.COIN_ICON_LARGE" alt="" class="w-20 sm:w-24" aria-hidden="true">
             <span class="text-md text-center font-bold">+{{ reward.coin_value?.toLocaleString() }} Coins</span>
           </template>
 
-          <!-- Resolved reward (prop / vip / badge) -->
           <template v-else-if="resolved">
             <!-- VIP emblem thumbnail: always an animated svga — use AssetPlayer -->
             <template v-if="reward.reward_type === 'vip' && resolved.thumbnailUrl">
@@ -152,7 +130,6 @@ const taskCardStyle = { borderImageSource: `url(${RECHARGE_ACTIVITY.taskBg})` }
               </button>
             </template>
 
-            <!-- Prop / badge thumbnail: static image -->
             <template v-else-if="resolved?.thumbnailUrl">
               <button
                 v-if="resolved.assetUrl"
@@ -189,7 +166,6 @@ const taskCardStyle = { borderImageSource: `url(${RECHARGE_ACTIVITY.taskBg})` }
         </div>
       </div>
 
-      <!-- Receive button -->
       <div class="w-full flex justify-center mt-4">
         <UButton
           variant="solid"
@@ -205,7 +181,6 @@ const taskCardStyle = { borderImageSource: `url(${RECHARGE_ACTIVITY.taskBg})` }
       </div>
     </div>
 
-    <!-- Reward preview modal -->
     <RechargeRewardPreviewModal
       :open="previewReward !== null"
       :reward-type="(previewReward?.reward.reward_type as RewardType | null) ?? null"

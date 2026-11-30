@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Full-screen cinematic overlay for the Recharge Activity ranking finale.
- *
  * Phases rendered:
  *   warning → live Top-3 with amber fire rings + "finale soon" message
  *   burst   → 2 s gold-dust CSS burst (placeholder; swap for VAP asset once available)
@@ -32,10 +30,6 @@ const sound = useMissionFinaleSound()
 // seen-flag still reaches localStorage.
 useBackDismiss(isOpen, dismiss)
 
-// ========================================
-// Data derived from store
-// ========================================
-
 const liveTop3 = computed(() =>
   store.leaderboardFor(props.timeframe)?.entries.slice(0, 3) ?? [],
 )
@@ -43,10 +37,6 @@ const liveTop3 = computed(() =>
 const finalizedTop3 = computed(() =>
   store.finaleSnapshotFor(props.timeframe)?.entries.slice(0, 3) ?? [],
 )
-
-// ========================================
-// Phase side-effects
-// ========================================
 
 watch(phase, (p) => {
   if (p === 'burst') {
@@ -58,10 +48,6 @@ watch(phase, (p) => {
     sound.play(props.timeframe)
   }
 })
-
-// ========================================
-// Helpers
-// ========================================
 
 function rankRingClass(rank: number): string {
   if (rank === 1) return 'ring-yellow-400'
@@ -86,7 +72,6 @@ function rankLabelClass(rank: number): string {
         role="dialog"
         aria-label="Ranking Finale"
       >
-        <!-- Dismiss -->
         <button
           class="absolute top-4 right-4 p-2 text-white/50 hover:text-white transition-colors"
           aria-label="Dismiss finale overlay"
@@ -95,9 +80,6 @@ function rankLabelClass(rank: number): string {
           <span class="i-lucide-x text-xl" />
         </button>
 
-        <!-- ============================================================
-             WARNING: Live Top-3 with amber fire rings
-             ============================================================ -->
         <div v-if="phase === 'warning'" class="w-full max-w-xs px-4 text-center space-y-6">
           <div class="space-y-1">
             <p class="text-amber-300 font-extrabold text-xl tracking-widest uppercase">
@@ -114,7 +96,6 @@ function rankLabelClass(rank: number): string {
               :key="entry.user.id"
               class="flex flex-col items-center gap-1"
             >
-              <!-- Fire ring: CSS pulse around avatar -->
               <div class="relative">
                 <div class="fire-ring absolute inset-0 rounded-full" />
                 <UserAvatar
@@ -142,9 +123,6 @@ function rankLabelClass(rank: number): string {
           </div>
         </div>
 
-        <!-- ============================================================
-             BURST: Gold-dust particle animation (CSS placeholder)
-             ============================================================ -->
         <div
           v-else-if="phase === 'burst'"
           class="flex flex-col items-center gap-6"
@@ -159,9 +137,6 @@ function rankLabelClass(rank: number): string {
           </p>
         </div>
 
-        <!-- ============================================================
-             REVEAL: Finalized Top-3 + dismiss CTA
-             ============================================================ -->
         <div v-else-if="phase === 'reveal'" class="w-full max-w-xs px-4 text-center space-y-5">
           <img
             :src="RECHARGE_ACTIVITY.topHeader"

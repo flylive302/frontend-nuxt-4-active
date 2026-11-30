@@ -1,9 +1,4 @@
 <script setup lang="ts">
-/**
- * Top-3 podium on the /rank page. Highlights ranks 1-3 with larger
- * avatars and gold/silver/bronze accents. The center column (rank 1)
- * is taller; ranks 2 and 3 flank it.
- */
 import type { RankingEntry } from '~/types/ranking'
 import { ASSETS, rankingPodiumFrame } from '~/constants/assets'
 import type { RankingCategory } from '~/constants/ranking'
@@ -16,9 +11,7 @@ const props = defineProps<{
   category: RankingCategory
 }>()
 
-// ========================================
 // Computed: visual order (2 — 1 — 3)
-// ========================================
 
 const visualOrder = computed<RankingEntry[]>(() => {
   const [first, second, third] = props.top3
@@ -26,10 +19,6 @@ const visualOrder = computed<RankingEntry[]>(() => {
   // even though the parent only renders this when length >= 3.
   return [second, first, third].filter((e): e is RankingEntry => e !== undefined)
 })
-
-// ========================================
-// Helpers
-// ========================================
 
 function nameFor(entry: RankingEntry): string {
   if (entry.user) return entry.user.name

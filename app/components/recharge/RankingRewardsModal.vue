@@ -7,10 +7,6 @@ import type { ResolvedRewardAsset } from '~/utils/mission/resolveRewardAsset'
 import { resolveMiceWaveRingColor } from '~/utils/mice-wave-ring-color'
 import { withImageKitTransform } from '~/utils/imagekit'
 
-// ========================================
-// Props & Emits
-// ========================================
-
 defineOptions({ name: 'RechargeRankingRewardsModal' })
 
 const props = defineProps<{
@@ -22,17 +18,9 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-// ========================================
-// Data + Stores
-// ========================================
-
 const { data, isLoading, error, fetch } = useRankingRewards()
 const mallStore = useMallStore()
 const bootstrapStore = useBootstrapStore()
-
-// ========================================
-// Tabs
-// ========================================
 
 const items: TabsItem[] = [
   { label: 'Weekly', value: 'weekly' },
@@ -41,23 +29,13 @@ const items: TabsItem[] = [
 
 const activeTab = ref<string>(props.initialTimeframe ?? 'weekly')
 
-// ========================================
 // Fetch on open (lazy — once per mount)
-// ========================================
 
 watch(() => props.open, (val) => {
   if (val && !data.value) fetch()
 })
 
-// ========================================
-// Preview modal state
-// ========================================
-
 const previewReward = ref<{ reward: RankingRewardItem; resolved: ResolvedRewardAsset } | null>(null)
-
-// ========================================
-// Derived
-// ========================================
 
 // `data` is exposed as a readonly ref; let inference flow the DeepReadonly type
 // rather than annotating a mutable array shape.
@@ -120,7 +98,6 @@ function tileThumbnailSrc(url: string | null | undefined): string {
   >
     <template #content>
       <div class="relative overflow-hidden rounded-2xl">
-        <!-- Modal background frame -->
         <img
           :src="RECHARGE_ACTIVITY.winnersRankRewardsModelBg"
           alt=""
@@ -128,9 +105,7 @@ function tileThumbnailSrc(url: string | null | undefined): string {
           aria-hidden="true"
         >
 
-        <!-- Overlay content -->
         <div class="absolute inset-0 flex flex-col px-4 pt-12 pb-4 overflow-y-auto">
-          <!-- Close button -->
           <UButton
             icon="i-lucide-x"
             color="neutral"
@@ -140,7 +115,6 @@ function tileThumbnailSrc(url: string | null | undefined): string {
             @click="emit('close')"
           />
 
-          <!-- Timeframe tabs -->
           <UTabs
             v-model="activeTab"
             :items="items"
@@ -154,12 +128,10 @@ function tileThumbnailSrc(url: string | null | undefined): string {
             }"
           />
 
-          <!-- Loading -->
           <div v-if="isLoading && !data" class="flex justify-center py-10">
             <div class="w-6 h-6 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
           </div>
 
-          <!-- Error -->
           <div v-else-if="error && !data" class="text-center py-8">
             <p class="text-white/60 text-sm">{{ error }}</p>
             <UButton
@@ -171,7 +143,6 @@ function tileThumbnailSrc(url: string | null | undefined): string {
             </UButton>
           </div>
 
-          <!-- Empty state: no rewards configured for this timeframe -->
           <div
             v-else-if="data && timeframeRewards.length === 0"
             class="flex flex-col items-center justify-center py-10 gap-2"
@@ -182,13 +153,11 @@ function tileThumbnailSrc(url: string | null | undefined): string {
             </p>
           </div>
 
-          <!-- Rank groups -->
           <div v-else-if="data" class="flex flex-col gap-4">
             <div
               v-for="group in rankGroups"
               :key="group.rank"
             >
-              <!-- Rank header -->
               <div
                 class="flex items-center gap-2 mb-2 pb-1 border-b"
                 :class="rankAccent(group.rank)"
@@ -199,7 +168,6 @@ function tileThumbnailSrc(url: string | null | undefined): string {
                 </span>
               </div>
 
-              <!-- No rewards for this rank -->
               <p
                 v-if="group.items.length === 0"
                 class="text-white/40 text-xs text-center py-2"
@@ -207,7 +175,6 @@ function tileThumbnailSrc(url: string | null | undefined): string {
                 No rewards for this rank.
               </p>
 
-              <!-- Reward items row -->
               <div
                 v-else
                 class="flex flex-wrap gap-3 justify-center"
@@ -217,7 +184,6 @@ function tileThumbnailSrc(url: string | null | undefined): string {
                   :key="reward.id"
                   class="flex flex-col items-center gap-1 w-16"
                 >
-                  <!-- Coins -->
                   <template v-if="reward.reward_type === 'coins'">
                     <img :src="ASSETS.COIN_ICON_LARGE" alt="" class="w-14" aria-hidden="true">
                     <span class="text-xs text-center font-bold text-white leading-tight">
@@ -260,7 +226,6 @@ function tileThumbnailSrc(url: string | null | undefined): string {
                     </span>
                   </template>
 
-                  <!-- Prop / Badge: static image -->
                   <template v-else-if="resolved?.thumbnailUrl">
                     <button
                       v-if="resolved.assetUrl"

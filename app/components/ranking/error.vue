@@ -1,7 +1,4 @@
 <script setup lang="ts">
-/**
- * Error state for the /rank page with a retry button.
- */
 defineProps<{
   message: string
 }>()

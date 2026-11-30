@@ -1,6 +1,4 @@
 <script setup lang="ts">
-/** /recharge page body: countdown + daily milestones. */
-
 const { progress, isLoading, error, hours, minutes, seconds, refresh } = useRechargeTimeframe('daily')
 
 // Warm the finale/milestone assets while the user is on the entry tab.

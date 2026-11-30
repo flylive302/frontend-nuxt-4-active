@@ -38,7 +38,6 @@ function avatarSize(rank: number): string {
         :to="entry.user.signature ? `/profile/${entry.user.signature}` : ''"
         class="flex flex-col items-center text-center gap-1"
       >
-        <!-- Avatar with ring accent -->
         <div class="relative mb-2">
           <UserAvatar
             :img="entry.user.avatar ?? ASSETS.AVATAR_PLACEHOLDER"
@@ -69,7 +68,6 @@ function avatarSize(rank: number): string {
           {{ formatCurrency(entry.volume) }}
         </UBadge>
 
-        <!-- Podium base -->
         <div
           class="w-full mt-1 rounded-t-lg flex items-start justify-center pt-1 text-xs font-bold text-black/60"
           :class="entry.rank === 1 ? 'h-12 bg-yellow-500/30' : 'h-6 bg-white/10'"

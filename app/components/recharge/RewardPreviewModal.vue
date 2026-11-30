@@ -4,10 +4,6 @@ import type { ResolvedRewardAsset } from '~/utils/mission/resolveRewardAsset'
 import type { PropType } from '~/types/mall/prop'
 import { propPreviewThumbnailSrc } from '~/utils/imagekit'
 
-// ========================================
-// Props & Emits
-// ========================================
-
 defineOptions({ name: 'RechargeRewardPreviewModal' })
 
 const props = defineProps<{
@@ -20,15 +16,7 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-// ========================================
-// Stores
-// ========================================
-
 const authStore = useAuthStore()
-
-// ========================================
-// Computed
-// ========================================
 
 const isProp = computed(() => props.rewardType === 'prop')
 const isVip = computed(() => props.rewardType === 'vip')
@@ -51,7 +39,6 @@ const badgeThumbnailSrc = computed(() => propPreviewThumbnailSrc(props.resolved?
   >
     <template #content>
       <UCard v-if="resolved" class="bg-surface">
-        <!-- Header -->
         <template #header>
           <div class="flex items-center justify-between">
             <span class="text-base font-bold text-white">{{ resolved.name }}</span>
@@ -65,7 +52,6 @@ const badgeThumbnailSrc = computed(() => propPreviewThumbnailSrc(props.resolved?
           </div>
         </template>
 
-        <!-- Content -->
         <div class="flex items-center justify-center py-4">
           <div class="max-w-60 w-full">
             <!-- Prop: delegate to MallPropAssetView which handles all prop types -->
@@ -81,7 +67,6 @@ const badgeThumbnailSrc = computed(() => propPreviewThumbnailSrc(props.resolved?
               />
             </template>
 
-            <!-- VIP: play card animation -->
             <template v-else-if="isVip && resolved.assetUrl">
               <div class="bg-accented rounded-xl overflow-hidden flex items-center justify-center max-h-100">
                 <AssetPlayer

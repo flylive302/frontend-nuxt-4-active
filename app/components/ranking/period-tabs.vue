@@ -1,8 +1,4 @@
 <script setup lang="ts">
-/**
- * Inner tabs on the /rank page. Selects the time window
- * (Daily / Weekly / Monthly).
- */
 import {
   RANKING_PERIODS,
   PERIOD_LABELS,

@@ -1,8 +1,4 @@
 <script setup lang="ts">
-/**
- * Single row on the global ranking list.
- * Polymorphic: renders user / room / agency with the correct link target.
- */
 import type { RankingEntry } from '~/types/ranking'
 import { ASSETS } from '~/constants/assets'
 import type { RankingCategory } from '~/constants/ranking'
@@ -16,10 +12,6 @@ const props = defineProps<{
   /** When true, applies a subtle highlight (used inside the podium). */
   emphasized?: boolean
 }>()
-
-// ========================================
-// Computed
-// ========================================
 
 const displayName = computed<string>(() => {
   const e = props.entry

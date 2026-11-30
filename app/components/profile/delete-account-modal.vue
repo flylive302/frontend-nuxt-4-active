@@ -1,17 +1,7 @@
 <script setup lang="ts">
-// ========================================
-// Delete Account Modal
-// ========================================
 // Two-step GDPR-compliant warning modal for account deletion.
-// Step 1: Information disclosure (what's deleted vs retained)
-// Step 2: Confirmation (type DELETE + optional reason)
-
-// ========================================
-// Props & Emits
-// ========================================
 
 interface Props {
-  /** Whether the modal is visible */
   modelValue: boolean
 }
 
@@ -20,15 +10,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: boolean]
 }>()
 
-// ========================================
-// Composables
-// ========================================
-
 const { deleteAccount, isDeleting } = useAccountDeletion()
-
-// ========================================
-// State
-// ========================================
 
 const isOpen = computed({
   get: () => props.modelValue,
@@ -37,28 +19,16 @@ const isOpen = computed({
 
 const GRACE_PERIOD_DAYS = 30
 
-/** Current step: 'info' or 'confirm' */
 const step = ref<'info' | 'confirm'>('info')
 
-/** Confirmation text — must type DELETE */
 const confirmText = ref('')
 
-/** Optional deletion reason */
 const reason = ref('')
-
-// ========================================
-// Computed
-// ========================================
 
 const isConfirmValid = computed(() => confirmText.value === 'DELETE')
 
-// ========================================
-// Actions
-// ========================================
-
 function handleClose(): void {
   isOpen.value = false
-  // Reset state on close
   step.value = 'info'
   confirmText.value = ''
   reason.value = ''
@@ -88,11 +58,7 @@ async function handleDelete(): Promise<void> {
   <UModal v-model:open="isOpen">
     <template #content>
       <div class="p-3 mx-auto overflow-y-scroll">
-        <!-- ============================== -->
-        <!-- Step 1: Information & Warning -->
-        <!-- ============================== -->
         <template v-if="step === 'info'">
-          <!-- Header -->
           <div class="flex items-start justify-between mb-5">
             <div class="flex items-center gap-3">
               <div class="flex h-12 w-12 items-center justify-center rounded-full bg-red-950/50 border border-red-900/30">
@@ -116,7 +82,6 @@ async function handleDelete(): Promise<void> {
             />
           </div>
 
-          <!-- Grace Period Notice -->
           <div class="mb-5 rounded-lg bg-amber-950/30 border border-amber-800/30 p-3">
             <div class="flex items-start gap-2">
               <UIcon name="i-lucide-clock" class="h-5 w-5 text-amber-400 mt-0.5 shrink-0" />
@@ -130,7 +95,6 @@ async function handleDelete(): Promise<void> {
             </div>
           </div>
 
-          <!-- What Gets Deleted -->
           <div class="mb-4">
             <h4 class="flex items-center gap-2 text-sm font-semibold text-red-400 mb-2">
               <UIcon name="i-lucide-trash-2" class="h-4 w-4" />
@@ -164,7 +128,6 @@ async function handleDelete(): Promise<void> {
             </ul>
           </div>
 
-          <!-- What Gets Retained -->
           <div class="mb-5">
             <h4 class="flex items-center gap-2 text-sm font-semibold text-emerald-400 mb-2">
               <UIcon name="i-lucide-shield-check" class="h-4 w-4" />
@@ -186,7 +149,6 @@ async function handleDelete(): Promise<void> {
             </ul>
           </div>
 
-          <!-- Actions -->
           <div class="flex flex-col gap-2">
             <UButton
               block
@@ -208,11 +170,7 @@ async function handleDelete(): Promise<void> {
           </div>
         </template>
 
-        <!-- ============================== -->
-        <!-- Step 2: Confirmation -->
-        <!-- ============================== -->
         <template v-if="step === 'confirm'">
-          <!-- Header -->
           <div class="flex items-start justify-between mb-5">
             <div class="flex items-center gap-3">
               <div class="flex h-12 w-12 items-center justify-center rounded-full bg-red-950/50 border border-red-900/30">
@@ -236,7 +194,6 @@ async function handleDelete(): Promise<void> {
             />
           </div>
 
-          <!-- Reason (optional) -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-neutral-300 mb-1.5">
               Reason for leaving
@@ -251,7 +208,6 @@ async function handleDelete(): Promise<void> {
             />
           </div>
 
-          <!-- Type DELETE -->
           <div class="mb-5">
             <label class="block text-sm font-medium text-neutral-300 mb-1.5">
               Type <span class="font-mono text-red-400 font-bold">DELETE</span> to confirm
@@ -266,7 +222,6 @@ async function handleDelete(): Promise<void> {
             >
           </div>
 
-          <!-- Actions -->
           <div class="flex flex-col gap-2">
             <UButton
               block

@@ -4,18 +4,11 @@ import type { GiftRarity } from '~/types/user/user-profile'
 import { GIFT_RARITY_CONFIG } from '~/types/user/user-profile'
 import { giftThumbnailSrc } from '~/utils/imagekit'
 
-// ========================================
-// Props
-// ========================================
-
 const props = withDefaults(defineProps<{
-  /** Image source URL for the item */
   badgeSrc?: string
-  /** Display name of the item */
   itemName?: string
   /** Quantity badge (e.g., total received) */
   quantity?: number
-  /** Rarity level for styling */
   rarity?: GiftRarity
 }>(), {
   badgeSrc: ASSETS.DEFAULT_HISTORY_BADGE,
@@ -24,27 +17,14 @@ const props = withDefaults(defineProps<{
   rarity: 'common',
 })
 
-// ========================================
-// Computed
-// ========================================
-
-/**
- * Border class based on rarity.
- */
 const rarityBorderClass = computed(() =>
   GIFT_RARITY_CONFIG[props.rarity]?.borderClass ?? 'border-primary'
 )
 
-/**
- * Whether to show the quantity badge.
- */
 const showQuantity = computed(() =>
   props.quantity !== undefined && props.quantity > 0
 )
 
-/**
- * Formatted quantity for display (abbreviate large numbers).
- */
 const formattedQuantity = computed(() => {
   if (!props.quantity) return ''
   if (props.quantity >= 1000) {
@@ -63,7 +43,6 @@ const displayBadgeSrc = computed(() =>
     class="p-2 rounded-md bg-neutral-950/50 flex flex-col justify-between items-center relative ring-1 ring-primary"
     :class="rarityBorderClass"
   >
-    <!-- Quantity Badge -->
     <UBadge
       v-if="showQuantity"
       color="primary"
@@ -73,7 +52,6 @@ const displayBadgeSrc = computed(() =>
       {{ formattedQuantity }}
     </UBadge>
 
-    <!-- Item Image -->
     <NuxtImg
       :src="displayBadgeSrc"
       :alt="itemName"
@@ -81,7 +59,6 @@ const displayBadgeSrc = computed(() =>
       loading="lazy"
     />
 
-    <!-- Item Name -->
     <p class="text-xs truncate text-center w-full mt-1">{{ itemName }}</p>
   </div>
 </template>

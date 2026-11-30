@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// ProfileHeader component — encapsulates the cover / avatar / badges / name / stats layout
 </script>
 
 <template>

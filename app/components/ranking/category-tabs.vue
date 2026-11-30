@@ -1,8 +1,4 @@
 <script setup lang="ts">
-/**
- * Outer tabs on the /rank page. Selects the ranking category
- * (Wealth / Charm / Rooms / Agencies).
- */
 import {
   RANKING_CATEGORIES,
   CATEGORY_LABELS,

@@ -3,10 +3,6 @@ import type { TabsItem } from '@nuxt/ui'
 import { RECHARGE_ACTIVITY, ASSETS } from '~/constants/assets'
 import { formatCurrency } from '~/utils/currency'
 
-// ========================================
-// Props & Emits
-// ========================================
-
 defineOptions({ name: 'RechargeHonorWallModal' })
 
 const props = defineProps<{
@@ -18,15 +14,7 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-// ========================================
-// Data
-// ========================================
-
 const { data, isLoading, error, fetch } = useHonorWall()
-
-// ========================================
-// Tabs
-// ========================================
 
 const items: TabsItem[] = [
   { label: 'Weekly', value: 'weekly' },
@@ -35,17 +23,11 @@ const items: TabsItem[] = [
 
 const activeTab = ref<string>(props.initialTimeframe ?? 'weekly')
 
-// ========================================
 // Fetch on open (lazy — once per mount)
-// ========================================
 
 watch(() => props.open, (val) => {
   if (val && !data.value) fetch()
 })
-
-// ========================================
-// Derived
-// ========================================
 
 // `data` is exposed as a readonly ref, so the derived types are DeepReadonly —
 // let inference flow that through rather than annotating a mutable shape.
@@ -92,7 +74,6 @@ function formatInstanceKey(key: string | null, timeframe: string): string {
   >
     <template #content>
       <div class="relative overflow-hidden rounded-2xl">
-        <!-- Modal background frame -->
         <img
           :src="RECHARGE_ACTIVITY.honarWallModelBg"
           alt=""
@@ -100,9 +81,7 @@ function formatInstanceKey(key: string | null, timeframe: string): string {
           aria-hidden="true"
         >
 
-        <!-- Overlay content -->
         <div class="absolute inset-0 flex flex-col px-4 pt-15 pb-4">
-          <!-- Close button -->
           <UButton
             icon="i-lucide-x"
             color="neutral"
@@ -112,7 +91,6 @@ function formatInstanceKey(key: string | null, timeframe: string): string {
             @click="emit('close')"
           />
 
-          <!-- Timeframe tabs -->
           <UTabs
             v-model="activeTab"
             :items="items"
@@ -126,12 +104,10 @@ function formatInstanceKey(key: string | null, timeframe: string): string {
             }"
           />
 
-          <!-- Loading -->
           <div v-if="isLoading && !data" class="flex justify-center py-10">
             <div class="w-6 h-6 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
           </div>
 
-          <!-- Error -->
           <div v-else-if="error && !data" class="text-center py-8">
             <p class="text-white/60 text-sm">{{ error }}</p>
             <UButton
@@ -154,22 +130,17 @@ function formatInstanceKey(key: string | null, timeframe: string): string {
             </p>
           </div>
 
-          <!-- Honor Wall display -->
           <template v-else-if="section && section.instance_key">
-            <!-- Instance label -->
             <p class="text-center text-amber-300 text-xs font-semibold mb-3 tracking-wide">
               {{ formatInstanceKey(section.instance_key, activeTab) }}
             </p>
 
-            <!-- 3 rank slots in 2–1–3 order -->
             <div class="grid grid-cols-3 items-end gap-2 px-1">
               <template v-for="(entry, idx) in visualOrder" :key="idx">
                 <!-- Empty slot -->
                 <div v-if="entry === null" />
 
-                <!-- Rank slot -->
                 <div v-else class="flex flex-col items-center gap-1">
-                  <!-- Rank background frame with avatar overlay -->
                   <div class="relative w-full flex justify-center">
                     <img
                       :src="rankBg(entry.rank)"
@@ -191,12 +162,10 @@ function formatInstanceKey(key: string | null, timeframe: string): string {
                     </div>
                   </div>
 
-                  <!-- Name -->
                   <p class="text-white text-xs font-semibold truncate max-w-full text-center leading-tight">
                     <VipName :name="entry.user.name" :vip="entry.user.vip_level" />
                   </p>
 
-                  <!-- Volume -->
                   <UBadge
                     icon="i-lucide-coins"
                     variant="outline"
