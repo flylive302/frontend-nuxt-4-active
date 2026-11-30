@@ -1,7 +1,3 @@
-// ========================================
-// Reload telemetry boot reporter
-// ========================================
-//
 // Every boot asks one question: did the previous page session end in a reload,
 // and if so, why? See `~/utils/reload-telemetry` for the three causes and why
 // the third is inferred rather than reported.
@@ -16,7 +12,6 @@
 //
 //  - **Report on `app:mounted`.** Grading the outcome means reading the room
 //    store and the resolved route, neither of which is trustworthy earlier.
-// ========================================
 
 export default defineNuxtPlugin((nuxtApp) => {
   const { consume, report } = useReloadTelemetry()

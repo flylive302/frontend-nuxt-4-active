@@ -1,14 +1,9 @@
-// ========================================
-// Legacy WebView polyfills
-// ========================================
-//
 // The Vite build targets modern engines and does NOT polyfill newer
 // built-ins. A long tail of Android WebViews (observed: Chrome 87 on
 // Android 8) lacks `Array.prototype.at` / `String.prototype.at`
 // (Chrome 92+), which vue-router uses (`route.matched.at(-1)`) — crashing
 // every navigation on those devices. Named `00.` + `enforce: 'pre'` so the
 // polyfill lands before any app/router code runs.
-// ========================================
 
 function polyfillAt(proto: { at?: unknown }): void {
   if (typeof proto.at === 'function') return

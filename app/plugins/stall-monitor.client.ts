@@ -1,5 +1,5 @@
 /**
- * Stall monitor bootstrap (client-session-stability 03). INTENT.
+ * INTENT.
  *
  * Wires `services/stallMonitor` once at app startup and supplies the read-only
  * context it needs but may not import itself (services take no stores):
@@ -14,7 +14,7 @@
  * would mis-attribute exactly the cold-boot entries we most want to separate.
  *
  * Every sample here is a **read** of state that already exists. Nothing in this
- * file changes what any subsystem does — measurement only (04 profiles, 05 fixes).
+ * file changes what any subsystem does — measurement only.
  */
 import { init } from '~/services/stallMonitor';
 import { peekSlideQueue } from '~/services/slideQueue';
@@ -74,8 +74,6 @@ export default defineNuxtPlugin({
 });
 
 /**
- * Which tracked subsystems were busy at report time.
- *
  * Correlation, not attribution — a busy subsystem is not a culprit, and the
  * stall monitor keeps this on its own tag for exactly that reason. `mediasoup`
  * is deliberately absent: it has no in-flight flag to read, and Long Animation
@@ -100,7 +98,7 @@ function sampleActiveWork(
   // Room-gated on purpose. The budget's memory is only cleared inside its own
   // lazy computed, so after leaving a room nothing re-evaluates it and the last
   // room's seat count persists for the rest of the page session. Ungated, every
-  // later stall on `/` would be tagged `frame-animations` — pointing 04 at a
+  // later stall on `/` would be tagged `frame-animations` — pointing at a
   // candidate that stopped running, which is the same lie in a new label.
   if (roomStore.currentRoom && activeFrameAnimationCount() > 0) active.push('frame-animations');
 

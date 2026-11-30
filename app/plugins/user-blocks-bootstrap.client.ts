@@ -1,6 +1,3 @@
-// ========================================
-// User Blocks Bootstrap Plugin
-// ========================================
 // Fetches the profile-level blocked-users list once on login, mirroring
 // inbox-bootstrap.client.ts's auth-state-driven pattern (Apple-1.2: block
 // list must be loaded before room chat can filter blocked senders).

@@ -1,7 +1,4 @@
-// ========================================
-// IAP Restore Bootstrap Plugin
-// ========================================
-// Thin INTENT trigger (in-app-purchase/09). Pipeline lives in
+// Thin INTENT trigger. Pipeline lives in
 // `useCoinPurchase().restorePending('auto')` — this file only decides WHEN
 // to fire it: app launch (already signed in), the login transition, and
 // every foreground resume. All three funnel through the same silent,
@@ -17,7 +14,6 @@
 // `@capacitor/app` is a real dependency (not `@capgo/native-purchases`,
 // which the adapter dynamic-imports to keep out of the web bundle) — see
 // `motionPauseOrchestrator.ts` for the same static-import precedent.
-// ========================================
 
 import { App } from '@capacitor/app'
 import { storeFor } from '~/utils/native-platform'

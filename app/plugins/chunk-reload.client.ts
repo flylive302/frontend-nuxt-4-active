@@ -1,7 +1,3 @@
-// ========================================
-// Stale-deploy chunk recovery
-// ========================================
-//
 // Cloudflare Pages serves content-hashed chunks; a deploy invalidates the
 // hashes an already-open tab knows about, so its next lazy import 404s
 // ("Failed to fetch dynamically imported module"). The only real recovery
@@ -17,8 +13,7 @@
 // component whose import resolves EMPTY never reaches either of the first two —
 // vue-router rejects the navigation itself with `Couldn't resolve component
 // "default" at "<path>"`, which only surfaces through `router.onError`. Without
-// this the user sits on a dead route with no reload (Sentry: JAVASCRIPT-VUE-5Y).
-// ========================================
+// this the user sits on a dead route with no reload.
 
 // GATE lives in `~/utils/stale-bundle-error` so it can be unit-tested; the
 // plugin itself is not testable in isolation.

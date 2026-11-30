@@ -1,6 +1,4 @@
 /**
- * SVGA Player Plugin
- *
  * Provides SVGA animation playback using SVGAPlayer-Web-Lite's built-in Parser.
  * The Parser fetches .svga binaries, decompresses (zlib), decodes (protobuf),
  * and creates ImageBitmaps — all in a WebWorker for off-thread performance.
@@ -166,7 +164,7 @@ export default defineNuxtPlugin({
             return out;
         };
 
-        // android-client-performance/15 — small SVGA players (avatar frames,
+        // small SVGA players (avatar frames,
         // 44–66 css px) still draw at full entity resolution (e.g. 413×413)
         // because the lib always renders an offscreen canvas at entity size
         // then drawImage()s it 1:1. When the display box is smaller than the
@@ -252,7 +250,7 @@ export default defineNuxtPlugin({
             viewportGated?: boolean;
         }) => {
             await ensureSvga();
-            // svga-removal 03: viewport gating for every consumer. The lib skips
+            // viewport gating for every consumer. The lib skips
             // drawFrame() while the container isn't intersecting the viewport
             // (closed drawer / scrolled off-screen), but its animation clock keeps
             // running — so one-shot players still fire `onEnd` on time and the

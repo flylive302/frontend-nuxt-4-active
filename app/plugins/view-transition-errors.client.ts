@@ -1,7 +1,3 @@
-// ========================================
-// View Transition rejection handling
-// ========================================
-//
 // The View Transitions spec rejects `ready` / `finished` as NORMAL control
 // flow whenever a transition is skipped or aborted: tab hidden, rapid
 // back-to-back navigations, skipTransition(), duplicate
@@ -21,10 +17,9 @@
 // callback returning a promise it rejects via `abortTransition?.()` on
 // `router.onError`/`app:error`/`vue:error`, so an aborted navigation leaves
 // `updateCallbackDone` rejected with no handler. That was the residual
-// unhandled rejection still reaching Sentry as JAVASCRIPT-VUE-3K/3P/3R
+// unhandled rejection still reaching Sentry
 // (`mechanism: onunhandledrejection`, DOMException, no stacktrace) even with
 // the `ready` catch in place. Catching it closes the last channel.
-// ========================================
 
 export default defineNuxtPlugin((nuxtApp) => {
   const log = createLogger('[ViewTransition]')

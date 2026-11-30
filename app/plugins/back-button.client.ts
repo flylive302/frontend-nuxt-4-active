@@ -1,7 +1,3 @@
-// ========================================
-// Android Back Button Plugin
-// ========================================
-//
 // Thin INTENT trigger. The whole pipeline lives in `useAndroidBackButton`
 // (EXECUTE/REACT) and `utils/backNavigation` (GATE).
 //

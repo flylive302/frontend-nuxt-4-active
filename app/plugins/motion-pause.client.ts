@@ -1,5 +1,5 @@
 /**
- * Global motion-pause bootstrap (room-battery-perf issue 03). INTENT.
+ * INTENT.
  *
  * Wires `motionPauseOrchestrator` once at app startup so every animated
  * surface that registers with `motionPauseRegistry` gets background/
@@ -15,7 +15,7 @@ export default defineNuxtPlugin({
   setup() {
     init();
 
-    // REACT (gift-backlog-and-lag 01): on both edges of "away" (backgrounded /
+    // REACT: on both edges of "away" (backgrounded /
     // tab hidden) forget every queued gift visual. Producers already stop
     // queuing while away; this purge covers what landed just before the
     // signal and anything an in-flight burst still held. Chat, XP and

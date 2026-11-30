@@ -1,7 +1,3 @@
-// ========================================
-// Connectivity Plugin (frontend-offline-resilience/01 — ADR 0026)
-// ========================================
-//
 // Thin INTENT trigger. All pipeline logic lives in `useConnectivityMonitor`.
 //
 // Also owns the ONE case where the full-screen `/offline` page is correct: a
@@ -20,7 +16,6 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[ConnectivityPlugin]')
 
-/** Routes that must never be replaced by the offline screen. */
 const COLD_BOOT_REDIRECT_EXEMPT = ['/offline']
 
 export default defineNuxtPlugin((nuxtApp) => {

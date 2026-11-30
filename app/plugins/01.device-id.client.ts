@@ -1,7 +1,3 @@
-// ========================================
-// Native device id — resolved before the first API call (account-bans 05)
-// ========================================
-//
 // `X-Device-ID` is set by a sync request hook, but the native id comes from an
 // async bridge call (`Device.getId()`). This plugin awaits it once, at boot.
 //

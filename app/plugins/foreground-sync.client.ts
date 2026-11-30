@@ -1,6 +1,3 @@
-// ========================================
-// Foreground Sync Plugin
-// ========================================
 // Thin INTENT trigger. The Laravel→MSAB realtime bridge is at-most-once
 // with no replay (see useUserSync, useInboxReconcile): a socket that dies
 // while the app is backgrounded loses whatever balance/inbox events fired

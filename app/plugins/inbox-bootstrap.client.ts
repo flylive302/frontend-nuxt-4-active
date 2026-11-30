@@ -1,6 +1,3 @@
-// ========================================
-// Inbox Bootstrap Plugin
-// ========================================
 // Fetches the inbox thread list once the user is authenticated. Formerly
 // gated on an 'echo:ready' hook fired by the (now removed) Echo/Reverb
 // plugin — DM/official realtime hints ride the MSAB socket relay instead

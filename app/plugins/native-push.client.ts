@@ -4,7 +4,7 @@ import { createLogger } from '~/utils/logger'
 import { usePushSubscription } from '~/composables/notification/usePushSubscription'
 
 /**
- * Native push tap handling (Capacitor only) — capacitor-06 / ADR 0013.
+ * Native push tap handling (Capacitor only) — ADR 0013.
  *
  * The FCM analogue of the service worker's `notificationclick`: when the user
  * taps a system-tray notification, deep-link to the `url` the backend put in the
@@ -15,9 +15,8 @@ import { usePushSubscription } from '~/composables/notification/usePushSubscript
  * no `pushNotificationReceived` handler here.
  *
  * This plugin owns the persistent tap listener AND the boot-time token sync.
- * No-ops on the web build.
  *
- * `parallel: true` (boot-and-asset-delivery 08): it has no ordering dependency on any other
+ * `parallel: true`: it has no ordering dependency on any other
  * plugin, so the native bridge round trips below no longer serialize the plugin chain.
  */
 export default defineNuxtPlugin({

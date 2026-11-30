@@ -2,8 +2,6 @@ import { Capacitor } from '@capacitor/core'
 import { StatusBar, Style } from '@capacitor/status-bar'
 
 /**
- * Native status-bar styling (Capacitor only) — capacitor-05.
- *
  * Edge-to-edge itself is handled natively: `EdgeToEdge.enable()` in MainActivity
  * + the SafeArea plugin feed system-bar insets to CSS `env(safe-area-inset-*)`.
  * This plugin only sets the status-bar *icon* style for legibility.
@@ -17,9 +15,7 @@ import { StatusBar, Style } from '@capacitor/status-bar'
  * devices still draw behind a transparent bar. Each call is guarded so a missing
  * platform capability never blocks bootstrap.
  *
- * No-ops on the web build.
- *
- * `parallel: true` (boot-and-asset-delivery 08): it has no ordering dependency on any other
+ * `parallel: true`: it has no ordering dependency on any other
  * plugin, so the native bridge round trips below no longer serialize the plugin chain.
  */
 export default defineNuxtPlugin({

@@ -1,6 +1,4 @@
 /**
- * VAP (Video Animation Player) Plugin
- *
  * Provides alpha-video playback using a WebGL shader that composites
  * RGB and alpha regions from a single MP4 video onto a transparent canvas.
  *
@@ -9,8 +7,6 @@
  * 2. Loads {name}.mp4 into a hidden <video> element (hardware decoded)
  * 3. On each frame, a WebGL shader samples RGB from one region and alpha
  *    from another, outputting a transparent animation on the visible canvas
- *
- * Falls back to a 2D canvas software renderer when WebGL is unavailable.
  *
  * Zero npm dependencies — uses native <video> + WebGL/Canvas2D APIs.
  *
@@ -21,10 +17,6 @@ import * as giftAssetCache from '~/services/giftAssetCache'
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[VAP]')
-
-// ========================================
-// WebGL Shaders
-// ========================================
 
 const VERTEX_SHADER = `
   attribute vec2 a_position;
@@ -37,7 +29,6 @@ const VERTEX_SHADER = `
 `
 
 /**
- * Fragment shader that composites RGB + alpha from different video regions.
  * u_rgbRect and u_aRect are normalized [x, y, w, h] regions within the video texture.
  * The alpha region's red channel is used as the alpha value.
  */
@@ -61,10 +52,6 @@ const FRAGMENT_SHADER = `
     gl_FragColor = vec4(rgbColor.rgb, alpha);
   }
 `
-
-// ========================================
-// WebGL Helpers
-// ========================================
 
 function compileShader(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
   const shader = gl.createShader(type)!
@@ -90,7 +77,6 @@ function createProgram(gl: WebGLRenderingContext): WebGLProgram {
     gl.deleteProgram(program)
     throw new Error(`[VAP] Program link error: ${info}`)
   }
-  // Clean up individual shaders after linking
   gl.deleteShader(vs)
   gl.deleteShader(fs)
   return program
@@ -123,10 +109,6 @@ function setupGeometry(gl: WebGLRenderingContext, program: WebGLProgram): void {
   gl.vertexAttribPointer(aTex, 2, gl.FLOAT, false, 0, 0)
 }
 
-/**
- * Try to acquire a WebGL context with fallback chain.
- * Returns null if no WebGL context is available.
- */
 function tryGetWebGLContext(canvas: HTMLCanvasElement): WebGLRenderingContext | null {
   const glOptions = {
     alpha: true,
@@ -134,7 +116,6 @@ function tryGetWebGLContext(canvas: HTMLCanvasElement): WebGLRenderingContext | 
     preserveDrawingBuffer: false,
   }
 
-  // Try each WebGL variant on the actual canvas
   for (const name of ['webgl', 'webgl2', 'experimental-webgl'] as const) {
     try {
       const ctx = canvas.getContext(name, glOptions) as WebGLRenderingContext | null
@@ -158,22 +139,12 @@ function tryGetWebGLContext(canvas: HTMLCanvasElement): WebGLRenderingContext | 
   return null
 }
 
-// ========================================
-// Renderer Interfaces
-// ========================================
-
 interface Renderer {
-  /** Draw a single frame from the video onto the canvas */
   drawFrame(video: HTMLVideoElement): void
-  /** Clear the canvas to transparent */
   clear(): void
-  /** Release GPU/canvas resources */
   destroy(): void
 }
 
-/**
- * WebGL-based renderer (GPU accelerated, best performance).
- */
 function createWebGLRenderer(
   canvas: HTMLCanvasElement,
   gl: WebGLRenderingContext,
@@ -190,7 +161,6 @@ function createWebGLRenderer(
   // premultiplied RGB (rgb*alpha) but canvas was premultipliedAlpha:false,
   // causing the browser to divide rgb/alpha → artifacts near zero-alpha = black backdrop.
 
-  // Create video texture
   const texture = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -198,7 +168,6 @@ function createWebGLRenderer(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
 
-  // Set uniform locations
   const uRgbRect = gl.getUniformLocation(program, 'u_rgbRect')
   const uARect = gl.getUniformLocation(program, 'u_aRect')
 
@@ -244,7 +213,6 @@ function createWebGLRenderer(
 }
 
 /**
- * 2D Canvas software renderer (fallback when WebGL is unavailable).
  * Uses canvas compositing operations (destination-in) to apply the alpha mask.
  * The alpha region's RED channel is converted to actual ALPHA before compositing.
  */
@@ -315,7 +283,6 @@ function createCanvas2DRenderer(
       ctx.globalCompositeOperation = 'destination-in'
       ctx.drawImage(alphaCanvas, 0, 0)
 
-      // Reset composite mode
       ctx.globalCompositeOperation = 'source-over'
     },
     clear() {
@@ -330,17 +297,9 @@ function createCanvas2DRenderer(
   }
 }
 
-// ========================================
-// Plugin
-// ========================================
-
 export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
-  // Cache for parsed VAP JSON configs
   const configCache = new Map<string, Promise<VapConfig>>()
 
-  /**
-   * Fetch and cache a VAP config JSON.
-   */
   const preloadConfig = (jsonUrl: string): Promise<VapConfig> => {
     if (!configCache.has(jsonUrl)) {
       const promise = fetch(jsonUrl)
@@ -353,16 +312,11 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
     return configCache.get(jsonUrl)!
   }
 
-  /**
-   * Check if a config is already cached.
-   */
   const isCached = (jsonUrl: string): boolean => {
     return configCache.has(jsonUrl)
   }
 
   /**
-   * Create a new VAP player instance.
-   *
    * @param options.canvas - Target canvas element for rendering
    * @param options.name - Video URL — can include .mp4 extension (e.g. /vip/3/card.mp4). The .json config is derived automatically.
    * @param options.loop - Loop count (0 = infinite, 1 = play once)
@@ -376,7 +330,6 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
     autoplay?: boolean
     muted?: boolean
   }): Promise<VapPlayer> => {
-    // Derive base name: strip .mp4 extension if present, so we can build both paths
     const baseName = options.name.endsWith('.mp4')
       ? options.name.slice(0, -4)
       : options.name
@@ -386,7 +339,7 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
     const isMuted = options.muted ?? true
 
 
-    // EXECUTE: Fetch config
+    // EXECUTE
     const config = await preloadConfig(jsonUrl)
     const { info } = config
 
@@ -394,7 +347,7 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
     options.canvas.width = info.w
     options.canvas.height = info.h
 
-    // EXECUTE: Initialize renderer (WebGL with 2D canvas fallback)
+    // EXECUTE
     let renderer: Renderer
 
     const gl = tryGetWebGLContext(options.canvas)
@@ -411,7 +364,7 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
       renderer = createCanvas2DRenderer(options.canvas, info)
     }
 
-    // EXECUTE: Create hidden video element
+    // EXECUTE
     const video = document.createElement('video')
     video.crossOrigin = 'anonymous'
     video.playsInline = true
@@ -420,7 +373,6 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
     video.style.display = 'none'
     document.body.appendChild(video)
 
-    // State
     let frameHandle: number | null = null
     let usingRVFC = false
     let currentLoop = 0
@@ -434,7 +386,6 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
     }
     const supportsRVFC = typeof rvfc.requestVideoFrameCallback === 'function'
 
-    // Player instance
     const player: VapPlayer = {
       onStart: undefined,
       onEnd: undefined,
@@ -492,7 +443,7 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
         })
       },
 
-      // Motion-pause (profile-page-audit step 5): halt decode + upload without
+      // Motion-pause: halt decode + upload without
       // resetting position or firing onStop, so resume() continues in place.
       pause() {
         if (destroyed) return
@@ -569,7 +520,6 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
         player.onEnd?.()
         return
       }
-      // Loop again
       video.currentTime = 0
       video.play()
         .then(() => {
@@ -581,7 +531,6 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
 
     video.addEventListener('ended', handleEnded)
 
-    // Wait for video to be ready
     // IMPORTANT: Attach listeners BEFORE setting src to prevent race condition
     // where canplaythrough fires before the listener is registered (common on
     // page refresh when the video is already cached by the browser)
@@ -622,7 +571,6 @@ export default defineNuxtPlugin({ name: 'vap-player', parallel: true, setup() {
     })
 
 
-    // Autoplay if requested
     if (options.autoplay ?? true) {
       player.start()
     }

@@ -1,10 +1,5 @@
-// ========================================
-// Bootstrap Client Plugin
-// ========================================
-
 /**
  * Bootstrap plugin — thin INTENT trigger.
- * Delegates all orchestration to useBootstrapInit composable.
  *
  * PERF: Fire-and-forget — never blocks app mounting.
  * The automatic animation passes are quiet; only the asset-manager modal's
@@ -25,7 +20,7 @@ export default defineNuxtPlugin(() => {
 
   // Animation downloads start once the catalog is ready AND the first screen
   // has settled, on Wi-Fi only; on mobile data they wait for the first room
-  // entry (boot-and-asset-delivery 04). Never during cold boot.
+  // entry. Never during cold boot.
   watchDeliveryTriggers()
 
   if (import.meta.client) {

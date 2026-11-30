@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 
 /**
- * OTA live-update bootstrap (Capacitor only) — capacitor-07 / ADR 0010. INTENT.
+ * OTA live-update bootstrap (Capacitor only) — ADR 0010. INTENT.
  *
  * Thin trigger: the pipeline lives in `useOtaUpdate()`. Two jobs, in order:
  *
@@ -11,8 +11,6 @@ import { Capacitor } from '@capacitor/core'
  *     to the previous bundle and make OTA look broken with no error.
  *  2. `runOtaCheck()` fire-and-forget — checking/downloading a bundle must never
  *     block or delay app boot.
- *
- * No-ops on the web build.
  */
 export default defineNuxtPlugin({
   name: 'ota-update',

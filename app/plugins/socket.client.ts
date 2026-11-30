@@ -1,12 +1,4 @@
-// ========================================
-// Socket Client Plugin
-// ========================================
-
-
-
 /**
- * Socket Plugin - App-Wide Connection
- *
  * Sole owner of the audio socket connection lifecycle.
  * Connects on login (with async token refresh), disconnects on logout.
  * Stays connected for the entire user session.
@@ -19,8 +11,7 @@
  * skips its self-heal resync on the first connect because bootstrap's
  * after-first-paint `syncUser()` snapshot is assumed to start once the socket is
  * already live. Deferring the connect puts that snapshot ahead of the socket on
- * nearly every cold start, so a balance/badge/DM push landing in between is lost
- * (boot-and-asset-delivery 08 tried it and dropped it for this reason).
+ * nearly every cold start, so a balance/badge/DM push landing in between is lost.
  */
 export default defineNuxtPlugin({
   name: 'audio-socket',
@@ -34,7 +25,6 @@ export default defineNuxtPlugin({
     const authStore = useAuthStore()
     const { connect, disconnect } = useAudioSocket()
 
-    // Watch auth state and connect/disconnect accordingly
     watch(
       () => authStore.isAuthenticated,
       async (isAuth, wasAuth) => {
