@@ -10,7 +10,6 @@ defineProps<{
 
 <template>
   <div class="flex items-center gap-3 px-4 py-3 hover:bg-elevated transition-colors cursor-pointer active:bg-elevated/80">
-    <!-- Icon -->
     <div class="relative shrink-0">
       <div class="size-12 rounded-full bg-primary/15 flex items-center justify-center">
         <icon name="i-lucide-shield-check" class="size-6 text-primary" />
@@ -23,7 +22,6 @@ defineProps<{
       </span>
     </div>
 
-    <!-- Content -->
     <div class="flex-1 min-w-0">
       <div class="flex items-center justify-between gap-2">
         <span class="text-sm font-semibold truncate">Official</span>

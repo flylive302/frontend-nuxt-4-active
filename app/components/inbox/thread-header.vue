@@ -13,9 +13,8 @@ const props = withDefaults(
     isSystem?: boolean
     /** Full page pins the header with `position: fixed`; a drawer contains it in-flow instead. */
     fixed?: boolean
-    /** dm-realtime-platform/07: presence dot on the avatar. */
     online?: boolean
-    /** dm-messenger-v2/07: participant's last-activity timestamp, for the "Last seen …" fallback. */
+    /** participant's last-activity timestamp, for the "Last seen …" fallback. */
     lastSeenAt?: string | null
   }>(),
   { avatar: null, frameId: null, signature: null, gender: null, fixed: true, vip: null, lastSeenAt: null },
@@ -25,7 +24,7 @@ defineEmits<{
   (e: 'block' | 'deleteChat' | 'report' | 'back'): void
 }>()
 
-// dm-messenger-v2/07: "Online" wins; otherwise "Last seen …" from lastSeenAt,
+// "Online" wins; otherwise "Last seen …" from lastSeenAt,
 // or nothing when neither is known (graceful fallback).
 const presence = computed(() => presenceLabel(props.online ?? false, props.lastSeenAt ?? null))
 
@@ -47,13 +46,11 @@ const profileTo = computed(() => (!props.isSystem && props.signature ? `/profile
       @click="$emit('back')"
     />
 
-    <!-- Avatar + Name (tap → public profile when available) -->
     <component
       :is="profileTo ? NuxtLink : 'div'"
       :to="profileTo ?? undefined"
       class="flex items-center gap-3 flex-1 min-w-0"
     >
-      <!-- Avatar / Icon -->
       <div class="relative shrink-0">
         <div
           v-if="isSystem"
@@ -69,7 +66,6 @@ const profileTo = computed(() => (!props.isSystem && props.signature ? `/profile
         />
       </div>
 
-      <!-- Name + Signature + Gender -->
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-1.5">
           <span class="text-sm font-semibold truncate"><VipName :name="name" :vip="vip" /></span>
@@ -95,7 +91,6 @@ const profileTo = computed(() => (!props.isSystem && props.signature ? `/profile
       </div>
     </component>
 
-    <!-- Actions menu -->
     <UDropdownMenu
       v-if="!isSystem"
       :items="[

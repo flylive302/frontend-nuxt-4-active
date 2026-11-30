@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * The game itself — iframe, launch spinner and error state.
- *
  * INTENT only. Rendered in exactly one place at a time: inside the sheet panel
  * (`half` / `tall`) or inside the full-screen overlay (`full`). It lives in its
  * own component so the iframe's attributes exist ONCE instead of being copied into
@@ -58,8 +56,8 @@ function bindFrame(el: Element | ComponentPublicInstance | null): void {
 
       `launching` is our own API call for a session token, and it is fast.
       `loading` lasts until the iframe's `load` fires, which waits on a whole
-      Cocos bundle and had not fired 20s after the player was already spinning
-      on 2026-08-04. Covering that window would put a spinner over a playable
+      Cocos bundle and had not fired 20s after the player was already spinning.
+      Covering that window would put a spinner over a playable
       game, which is the same defect the deleted load timeout caused.
 
       Once the iframe is attached, THEIR loader takes over — it shows a real

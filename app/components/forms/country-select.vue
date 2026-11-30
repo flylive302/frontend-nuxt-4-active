@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Standalone country-of-residence selector. Emits an ISO 3166-1 alpha-2 code.
 // Deliberately independent of any phone number — see forms/phone-number-input.vue.
 import type { Country } from '~/composables/auth/usePhoneSchema'
 import { useCountries } from '~/composables/shared/useCountries'

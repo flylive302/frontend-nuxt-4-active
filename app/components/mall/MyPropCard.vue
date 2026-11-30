@@ -1,5 +1,3 @@
-<!-- ~/components/mall/MyPropCard.vue -->
-<!-- Displays a user's owned prop with equip/unequip -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { UserProp } from '~/types/mall/prop'
@@ -9,10 +7,6 @@ import { useMallStore } from '~/stores/mall'
 import { withImageKitTransform } from '~/utils/imagekit'
 import { formatUserPropExpiryLabel, userPropExpiryColorClass } from '~/utils/userPropExpiry'
 import { canUnequipUserProp, isOriginalSignature, isRareId } from '~/utils/userPropOrigin'
-
-// ========================================
-// Props & Emits
-// ========================================
 
 defineOptions({ name: 'MyPropCard' })
 
@@ -25,10 +19,6 @@ const emit = defineEmits<{
   (e: 'equip' | 'unequip', userPropId: number): void
   (e: 'select', userProp: UserProp): void
 }>()
-
-// ========================================
-// Computed
-// ========================================
 
 const mallStore = useMallStore()
 
@@ -69,10 +59,6 @@ const showUnequip = computed(() => canUnequipUserProp(props.userProp))
 const expiryDisplay = computed(() => formatUserPropExpiryLabel(props.userProp))
 const expiryColor = computed(() => userPropExpiryColorClass(props.userProp))
 
-// ========================================
-// Handlers
-// ========================================
-
 function handleToggleEquip(): void {
   if (isExpired.value) return
 
@@ -96,7 +82,6 @@ function handleSelect(): void {
       'glowing-border': isEquipped
     }"
   >
-    <!-- Thumbnail -->
     <div 
       class="aspect-square relative bg-muted/20 cursor-pointer"
       @click="handleSelect"
@@ -114,7 +99,6 @@ function handleSelect(): void {
         <icon :name="icon" class="size-10" :class="iconColor" />
       </div>
 
-      <!-- Equipped Badge -->
       <div 
         v-if="isEquipped" 
         class="absolute top-1.5 right-1.5"
@@ -125,7 +109,6 @@ function handleSelect(): void {
         </UBadge>
       </div>
 
-      <!-- Expired Overlay -->
       <div 
         v-if="isExpired" 
         class="absolute inset-0 bg-black/60 flex items-center justify-center"
@@ -134,9 +117,7 @@ function handleSelect(): void {
       </div>
     </div>
 
-    <!-- Info -->
     <div class="p-2 space-y-1.5">
-      <!-- Signature number -->
       <p
         v-if="signatureNumber"
         class="font-bold text-base tabular-nums tracking-wide truncate"
@@ -144,7 +125,6 @@ function handleSelect(): void {
         {{ signatureNumber }}
       </p>
 
-      <!-- Name (+ Original / Rare ID label) -->
       <div class="flex items-center gap-1 min-w-0">
         <p class="font-medium text-xs truncate">{{ userProp.name }}</p>
         <UBadge v-if="isOriginal" color="neutral" size="xs" variant="subtle" class="shrink-0">
@@ -155,10 +135,8 @@ function handleSelect(): void {
         </UBadge>
       </div>
 
-      <!-- Expiry -->
       <p class="text-[10px]" :class="expiryColor">{{ expiryDisplay }}</p>
 
-      <!-- Equip/Unequip Button -->
       <UButton
         v-if="!isExpired && (!isEquipped || showUnequip)"
         size="xs"

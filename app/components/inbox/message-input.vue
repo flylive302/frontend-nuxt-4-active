@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Voice recording (dm-messenger-v2/04): message-input calls useDmComposer
+// Voice recording: message-input calls useDmComposer
 // directly for hold-to-record — it needs the composer's `recording` state
 // and the store's `activeThreadId` (thread-panel already sets this on
 // mount), the same way pick-image's threadId flows through thread-panel.
@@ -65,8 +65,6 @@ function handleFilePicked(e: Event): void {
   if (file) emit('pick-image', file)
   input.value = '' // allow re-picking the same file
 }
-
-// ── Hold-to-record (mic button, touch + mouse) ─────────────────────────
 
 function startHold(clientX: number): void {
   const threadId = store.activeThreadId
@@ -170,7 +168,6 @@ onBeforeUnmount(() => {
       @change="handleFilePicked"
     >
 
-    <!-- Recording overlay: elapsed time + slide-to-cancel hint -->
     <div
       v-if="isRecording"
       class="absolute inset-x-3 top-0 -translate-y-full pb-2 flex items-center justify-between text-xs px-2"

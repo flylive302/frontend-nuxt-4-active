@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Full-screen game shell — our own header bar over a viewport-sized layer.
- *
  * INTENT only: it draws the layer and reports `back` / `close`. What those do is
  * the parent's call.
  *

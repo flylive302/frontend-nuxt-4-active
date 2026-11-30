@@ -1,10 +1,5 @@
 <script setup lang="ts">
 import { COLOR_TEXT_CLASS, COLOR_BORDER_CLASS, COLOR_BG_10_CLASS } from '~/utils/color-classes'
-// ========================================
-// Shared Level Page Component
-// ========================================
-// UI + event binding for wealth/charm level pages.
-// Both pages are visually identical — only color, XP source, and description differ.
 
 import { h, computed, onMounted } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -14,10 +9,6 @@ import type { LevelComputedStatus } from '~/utils/levels'
 import { withImageKitTransform } from '~/utils/imagekit'
 import { useLevelUpDrain } from '~/composables/progression/useLevelUpDrain'
 
-// ========================================
-// Props
-// ========================================
-
 const props = defineProps<{
   color: 'secondary' | 'info'
   category: 'wealth' | 'charm'
@@ -26,31 +17,21 @@ const props = defineProps<{
   description: string
 }>()
 
-// ========================================
-// Store Dependencies (read-only)
-// ========================================
-
 const authStore = useAuthStore()
 const bootstrapStore = useBootstrapStore()
 const balanceStore = useBalanceStore()
 const { syncUser } = useUserSync()
 
-// ========================================
 // Level-Up Celebration (page-gated, own-track only)
-// ========================================
 
 const { currentModal, drain, closeModal } = useLevelUpDrain()
 
 onMounted(() => {
   drain(props.category)
-  // balance is in-memory (lucky-tap-balance-store); refresh from server on open so a money page never shows a stale number.
+  // balance is in-memory; refresh from server on open so a money page never shows a stale number.
   // Shared by both /levels/wealth and /levels/charm (they only render this component).
   void syncUser()
 })
-
-// ========================================
-// Table Setup
-// ========================================
 
 interface LevelRow {
   level: string
@@ -85,10 +66,6 @@ const columns: ColumnDef<LevelRow>[] = [
   },
 
 ]
-
-// ========================================
-// Computed — Reactive Level Calculation
-// ========================================
 
 const loading = computed(() => !bootstrapStore.isReady)
 
@@ -167,7 +144,6 @@ const tableData = computed<LevelRow[]>(() =>
     >
 
     <div class="p-2 mx-3 bg-neutral-950/50 -mt-26 rounded-xl border" :class="COLOR_BORDER_CLASS[color]">
-      <!-- User Info Grid -->
       <div class="grid grid-cols-9 gap-1">
         <UserAvatar
             :animated="true"
@@ -202,14 +178,12 @@ const tableData = computed<LevelRow[]>(() =>
         </div>
       </div>
 
-      <!-- Progress Bar -->
       <UProgress :model-value="progressValue" :color="color" class="mt-2" />
       <div class="flex justify-between items-center">
         <p class="text-md font-bold">LvL: {{ currentLevel }}</p>
         <p class="text-md font-bold">LvL: {{ nextLevel }}</p>
       </div>
 
-      <!-- XP Info Box -->
       <p
           v-if="!loading && userXp != null"
           class="text-base font-bold bg-elevated rounded-md px-2 py-1 leading-tight glow-primary"
@@ -222,18 +196,15 @@ const tableData = computed<LevelRow[]>(() =>
     </div>
 
     <div class="px-3 my-8">
-      <!-- Level Description -->
       <h2 class="text-lg font-bold">Level Description</h2>
       <p class="text-sm font-semibold text-muted mt-1">
         {{ description }}
       </p>
 
-      <!-- Loading Table Skeleton -->
       <div v-if="loading" class="mt-4 space-y-2">
         <div v-for="i in 5" :key="i" class="h-12 bg-muted rounded animate-pulse" />
       </div>
 
-      <!-- Level Table -->
       <UTable
         v-else-if="tableData.length > 0"
         :columns="columns"

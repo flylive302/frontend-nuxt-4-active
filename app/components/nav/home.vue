@@ -31,7 +31,6 @@ const officialBadge = computed(() => {
       class="nav-home-header fixed inset-x-0 top-0 z-50 px-2 pb-1 safe-area-top flex items-center justify-between before:absolute before:inset-0 before:-z-10 before:pointer-events-none before:bg-neutral-950/80 before:border-b before:border-white/10 before:transition-opacity before:duration-300 before:ease-out before:will-change-[opacity] motion-reduce:before:transition-none"
       :class="isScrolled ? 'before:opacity-100' : 'before:opacity-0'"
   >
-    <!-- Brand -->
     <NuxtImg
         :src="ASSETS.LOGO_MAIN"
         alt="FlyLive"
@@ -40,9 +39,7 @@ const officialBadge = computed(() => {
         class="h-10 min-w-auto mt-1"
     />
 
-    <!-- Actions -->
     <div class="flex items-center gap-1.5">
-      <!---->
       <UButton
           aria-label="Leaderboard"
           size="md"

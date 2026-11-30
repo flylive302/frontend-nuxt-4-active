@@ -1,11 +1,5 @@
 <script setup lang="ts">
 import { ASSETS } from '~/constants/assets'
-// ========================================
-// Home Following Carousel
-// ========================================
-// Displays ranked following users in a draggable horizontal carousel.
-// Each card links to /profile/{signature}.
-// Uses UCarousel (Embla) with dragFree for momentum scrolling.
 
 import { NuxtLink } from '#components'
 import type { FollowingCard } from '~/composables/user/useFollowingData'

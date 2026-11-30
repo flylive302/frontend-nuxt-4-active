@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// Independent phone number input. The dial code is chosen on its own and is
-// NOT tied to the residence country (forms/country-select.vue). Emits a full
-// E.164 string (e.g. "+14155551234") via v-model.
+// The dial code is chosen on its own and is
+// NOT tied to the residence country (forms/country-select.vue).
 import type { Country } from '~/composables/auth/usePhoneSchema'
 import { useCountries } from '~/composables/shared/useCountries'
 
@@ -47,7 +46,6 @@ function onDialChange(country: Country | undefined): void {
   emitModel()
 }
 
-// Paste of a full "+<dial><number>" splits into dial code + national digits.
 function handlePaste(event: ClipboardEvent): void {
   const pasted = event.clipboardData?.getData('text') || ''
   if (!pasted.startsWith('+')) return
@@ -67,7 +65,6 @@ function handlePaste(event: ClipboardEvent): void {
   emitModel()
 }
 
-// Split an existing E.164 value (edit flow) into dial country + national digits.
 function initFromModel(): void {
   const value = model.value
   if (!value || !value.startsWith('+')) return

@@ -4,7 +4,7 @@ import { formatRelativeTime } from '~/utils/date'
 
 const props = defineProps<{ thread: Thread }>()
 
-// dm-realtime-platform/07: presence dot, scoped to subscribed contacts only.
+// presence dot, scoped to subscribed contacts only.
 const presenceStore = usePresenceStore()
 const isOnline = computed(() => presenceStore.onlineByUserId[Number(props.thread.participant.id)] === true)
 </script>
@@ -12,7 +12,6 @@ const isOnline = computed(() => presenceStore.onlineByUserId[Number(props.thread
 <template>
   <div
     class="flex items-center gap-3 px-4 py-3 hover:bg-elevated transition-colors cursor-pointer active:bg-elevated/80">
-    <!-- Avatar -->
     <div class="relative shrink-0">
       <UserAvatar
           :img="thread.participant.avatar"
@@ -28,7 +27,6 @@ const isOnline = computed(() => presenceStore.onlineByUserId[Number(props.thread
       />
     </div>
 
-    <!-- Content -->
     <div class="flex-1 min-w-0">
       <div class="flex items-center justify-between gap-2">
         <span class="text-sm font-semibold truncate"><VipName :name="thread.participant.name" :vip="thread.participant.vip_level" /></span>

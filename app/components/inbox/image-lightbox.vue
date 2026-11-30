@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// Full-screen DM image viewer (dm-messenger-v2/03): dark backdrop,
-// pinch-zoom + double-tap zoom, one-finger pan when zoomed, swipe-down or
-// tap/close-button to dismiss. Body scroll lock + gesture math live in
+// Body scroll lock + gesture math live in
 // useImageLightbox; this component is INTENT-only — bind events, render.
 //
 // Ownership: this component owns the single useImageLightbox() instance.
@@ -49,7 +47,6 @@ function measure(): void {
   )
 }
 
-// ── Touch gesture wiring ───────────────────────────────
 function touchPoint(t: Touch): Vec2 {
   return { x: t.clientX, y: t.clientY }
 }
@@ -119,7 +116,6 @@ defineExpose({ open })
         :style="{ opacity: isSwiping ? Math.max(0.3, 1 - swipeOffsetY / 400) : 1 }"
         @click.self="onBackdropClick"
       >
-        <!-- Close button -->
         <button
           type="button"
           class="absolute top-3 right-3 z-10 size-10 rounded-full bg-black/40 flex items-center justify-center text-white active:scale-95 transition-transform safe-area-top"
@@ -129,7 +125,6 @@ defineExpose({ open })
           <UIcon name="i-lucide-x" class="size-6" />
         </button>
 
-        <!-- Gesture viewport -->
         <div
           ref="viewportEl"
           class="relative w-full h-full flex items-center justify-center overflow-hidden touch-none"

@@ -1,15 +1,9 @@
-<!-- ~/components/mall/PropCard.vue -->
-<!-- Displays a catalog prop with purchase option -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Prop } from '~/types/mall/prop'
 import { PROP_TYPE_ICONS, PROP_TYPE_COLORS } from '~/constants/mall'
 import { resolveMiceWaveRingColor } from '~/utils/mice-wave-ring-color'
 import { withImageKitTransform } from '~/utils/imagekit'
-
-// ========================================
-// Props & Emits
-// ========================================
 
 defineOptions({ name: 'PropCard' })
 
@@ -20,10 +14,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'select', prop: Prop): void
 }>()
-
-// ========================================
-// Computed
-// ========================================
 
 const icon = computed(() => PROP_TYPE_ICONS[props.prop.type])
 const iconColor = computed(() => PROP_TYPE_COLORS[props.prop.type])
@@ -48,9 +38,6 @@ const isSoldOut = computed(() =>
   props.prop.inventory_count !== null && props.prop.inventory_count <= 0
 )
 
-/**
- * Format price for display.
- */
 const priceDisplay = computed(() => {
   const price = props.prop.price
   if (price >= 1_000_000) return (price / 1_000_000).toFixed(1) + 'M'
@@ -58,17 +45,10 @@ const priceDisplay = computed(() => {
   return price.toLocaleString()
 })
 
-/**
- * Duration display.
- */
 const durationDisplay = computed(() => {
   if (!props.prop.duration_days) return 'Permanent'
   return `${props.prop.duration_days} days`
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleClick(): void {
   if (isAvailable.value) {
@@ -83,9 +63,8 @@ function handleClick(): void {
     :class="{ 'opacity-50 cursor-not-allowed': !isAvailable || isSoldOut }"
     @click="handleClick"
   >
-    <!-- Thumbnail -->
     <div class="aspect-square relative bg-muted/20">
-      <!-- Mice wave: static ring (svga-removal 05) — never fetch SVGA for the listing card -->
+      <!-- Mice wave: static ring — never fetch SVGA for the listing card -->
       <MiceWaveRing v-if="isMiceWave" :color="miceWaveRingColor" :animated="false" />
       <img
         v-else-if="prop.thumbnail_url"
@@ -99,7 +78,6 @@ function handleClick(): void {
         <icon :name="icon" class="size-12" :class="iconColor" />
       </div>
 
-      <!-- Sold Out Badge -->
       <div 
         v-if="isSoldOut" 
         class="absolute inset-0 bg-black/60 flex items-center justify-center"
@@ -107,7 +85,6 @@ function handleClick(): void {
         <span class="text-white font-bold text-sm">SOLD OUT</span>
       </div>
 
-      <!-- VIP Badge -->
       <div 
         v-if="prop.vip_level_required > 0"
         class="absolute top-2 right-2"
@@ -118,12 +95,9 @@ function handleClick(): void {
       </div>
     </div>
 
-    <!-- Info -->
     <div class="p-3 space-y-1">
-      <!-- Name -->
       <p class="font-semibold text-sm truncate">{{ prop.name }}</p>
 
-      <!-- Price & Duration -->
       <div class="flex items-center justify-between text-xs">
         <div class="flex items-center gap-1 text-amber-500">
           <icon name="i-lucide-coins" class="size-3.5" />

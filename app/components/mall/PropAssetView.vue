@@ -1,5 +1,3 @@
-<!-- ~/components/mall/PropAssetView.vue -->
-<!-- Shared prop asset preview (frame / animation / room_theme / signature / fallback). -->
 <!-- Used by PropDetailModal and MyPropDetailModal so the rendering lives in one place. -->
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -41,7 +39,6 @@ const assetImageSrc = computed(() => withImageKitTransform(props.assetUrl, { w: 
 </script>
 
 <template>
-  <!-- Frame: UserAvatar with frame -->
   <template v-if="type === 'frame'">
     <UserAvatar
       :animated="true"
@@ -51,7 +48,7 @@ const assetImageSrc = computed(() => withImageKitTransform(props.assetUrl, { w: 
     />
   </template>
 
-  <!-- Mice wave: animated ring pulse (svga-removal 05, replaces SVGA preview) -->
+  <!-- Mice wave: animated ring pulse (replaces SVGA preview) -->
   <!-- No `overflow-hidden` here (unlike the other type frames) — the pulse's -->
   <!-- box-shadow extends past the ring's own box and would get clipped. -->
   <template v-else-if="type === 'mice_wave'">
@@ -60,7 +57,6 @@ const assetImageSrc = computed(() => withImageKitTransform(props.assetUrl, { w: 
     </div>
   </template>
 
-  <!-- Animated props: animated asset (svga · vap · video · image) -->
   <template v-else-if="type === 'entry_animation' || type === 'chat_bubble' || type === 'data_card' || type === 'slides'">
     <div class="aspect-square bg-muted/20 rounded-xl overflow-hidden flex items-center justify-center">
       <AssetPlayer
@@ -72,7 +68,6 @@ const assetImageSrc = computed(() => withImageKitTransform(props.assetUrl, { w: 
     </div>
   </template>
 
-  <!-- Room Theme: thumbnail + asset images -->
   <template v-else-if="type === 'room_theme'">
     <div class="space-y-2">
       <img
@@ -92,14 +87,12 @@ const assetImageSrc = computed(() => withImageKitTransform(props.assetUrl, { w: 
     </div>
   </template>
 
-  <!-- Signature / Unique ID: ProfileBadge -->
   <template v-else-if="type === 'signature'">
     <div class="aspect-square bg-muted/20 rounded-xl overflow-hidden flex items-center justify-center">
       <ProfileBadge :txt="String(signatureValue ?? name)" />
     </div>
   </template>
 
-  <!-- Fallback: Icon -->
   <template v-else>
     <div class="aspect-square bg-muted/20 rounded-xl overflow-hidden flex items-center justify-center">
       <icon :name="icon" class="size-16" :class="iconColor" />

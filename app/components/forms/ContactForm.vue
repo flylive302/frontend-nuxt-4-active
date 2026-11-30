@@ -186,14 +186,12 @@ function triggerFileInput(): void {
           </template>
         </UFormField>
 
-        <!-- Attachments -->
         <div class="space-y-2">
           <p class="text-sm font-medium">
             Attachments
             <span class="text-muted font-normal">({{ attachments.length }}/6)</span>
           </p>
 
-          <!-- Completed thumbnails -->
           <div
             v-if="hasAttachmentActivity"
             class="flex flex-wrap gap-2"
@@ -219,7 +217,6 @@ function triggerFileInput(): void {
               </button>
             </div>
 
-            <!-- In-flight uploads -->
             <div
               v-for="up in uploadingAttachments"
               :key="up.localName"
@@ -243,7 +240,6 @@ function triggerFileInput(): void {
             </div>
           </div>
 
-          <!-- Error message -->
           <p
             v-if="attachmentError"
             role="alert"
@@ -252,7 +248,6 @@ function triggerFileInput(): void {
             {{ attachmentError }}
           </p>
 
-          <!-- Add button + hidden input -->
           <div>
             <input
               ref="fileInputRef"

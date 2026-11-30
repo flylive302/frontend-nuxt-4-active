@@ -20,7 +20,6 @@ const props = withDefaults(
 // blocked, request denied). Page navigates to /inbox; drawer just closes.
 const emit = defineEmits<{ (e: 'exit'): void }>()
 
-// ── Composables ───────────────────────────────────────
 const store = useInboxStore()
 const { openThread, closeThread, loadOlderMessages, sendMessage, markRead } = useInboxActions()
 const { pickImage, cancelUpload, retryUpload, discardFailed } = useDmComposer()
@@ -30,7 +29,6 @@ const { isOtherTyping, sendTyping, listenForTyping, stopListening } = useTypingI
 const authStore = useAuthStore()
 const toast = useToast()
 
-// ── Grouping / day separators (pure derivation, dm-messenger-v2/07) ──
 function groupPosition(index: number): MessageGroupPosition {
   return computeGroupPosition(store.messages, index)
 }
@@ -53,11 +51,9 @@ function groupWrapperClass(index: number): string[] {
   ]
 }
 
-// ── Thread meta ───────────────────────────────────────
 const thread = computed(() => store.threadById(props.threadId))
 const isRequest = computed(() => thread.value?.kind === 'request')
 
-// dm-realtime-platform/07: presence dot for the header.
 const presenceStore = usePresenceStore()
 const isPeerOnline = computed(() => {
   const peerId = thread.value?.participant.id
@@ -65,12 +61,10 @@ const isPeerOnline = computed(() => {
   return presenceStore.onlineByUserId[Number(peerId)] === true
 })
 
-// ── Scroll (dm-messenger-v2/07: scroll-to-bottom pill) ────
 const scrollEl = ref<HTMLElement | null>(null)
 const threadMessages = computed(() => store.messages)
 const { isScrolledUp, newMessageCount, scrollToBottom, onScroll, jumpToBottom } = useThreadScrollPill(scrollEl, threadMessages)
 
-// ── Lightbox (dm-messenger-v2/03) ─────────────────────
 // Bubble emits `open-image` with the full media payload; the lightbox owns
 // its own gesture/open state internally, we just call its exposed `open()`
 // with the asset URL.
@@ -80,7 +74,6 @@ function onOpenImage(payload: MediaContentPayload): void {
   lightboxRef.value?.open(payload.url)
 }
 
-// ── Long-press message action ─────────────────────────
 const selectedMessageId = ref<string | null>(null)
 const showMessageMenu = ref(false)
 
@@ -123,7 +116,6 @@ async function handleUnsend(): Promise<void> {
   showMessageMenu.value = false
 }
 
-// ── Accept / Deny request ─────────────────────────────
 const accepting = ref(false)
 const denying = ref(false)
 
@@ -140,7 +132,6 @@ async function handleDeny(): Promise<void> {
   if (ok) emit('exit')
 }
 
-// ── Send ──────────────────────────────────────────────
 async function handleSend(content: string): Promise<void> {
   await sendMessage(props.threadId, content)
 }
@@ -149,7 +140,6 @@ function handlePickImage(file: File): void {
   pickImage(props.threadId, file)
 }
 
-// ── Block / Delete Chat / Report ──────────────────────
 const showBlockConfirm = ref(false)
 const showDeleteConfirm = ref(false)
 const showReportModal = ref(false)
@@ -179,9 +169,8 @@ async function confirmDeleteChat(): Promise<void> {
   if (ok) emit('exit')
 }
 
-// ── Init ──────────────────────────────────────────────
 onMounted(async () => {
-  // Thread-open reconcile trigger (issue 03, dm-realtime-platform): refetches
+  // Thread-open reconcile trigger: refetches
   // thread list + unread counts (covers metadata like kind/isInitiator) and,
   // since activeThreadId is now set, this thread's tail.
   openThread(props.threadId)
@@ -200,7 +189,6 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="flex flex-col h-full overflow-hidden relative">
-    <!-- Header -->
     <InboxThreadHeader
       :fixed="fixedHeader"
       :name="thread?.participant.name ?? ''"
@@ -217,21 +205,18 @@ onBeforeUnmount(() => {
       @back="emit('exit')"
     />
 
-    <!-- Messages -->
     <div
       ref="scrollEl"
       class="flex-1 overflow-y-auto pb-2 flex flex-col"
       :class="fixedHeader ? 'pt-[calc(3.5rem+env(safe-area-inset-top,0px))]' : ''"
       @scroll.passive="onScroll"
     >
-      <!-- Loading -->
       <div v-if="store.messagesLoading && store.messages.length === 0" class="space-y-3 px-3 pt-6">
         <div v-for="i in 4" :key="i" class="animate-pulse flex" :class="i % 2 === 0 ? 'justify-end' : 'justify-start'">
           <div class="h-10 bg-muted/30 rounded-2xl" :class="i % 2 === 0 ? 'w-40' : 'w-52'" />
         </div>
       </div>
 
-      <!-- Empty -->
       <div
         v-else-if="store.messages.length === 0 && !store.messagesLoading"
         class="flex flex-col items-center justify-center py-16 text-center px-6 flex-1"
@@ -246,7 +231,6 @@ onBeforeUnmount(() => {
         <!-- Spacer pushes messages to bottom like WhatsApp -->
         <div class="flex-1" />
 
-        <!-- Load older button -->
         <div v-if="store.messagesHasMore && store.messages.length > 0" class="flex justify-center py-2">
           <UButton
             size="xs"
@@ -259,9 +243,7 @@ onBeforeUnmount(() => {
           </UButton>
         </div>
 
-        <!-- Message bubbles: grouped clusters + day separators (dm-messenger-v2/07) -->
         <template v-for="(msg, idx) in store.messages" :key="msg.id">
-          <!-- Day separator -->
           <div v-if="showDaySeparator(idx)" class="flex justify-center py-2">
             <span class="text-[10px] font-medium text-muted bg-elevated/80 px-3 py-1 rounded-full">
               {{ daySeparatorLabel(msg.sentAt) }}
@@ -280,7 +262,6 @@ onBeforeUnmount(() => {
           </div>
         </template>
 
-        <!-- Typing indicator -->
         <div v-if="isOtherTyping" class="flex justify-start px-3 mb-1.5">
           <div class="bg-elevated rounded-2xl rounded-bl-sm px-4 py-2.5 flex items-center gap-1">
             <span class="typing-dot size-1.5 bg-muted rounded-full" />
@@ -291,7 +272,6 @@ onBeforeUnmount(() => {
       </template>
     </div>
 
-    <!-- Scroll-to-bottom pill (dm-messenger-v2/07) -->
     <Transition name="scroll-pill">
       <button
         v-if="isScrolledUp"
@@ -305,7 +285,6 @@ onBeforeUnmount(() => {
       </button>
     </Transition>
 
-    <!-- Request banner — recipient view -->
     <div v-if="isRequest && !thread?.isInitiator" class="px-4 py-3 bg-elevated border-t border-muted/20">
       <p class="text-xs text-muted text-center mb-3">
         <span class="font-semibold text-default"><VipName :name="thread?.participant.name ?? ''" :vip="thread?.participant.vip_level" /></span>
@@ -336,7 +315,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Request banner — initiator view (waiting) -->
     <div v-else-if="isRequest && thread?.isInitiator" class="px-4 py-2 bg-elevated border-t border-muted/20">
       <p class="text-xs text-muted text-center">
         Waiting for <span class="font-semibold text-default"><VipName :name="thread?.participant.name ?? ''" :vip="thread?.participant.vip_level" /></span> to accept your request
@@ -354,7 +332,6 @@ onBeforeUnmount(() => {
       @pick-image="handlePickImage"
     />
 
-    <!-- Message action sheet -->
     <UModal v-model:open="showMessageMenu">
       <template #content>
         <div class="p-4 space-y-1">
@@ -398,7 +375,6 @@ onBeforeUnmount(() => {
         </div>
       </template>
     </UModal>
-    <!-- Block confirm dialog -->
     <UModal v-model:open="showBlockConfirm">
       <template #content>
         <div class="p-5 text-center space-y-4">
@@ -415,7 +391,6 @@ onBeforeUnmount(() => {
       </template>
     </UModal>
 
-    <!-- Report user modal -->
     <ReportModal
       v-if="thread?.participant.id"
       v-model:open="showReportModal"
@@ -423,10 +398,8 @@ onBeforeUnmount(() => {
       :reportable-id="Number(thread.participant.id)"
     />
 
-    <!-- Full-screen image lightbox (dm-messenger-v2/03) -->
     <InboxImageLightbox ref="lightboxRef" />
 
-    <!-- Delete chat confirm dialog -->
     <UModal v-model:open="showDeleteConfirm">
       <template #content>
         <div class="p-5 text-center space-y-4">
@@ -446,10 +419,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* ── Same-sender clustering (dm-messenger-v2/07) ──────────────────────── */
 /* message-bubble.vue owns its own mb-1.5 + corner radii; we tighten/round
    via :deep() from the wrapper rather than editing that component (owned
-   by a parallel agent — see issue 07). */
+   by a parallel agent). */
 
 /* Tight spacing: first/middle of a cluster sit close to the next bubble. */
 .thread-msg--first :deep(.mb-1\.5),
@@ -486,7 +458,7 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-/* ── Typing indicator dots ────────────────────────────────────────────
+/*
    WhatsApp-style stagger: each dot lifts + brightens in sequence. A custom
    keyframe (not animate-bounce) so the rise is small and the opacity pulse
    reads clearly at size-1.5. */
@@ -511,7 +483,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* ── Scroll-to-bottom pill transition ─────────────────────────────────── */
 .scroll-pill-enter-active,
 .scroll-pill-leave-active {
   transition: opacity 0.15s ease, transform 0.15s ease;

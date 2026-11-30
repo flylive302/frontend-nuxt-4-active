@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * LuckyGiftFly — one fixed full-screen canvas that draws every lucky fly.
- *
  * INTENT only: owns the <canvas>, its size, and the requestAnimationFrame
  * loop. All motion lives in `services/luckyFlyRenderer.ts`; where a fly goes
  * is decided in `useLuckyFly`. The loop runs only while there is work, so an
@@ -30,10 +28,6 @@ const { attachRenderer, detachRenderer, invalidateSeatPositions } = useLuckyFly(
 
 let renderer: LuckyFlyRenderer | null = null;
 let frameId = 0;
-
-// ========================================
-// Helpers
-// ========================================
 
 /**
  * Largest size a fly is ever drawn at, in device pixels.
@@ -108,8 +102,6 @@ function fitToViewport(): void {
 }
 
 /**
- * `resize` handler.
- *
  * Opening the chat composer raises the soft keyboard, which fires `resize`
  * with a shorter viewport. Re-allocating the backing store there wipes the
  * canvas mid-animation and costs a full-viewport allocation on the phones
@@ -130,10 +122,6 @@ function onViewportResize(): void {
   }
   fitToViewport();
 }
-
-// ========================================
-// Lifecycle
-// ========================================
 
 onMounted(() => {
   const ctx = canvasRef.value?.getContext("2d");

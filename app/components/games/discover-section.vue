@@ -1,8 +1,5 @@
 <script setup lang="ts">
 /**
- * Games section on the Discover page — the Fly games grid, and the full-screen
- * layer a tapped game opens in.
- *
  * INTENT only. Every decision lives in `useGamesPage` (catalogue, visibility, the
  * Fly bridge); this file binds it to the shared tile / frame / overlay components.
  *

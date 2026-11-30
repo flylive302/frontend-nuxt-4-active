@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * LuckyMultiplierFloat
- *
  * Renders the sender-side no-draw notice pills in the room chat area, below
  * the last seats. Win cashback no longer floats here — it renders as the ONE
  * state-driven center animation (LuckyCashbackCenter), so rapid wins can
@@ -9,10 +7,6 @@
  */
 import type { FloatingMultiplier } from '~/types/lucky';
 import { luckyFloatLanePct } from '~/utils/lucky-cashback';
-
-// ============================================
-// Props
-// ============================================
 
 defineProps<{
   /** Active floaters from useLuckyGift (notices only) */
@@ -65,7 +59,6 @@ defineProps<{
   display: inline-block;
 }
 
-/* Notice float: no-draw hint — subdued text pill, stays readable then fades */
 .lucky-float--notice {
   color: #e5e7eb;
   background: rgba(17, 24, 39, 0.72);
@@ -100,7 +93,6 @@ defineProps<{
   }
 }
 
-/* Vue TransitionGroup classes */
 .lucky-float-enter-active {
   transition: all 0.3s ease-out;
 }

@@ -30,7 +30,6 @@ const activeIndex = computed(() => {
   const p = route.path;
   // Chat icon: any inbox page
   if (p.startsWith('/inbox')) return 3;
-  // Exact match for remaining items
   const match = navItems.find(item => item.to && p === item.to);
   return match?.index ?? 2;
 });

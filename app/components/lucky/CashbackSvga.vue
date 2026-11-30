@@ -1,8 +1,7 @@
 <script setup lang="ts">
 /**
- * One cashback win animation (INTENT). Picks the authored .svga for the
- * multiplier's prize tier and draws the fixed label + coins-won amount into its
- * two text placeholders, then renders a single SvgaPlayer. Renders nothing for
+ * One cashback win animation (INTENT).
+ * Renders nothing for
  * a ×0 bust — a losing draw has no animation at all.
  */
 import {

@@ -15,7 +15,6 @@ const emit = defineEmits<{
 <template>
 
   <div class="flex items-start px-3 overflow-x-auto">
-    <!-- "All" Chip -->
     <button
       class="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-semibold transition-colors duration-200 text-white"
       :class="modelValue === ''
@@ -29,7 +28,6 @@ const emit = defineEmits<{
 
     <div class="flex items-center gap-2 px-2 pb-1 overflow-x-auto scrollbar-horizontal">
 
-      <!-- Country Chips -->
       <button
 v-for="country in activeCountries" :key="country"
         class="shrink-0 flex items-center gap-1.5 font-semibold transition-all duration-200 text-white rounded-t-md"

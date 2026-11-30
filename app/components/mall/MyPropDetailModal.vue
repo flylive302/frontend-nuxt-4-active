@@ -1,5 +1,3 @@
-<!-- ~/components/mall/MyPropDetailModal.vue -->
-<!-- Modal for previewing owned prop details with equip/unequip -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { UserProp } from '~/types/mall/prop'
@@ -8,10 +6,6 @@ import { useAuthStore } from '~/stores/auth'
 import { useMallStore } from '~/stores/mall'
 import { formatUserPropExpiryLabel, userPropExpiryColorClass } from '~/utils/userPropExpiry'
 import { canUnequipUserProp, isOriginalSignature, isRareId } from '~/utils/userPropOrigin'
-
-// ========================================
-// Props & Emits
-// ========================================
 
 defineOptions({ name: 'MyPropDetailModal' })
 
@@ -26,16 +20,8 @@ const emit = defineEmits<{
   (e: 'equip' | 'unequip', userPropId: number): void
 }>()
 
-// ========================================
-// Stores
-// ========================================
-
 const authStore = useAuthStore()
 const mallStore = useMallStore()
-
-// ========================================
-// Computed
-// ========================================
 
 /**
  * `UserProp` (GET /api/v1/user/props) does not carry `metadata` — resolve the
@@ -66,9 +52,6 @@ const showUnequip = computed(() => props.userProp ? canUnequipUserProp(props.use
 const expiryDisplay = computed(() => props.userProp ? formatUserPropExpiryLabel(props.userProp) : '')
 const expiryColor = computed(() => props.userProp ? userPropExpiryColorClass(props.userProp) : 'text-muted')
 
-/**
- * Source type label for display.
- */
 const sourceLabel = computed(() => {
   if (!props.userProp) return ''
   const labels: Record<string, string> = {
@@ -79,10 +62,6 @@ const sourceLabel = computed(() => {
   }
   return labels[props.userProp.source_type] ?? props.userProp.source_type
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleToggleEquip(): void {
   if (!props.userProp || isExpired.value) return
@@ -106,7 +85,6 @@ function handleClose(): void {
   >
     <template #content>
       <UCard v-if="userProp" class="bg-surface overflow-scroll">
-        <!-- Header -->
         <template #header>
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -123,9 +101,7 @@ function handleClose(): void {
           </div>
         </template>
 
-        <!-- Content -->
         <div class="space-y-4 overflow-scroll">
-          <!-- Asset Preview - Type Specific Rendering -->
           <div class="max-w-50 mx-auto">
             <MallPropAssetView
               :type="userProp.type"
@@ -138,17 +114,14 @@ function handleClose(): void {
             />
           </div>
 
-          <!-- Name -->
           <h2 class="text-xl font-bold text-center">{{ userProp.name }}</h2>
 
-          <!-- Signature number + Original / Rare ID label -->
           <div v-if="signatureNumber" class="flex items-center justify-center gap-2">
             <span class="text-2xl font-bold tabular-nums tracking-wide">{{ signatureNumber }}</span>
             <UBadge v-if="isOriginal" color="neutral" size="xs" variant="subtle">Original</UBadge>
             <UBadge v-if="isRare" color="warning" size="xs" variant="subtle">Rare ID</UBadge>
           </div>
 
-          <!-- Details -->
           <div class="grid grid-cols-2 gap-3 text-sm">
             <div class="bg-muted/20 rounded-lg p-3 text-center">
               <p class="text-muted text-xs mb-1">Duration</p>
@@ -160,7 +133,6 @@ function handleClose(): void {
             </div>
           </div>
 
-          <!-- Equipped Status -->
           <div
             v-if="isEquipped"
             class="flex items-center justify-center gap-2 text-primary text-sm"
@@ -169,7 +141,6 @@ function handleClose(): void {
             <span>Currently Equipped</span>
           </div>
 
-          <!-- Expired Warning -->
           <div
             v-if="isExpired"
             class="flex items-center justify-center gap-2 text-error text-sm"
@@ -179,10 +150,8 @@ function handleClose(): void {
           </div>
         </div>
 
-        <!-- Footer -->
         <template #footer>
           <div class="flex flex-col gap-2">
-            <!-- Equip/Unequip Button -->
             <UButton
               v-if="!isExpired && (!isEquipped || showUnequip)"
               block
@@ -202,7 +171,6 @@ function handleClose(): void {
               </template>
             </UButton>
 
-            <!-- Expired: Cannot equip -->
             <UButton
               v-else-if="isExpired"
               block

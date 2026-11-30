@@ -16,32 +16,31 @@ const emit = defineEmits<{
   'cancel-upload': []
   /** Manual retry on a failed bubble, reusing the cached compressed blob. */
   'retry-upload': []
-  /** Discard a failed bubble without retrying. */
   'discard-failed': []
-  /** Image thumbnail tapped — parent wires this to the lightbox (dm-messenger-v2/03). */
+  /** Image thumbnail tapped — parent wires this to the lightbox. */
   'open-image': [payload: MediaContentPayload]
 }>()
 
 // Seen (peer's watermark has reached this message) vs delivered (readAt fallback
-// for self-heal before the first reconcile carries the watermark). Read receipts
-// (dm-realtime-platform/08): seen ticks are derived from the thread-level
+// for self-heal before the first reconcile carries the watermark). Read receipts:
+// seen ticks are derived from the thread-level
 // watermark, not a per-message flag.
 const isSeen = computed(() => isMessageSeen(props.message.id, props.peerSeenUpToMessageId, props.message.readAt))
 
-// Upload lifecycle (dm-messenger-v2/02): optimistic media bubbles carry
+// Upload lifecycle: optimistic media bubbles carry
 // uploadStatus/uploadProgress/localPreviewUrl until they settle into a
 // confirmed server message (fields undefined there).
 const isUploading = computed(() => props.message.kind === 'media' && props.message.uploadStatus === 'uploading')
 const isUploadFailed = computed(() => props.message.kind === 'media' && props.message.uploadStatus === 'failed')
 
-// Media / voice payloads (dm-messenger-v2): resolution lives in a pure util so
+// Media / voice payloads: resolution lives in a pure util so
 // the structured-key-first, legacy-`content`-fallback contract is testable and
 // shared with the copy action. A payload that won't resolve degrades to the
 // "unknown" placeholder below rather than crashing the bubble.
 const mediaPayload = computed<MediaContentPayload | null>(() => resolveMediaPayload(props.message))
 const voicePayload = computed<VoiceContentPayload | null>(() => resolveVoicePayload(props.message))
 
-// Voice playback derivation (dm-messenger-v2/05): waveform bars, progress,
+// Voice playback derivation: waveform bars, progress,
 // remaining time and rate label all come from this composable subscribing
 // to the shared engine — component stays INTENT-only.
 const {
@@ -103,7 +102,6 @@ const renderKind = computed<RenderKind>(() => {
   return 'unknown'
 })
 
-// Long-press / right-click support
 let touchTimer: ReturnType<typeof setTimeout> | null = null
 
 function onTouchStart() {
@@ -144,11 +142,10 @@ function onContextMenu(e: Event) {
         message.unsent ? 'opacity-70' : '',
       ]"
     >
-      <!-- Unsent placeholder -->
       <p v-if="message.unsent" class="leading-snug italic px-2 py-1" :class="message.isOwn ? 'text-white/70' : 'text-muted'">
         <UIcon name="i-lucide-ban" class="size-3 inline mr-1" />This message was deleted
       </p>
-      <!-- Media thumbnail: intrinsic-ratio placeholder reserves layout space (no reflow on load); tap opens lightbox (dm-messenger-v2/03 consumes this emit) -->
+      <!-- Media thumbnail: intrinsic-ratio placeholder reserves layout space (no reflow on load); tap opens lightbox -->
       <div
         v-else-if="renderKind === 'media'"
         class="relative"
@@ -165,7 +162,6 @@ function onContextMenu(e: Event) {
           style="max-height: 320px;"
           alt="Sent image"
         >
-        <!-- Uploading: progress ring + cancel -->
         <div v-if="isUploading" class="absolute inset-0 flex items-center justify-center">
           <button
             type="button"
@@ -176,7 +172,6 @@ function onContextMenu(e: Event) {
             <span class="text-[10px] font-semibold">{{ message.uploadProgress ?? 0 }}%</span>
           </button>
         </div>
-        <!-- Failed: retry / discard -->
         <div v-else-if="isUploadFailed" class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/40 rounded-xl">
           <UIcon name="i-lucide-triangle-alert" class="size-5 text-white" />
           <div class="flex gap-2">
@@ -197,7 +192,6 @@ function onContextMenu(e: Event) {
           </div>
         </div>
       </div>
-      <!-- Voice note: play/pause + waveform scrubber + speed toggle (dm-messenger-v2/05) -->
       <div v-else-if="renderKind === 'voice'" class="flex items-center gap-2 px-1.5 py-1.5 min-w-56">
         <button
           type="button"
@@ -250,14 +244,12 @@ function onContextMenu(e: Event) {
       <p v-else-if="renderKind === 'unknown'" class="leading-snug italic px-2 py-1" :class="message.isOwn ? 'text-white/70' : 'text-muted'">
         <UIcon name="i-lucide-image-off" class="size-3 inline mr-1" />Update your app to view this message
       </p>
-      <!-- Normal content -->
       <p v-else class="allow-copy leading-snug wrap-break-word">{{ message.content }}</p>
       <p
         class="text-[10px] mt-0.5 text-right flex items-center justify-end gap-0.5"
         :class="message.isOwn ? 'text-white/60' : 'text-muted'"
       >
         {{ formatRelativeTime(message.sentAt) }}
-        <!-- Read receipt checkmarks -->
         <UIcon
           v-if="message.isOwn && !message.unsent"
           :name="isSeen ? 'i-lucide-check-check' : 'i-lucide-check'"

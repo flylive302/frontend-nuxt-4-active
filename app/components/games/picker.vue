@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * Games picker — the grid of tiles shown before any session exists.
- *
  * INTENT only. The catalogue and its states come in as props; a tap goes out as
  * `select`, a retry as `retry`. Nothing is fetched or launched here.
  *

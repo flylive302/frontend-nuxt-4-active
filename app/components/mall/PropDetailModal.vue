@@ -1,14 +1,8 @@
-<!-- ~/components/mall/PropDetailModal.vue -->
-<!-- Modal for viewing prop details and purchasing -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Prop } from '~/types/mall/prop'
 import { PROP_TYPE_ICONS, PROP_TYPE_COLORS, PROP_TYPE_LABELS } from '~/constants/mall'
 import { useAuthStore } from '~/stores/auth'
-
-// ========================================
-// Props & Emits
-// ========================================
 
 defineOptions({ name: 'PropDetailModal' })
 
@@ -23,15 +17,7 @@ const emit = defineEmits<{
   (e: 'purchase', propId: number): void
 }>()
 
-// ========================================
-// Stores
-// ========================================
-
 const authStore = useAuthStore()
-
-// ========================================
-// Computed
-// ========================================
 
 const icon = computed(() => props.prop ? PROP_TYPE_ICONS[props.prop.type] : '')
 const iconColor = computed(() => props.prop ? PROP_TYPE_COLORS[props.prop.type] : '')
@@ -45,34 +31,21 @@ const isSoldOut = computed(() =>
   props.prop?.inventory_count !== null && (props.prop?.inventory_count ?? 0) <= 0
 )
 
-/**
- * Format price for display.
- */
 const priceDisplay = computed(() => {
   if (!props.prop) return '0'
   const price = props.prop.price
   return price.toLocaleString()
 })
 
-/**
- * Duration display.
- */
 const durationDisplay = computed(() => {
   if (!props.prop?.duration_days) return 'Permanent'
   return `${props.prop.duration_days} days`
 })
 
-/**
- * Inventory display.
- */
 const inventoryDisplay = computed(() => {
   if (!props.prop || props.prop.inventory_count === null) return 'Unlimited'
   return `${props.prop.inventory_count} left`
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 function handlePurchase(): void {
   if (props.prop && isAvailable.value) {
@@ -92,7 +65,6 @@ function handleClose(): void {
   >
     <template #content>
       <UCard v-if="prop" class="bg-surface overflow-scroll">
-        <!-- Header -->
         <template #header>
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -109,9 +81,7 @@ function handleClose(): void {
           </div>
         </template>
 
-        <!-- Content -->
         <div class="space-y-4 overflow-scroll">
-          <!-- Asset Preview - Type Specific Rendering -->
           <div class="max-w-50 mx-auto">
             <MallPropAssetView
               :type="prop.type"
@@ -125,15 +95,12 @@ function handleClose(): void {
             />
           </div>
 
-          <!-- Name -->
           <h2 class="text-xl font-bold text-center">{{ prop.name }}</h2>
 
-          <!-- Description -->
           <p v-if="prop.description" class="text-sm text-muted text-center">
             {{ prop.description }}
           </p>
 
-          <!-- Details -->
           <div class="grid grid-cols-2 gap-3 text-sm">
             <div class="bg-muted/20 rounded-lg p-3 text-center">
               <p class="text-muted text-xs mb-1">Duration</p>
@@ -145,7 +112,6 @@ function handleClose(): void {
             </div>
           </div>
 
-          <!-- VIP Requirement -->
           <div 
             v-if="prop.vip_level_required > 0" 
             class="flex items-center justify-center gap-2 text-warning text-sm"
@@ -155,17 +121,14 @@ function handleClose(): void {
           </div>
         </div>
 
-        <!-- Footer -->
         <template #footer>
           <div class="flex flex-col gap-2">
-            <!-- Price -->
             <div class="flex items-center justify-center gap-2 text-lg">
               <icon name="i-lucide-coins" class="size-5 text-amber-500" />
               <span class="font-bold text-amber-500">{{ priceDisplay }}</span>
               <span class="text-muted text-sm">coins</span>
             </div>
 
-            <!-- Purchase Button -->
             <UButton
               block
               size="lg"

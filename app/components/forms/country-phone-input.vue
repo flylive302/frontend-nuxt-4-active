@@ -12,7 +12,6 @@ withDefaults(defineProps<Props>(), {
   error: undefined
 })
 
-// Named v-models for each field
 const countryCode = defineModel<string>('countryCode', { default: '' })
 const dialCode = defineModel<string>('dialCode', { default: '' })
 const phone = defineModel<string>('phone', { default: '' })
@@ -61,9 +60,6 @@ function focusPhoneInput(): void {
   })
 }
 
-/**
- * Handles country selection change
- */
 function onCountryChange(country: Country | undefined): void {
   if (!country) return
 
@@ -80,9 +76,6 @@ function onCountryChange(country: Country | undefined): void {
   nextTick(hideHiddenInputs)
 }
 
-/**
- * Sync local selectedCountry when parent updates countryCode prop
- */
 watch(countryCode, (newCode) => {
   if (!newCode || selectedCountry.value?.code === newCode) return
 
@@ -94,9 +87,6 @@ watch(countryCode, (newCode) => {
   }
 })
 
-/**
- * Handles paste events to extract phone number with dial code
- */
 function handlePaste(event: ClipboardEvent): void {
   const pastedText = event.clipboardData?.getData('text') || ''
   if (!pastedText.startsWith('+')) return
@@ -130,7 +120,6 @@ onMounted(async () => {
     return
   }
 
-  // If countryCode is already set (e.g. from parent), sync it
   if (countryCode.value) {
     const country = countries.value.find(c => c.code === countryCode.value)
     if (country) {

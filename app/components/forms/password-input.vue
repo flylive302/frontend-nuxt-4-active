@@ -102,7 +102,6 @@ const text = computed(() => {
       </p>
   
       <ul class="space-y-1 bg-primary/10 rounded-lg p-2 inset-shadow-sm" aria-label="Password requirements">
-        <!-- List items ... -->
         <li
           v-for="(req, index) in strength"
           :key="index"
