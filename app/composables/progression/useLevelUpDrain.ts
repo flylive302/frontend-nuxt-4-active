@@ -1,9 +1,6 @@
-// ========================================
-// Level Up Drain Composable
-// ========================================
 // Role: Action/Orchestrator — GATE → EXECUTE → REACT.
 //
-// Page-gated level-up celebration (level-up-celebrations epic, ticket 04).
+// Page-gated level-up celebration.
 // Replaces the old app-wide queue: /levels/wealth and /levels/charm each own
 // their track. On mount, `drain(category)` compares the level derived from
 // XP already in memory (via computeLevelStatus) against this device's
@@ -19,10 +16,6 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useLevelUpDrain]')
 
-// ========================================
-// Types
-// ========================================
-
 export type LevelUpCategory = 'wealth' | 'charm'
 
 export interface LevelUpModalItem {
@@ -36,10 +29,6 @@ export interface LevelUpModalItem {
   /** Only set on the summary item: total number of levels crossed this visit. */
   crossedCount?: number
 }
-
-// ========================================
-// Composable
-// ========================================
 
 /**
  * First-run watermark semantics: a stored watermark of `null` means this
@@ -78,12 +67,10 @@ export function useLevelUpDrain() {
     showNext()
   }
 
-  /** Advance the local display queue to the next modal (or close if empty). */
   function showNext(): void {
     currentModal.value = queue.value.shift() ?? null
   }
 
-  /** Dismiss the modal currently on screen and show the next queued one, if any. */
   function closeModal(): void {
     currentModal.value = null
     showNext()
@@ -96,9 +83,7 @@ export function useLevelUpDrain() {
   }
 }
 
-// ========================================
 // GATE
-// ========================================
 
 interface DrainGate {
   seenLevel: number
@@ -136,9 +121,7 @@ function checkGate(
   return { seenLevel, currentLevel, sortedConfigs, isFirstRun }
 }
 
-// ========================================
 // EXECUTE
-// ========================================
 
 function findLevelConfig(level: number, configs: LevelConfig[]): LevelConfig | undefined {
   return configs.find((config) => config.level === level)
@@ -208,11 +191,8 @@ function buildModalQueue(
   return items
 }
 
-// ========================================
 // REACT
-// ========================================
 
-/** Advance the device watermark to the fully-derived current level. */
 function advanceWatermark(
   category: LevelUpCategory,
   currentLevel: number,

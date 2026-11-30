@@ -1,7 +1,4 @@
-// ========================================
 // Rewards — GATE / EXECUTE / REACT orchestration
-// ========================================
-// API, toasts, and balance patching live here per ARCHITECTURE.md (composables = pipeline).
 
 import { createLogger } from '~/utils/logger'
 import type {

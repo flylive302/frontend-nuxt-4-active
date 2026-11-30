@@ -15,23 +15,18 @@ import { createLogger } from '~/utils/logger';
 
 const logger = createLogger('[TransportRecovery]');
 
-// ============================================
-// Types
-// ============================================
 type Transport = mediasoupTypes.Transport;
 
-// ============================================
 // Shared State (Module-level Singleton)
-// ============================================
 const producerTransport = shallowRef<Transport | null>(null);
 const consumerTransport = shallowRef<Transport | null>(null);
 const currentRoomId = ref<string | null>(null);
 
-// Recovery engines follow their transport's lifetime (msab-load-stability 10).
+// Recovery engines follow their transport's lifetime.
 const recoveryHandles = new Map<string, TransportRecoveryHandle>();
 
 /**
- * Recovery owner for terminal transport failure (audio-pipe-observability 10).
+ * Recovery owner for terminal transport failure.
  * When bounded ICE restarts are exhausted the transport is dead but the socket
  * may still be healthy, so none of the socket-level recovery fires. This file
  * stays transport-only: it reports the failure to Sentry and hands off to the
@@ -42,9 +37,6 @@ const recoveryHandles = new Map<string, TransportRecoveryHandle>();
 type TransportExhaustedCallback = () => void;
 let _transportExhaustedCallback: TransportExhaustedCallback | null = null;
 
-// ============================================
-// ICE diagnostics (audio-pipe-observability 11)
-// ============================================
 // The `attempts-exhausted` half is unisolable without knowing, per event,
 // whether the client was even handed a TURN relay and what ICE candidate types
 // it managed to gather. Captured here and attached to the exhaustion Sentry
@@ -78,7 +70,6 @@ interface RtcStatEntry {
   remoteCandidateId?: string;
 }
 
-/** Was the client handed a TURN relay at transport creation, or STUN-only? */
 function summarizeIceSchemes(iceServers: RTCIceServer[] | undefined): IceSchemeSummary {
   const schemes = new Set<string>();
   for (const server of iceServers ?? []) {
@@ -91,7 +82,6 @@ function summarizeIceSchemes(iceServers: RTCIceServer[] | undefined): IceSchemeS
   return { schemes: [...schemes], hadTurn: schemes.has('turn') || schemes.has('turns') };
 }
 
-/** Snapshot gathered candidate types + selected pair from the transport's PC. */
 async function collectIceDiag(transport: Transport): Promise<IceDiag> {
   const empty: IceDiag = {
     localCandidateTypes: [],
@@ -136,7 +126,6 @@ async function collectIceDiag(transport: Transport): Promise<IceDiag> {
 }
 
 /**
- * Report a terminal transport failure to Sentry with full ICE diagnostics.
  * MUST run before recovery tears the transport down, so getStats() sees the
  * failed transport's real candidate state.
  */
@@ -161,7 +150,7 @@ async function captureTransportExhaustion(
       attempts,
       giftQueueDepth: giftStore.playbackQueue.length,
       giftPlaying: giftStore.isPlaying,
-      // audio-pipe-observability 11 — ICE context to split the two failure modes.
+      // ICE context to split the two failure modes.
       iceSchemes: iceSchemes.schemes,
       localCandidateTypes: diag.localCandidateTypes,
       remoteCandidateTypes: diag.remoteCandidateTypes,
@@ -174,14 +163,7 @@ async function captureTransportExhaustion(
 // Cached to prevent inject() warning when called outside Vue setup context
 let _toast: ReturnType<typeof useToast> | null = null;
 
-// ============================================
-// Composable
-// ============================================
-
 /**
- * Mediasoup Transport Management
- * 
- * Handles creation and connection of producer/consumer transports.
  * Requires device to be loaded first.
  */
 export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
@@ -189,11 +171,10 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
   if (!_toast) _toast = useToast();
   const toast = _toast;
 
-  // Get device from device composable
   const { device } = useMediasoupDevice();
 
   /**
-   * msab-load-stability 10: `failed` is no longer terminal. The recovery
+   * `failed` is no longer terminal. The recovery
    * engine attempts bounded ICE restarts (server hands fresh ICE creds via
    * `transport:restartIce`); the toast is last-resort, shown only after
    * recovery is exhausted — and the terminal branch reports to Sentry with
@@ -208,7 +189,7 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
           { roomId: currentRoomId.value, transportId: transport.id },
         );
         if (response.success && response.data) return response.data.iceParameters;
-        // prod-bugs 03: MSAB's typed refusal for a closed/torn-down transport —
+        // MSAB's typed refusal for a closed/torn-down transport —
         // retrying is futile; the engine goes terminal instead of burning attempts.
         if (response.error === 'Transport not found') return 'transport-gone';
         return null;
@@ -224,7 +205,7 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
         // fire-and-forgets onExhausted (REACT). Guard: observability must NEVER
         // block the handoff below — a throw here would otherwise skip both the
         // rebuild and the fallback toast, re-creating the silent dead-end
-        // ticket 10 kills (this path gates BOTH `reason` halves).
+        // (this path gates BOTH `reason` halves).
         try {
           await captureTransportExhaustion(transport, label, attempts, reason, iceSchemes);
         } catch {
@@ -248,10 +229,6 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
       log: (msg, data) => logger.info(`${label}: ${msg}`, data),
     }));
   }
-
-  // ========================================
-  // Public Methods
-  // ========================================
 
   /**
    * Create producer and consumer transports for the room.
@@ -278,7 +255,6 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
 
     currentRoomId.value = roomId;
 
-    // Create consumer transport (for receiving audio)
     const consumerResponse = await emitAsync<{ type: string; roomId: string }, TransportCreateResponse>(
       'transport:create',
       { type: 'consumer', roomId }
@@ -300,7 +276,6 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
 
     attachFailureListener(consumerTransport.value, 'Consumer transport', consumerIceSchemes);
 
-    // Handle consumer transport connection
     consumerTransport.value.on(
       'connect',
       (
@@ -330,8 +305,6 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
    * Create producer transport (called when user wants to speak)
    */
   async function createProducerTransport(): Promise<void> {
-    // Enhanced debugging for seat-taking issue
-
     if (!device.value?.loaded || !currentRoomId.value) {
       throw new Error('Device not loaded or room not joined');
     }
@@ -361,7 +334,6 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
 
     attachFailureListener(producerTransport.value, 'Producer transport', producerIceSchemes);
 
-    // Handle producer transport connection
     producerTransport.value.on(
       'connect',
       (
@@ -385,7 +357,6 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
       }
     );
 
-    // Handle produce event
     producerTransport.value.on(
       'produce',
       (
@@ -398,7 +369,7 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
         errback: (error: Error) => void
       ) => {
         // Compat: a produce() call made without an explicit appData.source
-        // (should not happen post-slice-01, but defends pre-feature callers)
+        // (should not happen, but defends pre-feature callers)
         // is treated as the mic source.
         const source: ProducerSource = appData?.source ?? 'mic';
         emitAsync<object, AudioProduceResponse>('audio:produce', {
@@ -421,9 +392,6 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
 
   }
 
-  /**
-   * Clean up all transports
-   */
   function cleanup(): void {
     if (producerTransport.value) {
       disposeRecovery(producerTransport.value);
@@ -455,9 +423,6 @@ export function useMediasoupTransports(socket: Ref<AudioSocket | null>) {
     _transportExhaustedCallback = cb;
   }
 
-  // ========================================
-  // Return
-  // ========================================
   return {
     producerTransport,
     consumerTransport,

@@ -8,8 +8,6 @@ import { resolvePushTransport } from '~/utils/push-transport'
 const log = createLogger('[PushSubscription]')
 
 /**
- * Registers or refreshes this device's push registration with the backend.
- *
  * Single entry point regardless of platform (ADR 0013): the transport resolver
  * picks the delivery rail. Only FCM (Capacitor shell) is live — Web Push was
  * dropped with the PWA layer (ADR 0020), so the web path is a graceful no-op.
@@ -39,7 +37,7 @@ export function usePushSubscription() {
     await unregisterNativePush()
   }
 
-  // EXECUTE — Native (FCM): request permission, register, store the device token.
+  // EXECUTE
   async function registerNativePush(): Promise<void> {
     try {
       const permission = await PushNotifications.requestPermissions()

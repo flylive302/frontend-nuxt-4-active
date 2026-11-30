@@ -1,9 +1,3 @@
-// ========================================
-// Badge Data Composable (Data / Query Role)
-// ========================================
-// Handles all badge-related data fetching.
-// Writes results to the badges store via setters.
-
 import type {
   Badge,
   UserBadge,
@@ -13,25 +7,11 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[BadgeData]')
 
-/**
- * Composable for fetching badge data.
- *
- * Responsibilities (ARCHITECTURE.md - Data/Query role):
- * - Calls API endpoints
- * - Writes to store via setters
- * - Handles loading/error state
- */
 export function useBadgeData() {
   const { api, normalizeError } = useApi()
   const store = useBadgesStore()
 
-  // ========================================
-  // Fetch Catalog
-  // ========================================
-
   /**
-   * Fetch the badge catalog (all active badges).
-   *
    * GATE: skip if already loading or no more data
    * EXECUTE: call API, write to store
    * REACT: log errors (fire-and-forget)
@@ -62,10 +42,6 @@ export function useBadgeData() {
     }
   }
 
-  // ========================================
-  // Fetch User Badges
-  // ========================================
-
   async function fetchUserBadges(reset = false): Promise<void> {
     if (reset) {
       store.resetUserBadges()
@@ -91,10 +67,6 @@ export function useBadgeData() {
     }
   }
 
-  // ========================================
-  // Fetch Stats
-  // ========================================
-
   async function fetchStats(): Promise<void> {
     try {
       const response = await api<{
@@ -107,10 +79,6 @@ export function useBadgeData() {
       log.warn('Failed to fetch badge stats', err)
     }
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     fetchCatalog,

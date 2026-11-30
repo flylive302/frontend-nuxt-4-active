@@ -1,6 +1,4 @@
 /**
- * Intent-based asset preloader for the Recharge Activity mission.
- *
  * Preloads static decorative assets (RECHARGE_ACTIVITY constants) so the
  * page opens without visible lag. Designed to be triggered on intent —
  * e.g. when a recharge banner enters the viewport or the user hovers.
@@ -17,10 +15,6 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[MissionAssetPreloader]')
 
-// ========================================
-// Types
-// ========================================
-
 interface UseMissionAssetPreloaderReturn {
   /** Trigger the preload. Safe to call multiple times — only runs once. */
   preload: () => void
@@ -28,15 +22,9 @@ interface UseMissionAssetPreloaderReturn {
   hasPreloaded: Readonly<ReturnType<typeof ref<boolean>>>
 }
 
-// ========================================
 // Module-level flag — preload is a one-shot across all instances
-// ========================================
 
 let _hasPreloaded = false
-
-// ========================================
-// Composable
-// ========================================
 
 export function useMissionAssetPreloader(): UseMissionAssetPreloaderReturn {
   const hasPreloaded = ref(_hasPreloaded)

@@ -1,6 +1,4 @@
 /**
- * Action composable for claiming a Pretty ID.
- *
  * Every function runs GATE → EXECUTE → REACT. The server stays authoritative: a
  * gate that passes here can still be refused by the API, and each refusal code
  * has its own REACT (race modal, refreshed `me`, toast).
@@ -31,10 +29,6 @@ export function usePrettyIdClaimActions() {
   const { fireConfetti } = usePrettyIdConfetti()
   const { emitProfileSync } = useProfileActions()
 
-  // ========================================
-  // Pick → confirm modal
-  // ========================================
-
   /** A tapped number: opens the confirm modal if the user may claim in the active tier. */
   function pickItem(item: PrettyIdItem): void {
     // GATE
@@ -61,10 +55,6 @@ export function usePrettyIdClaimActions() {
   function closeRace(): void {
     store.setRaceConflict(null)
   }
-
-  // ========================================
-  // Confirm
-  // ========================================
 
   /** REACT — `me` and the list follow the server after any claim outcome. */
   async function refreshAfterClaim(): Promise<void> {
@@ -127,10 +117,6 @@ export function usePrettyIdClaimActions() {
         toast.error(message)
     }
   }
-
-  // ========================================
-  // After success / help
-  // ========================================
 
   /** "Done": closes the celebration and stays on the Choose tab. */
   function finishCelebration(): void {

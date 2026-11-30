@@ -1,6 +1,4 @@
 /**
- * Announcement sound for the Recharge Activity finale cinematic.
- *
  * Prefetch: downloads the admin-uploaded sound as a blob URL so reveal
  * playback doesn't stall on a cold network request.
  *
@@ -19,17 +17,9 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[MissionFinaleSound]')
 
-// ========================================
-// Module-level state
-// ========================================
-
 const _blobCache: Record<string, string> = {}
 let _gestureUnlocked = false
 let _primeListenerAttached = false
-
-// ========================================
-// Composable
-// ========================================
 
 export function useMissionFinaleSound() {
   function prefetch(timeframe: string, url: string | null): void {

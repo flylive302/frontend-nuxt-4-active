@@ -1,6 +1,4 @@
 /**
- * Action composable for bidding on a Rare Auction.
- *
  * Every function runs GATE → EXECUTE → REACT. The server stays authoritative:
  * a gate that passes here can still be refused by the API, and each refusal
  * code has its own REACT (new minimum, top-up offer, refreshed standing, toast).
@@ -45,11 +43,8 @@ export function usePrettyIdAuctionBidActions() {
   const toast = usePrettyIdToast()
   const { loadAuction, loadAuctionMe, applySnapshot } = usePrettyIdAuctionData()
 
-  // ========================================
   // GATE (pure reads)
-  // ========================================
 
-  /** True when the signed-in viewer is the auction's current leader. Derived, never stored. */
   function isLeading(id: number): boolean {
     const leaderId = auctionStore.snapshotById(id)?.leader?.id
     const myId = authStore.user?.id
@@ -68,7 +63,6 @@ export function usePrettyIdAuctionBidActions() {
     return bidStore.draftAuctionId === id ? parsePrettyIdBidAmount(bidStore.draft) : null
   }
 
-  /** The field holds a whole amount at or above the current minimum. */
   function isDraftValid(id: number): boolean {
     const amount = draftAmount(id)
     const snapshot = auctionStore.snapshotById(id)
@@ -95,10 +89,6 @@ export function usePrettyIdAuctionBidActions() {
   function isBidFormBusy(): boolean {
     return bidStore.isBidding || bidStore.confirmId !== null
   }
-
-  // ========================================
-  // The bid field
-  // ========================================
 
   /**
    * Keeps the field at or above the minimum: a new auction, an empty field, or a
@@ -140,10 +130,6 @@ export function usePrettyIdAuctionBidActions() {
     bidStore.setDraft(id, sanitizePrettyIdBidText(String(base + amount)))
   }
 
-  // ========================================
-  // Open / close the confirm dialog
-  // ========================================
-
   /** "Place bid": opens the confirm dialog if the viewer may bid and the field holds a valid amount. */
   function openBid(id: number): void {
     // GATE
@@ -174,10 +160,6 @@ export function usePrettyIdAuctionBidActions() {
     bidStore.setConfirm(null)
     await navigateTo(PRETTY_ID_TOP_UP_ROUTE)
   }
-
-  // ========================================
-  // Confirm
-  // ========================================
 
   /** EXECUTE — the snapshot and the coin balance both come straight from the response. */
   function applyBid(result: PrettyIdAuctionBidResult): void {

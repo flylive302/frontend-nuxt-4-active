@@ -1,6 +1,4 @@
 /**
- * Composable for the mission leaderboard (weekly | monthly).
- *
  * Fetches once on mount, then polls every `ranking_poll_seconds`.
  * Inside `finale_warning_seconds` of the reset, switches to the faster
  * `finale_poll_seconds` rate. On `mission.finale.ready`, fetches the
@@ -38,10 +36,6 @@ export function useRechargeLeaderboard(timeframe: 'weekly' | 'monthly') {
   const leaderboard = computed(() => store.leaderboardFor(timeframe))
   const isFinalized = computed(() => store.isFinaleReadyFor(timeframe))
 
-  // ========================================
-  // Fetch
-  // ========================================
-
   async function fetch(): Promise<void> {
     if (isLoading.value) return
     isLoading.value = true
@@ -67,10 +61,6 @@ export function useRechargeLeaderboard(timeframe: 'weekly' | 'monthly') {
       log.warn('Failed to fetch finale snapshot', { timeframe, err })
     }
   }
-
-  // ========================================
-  // Adaptive polling (recursive setTimeout)
-  // ========================================
 
   function getPollMs(): number {
     const config = store.progressFor(timeframe)?.config
@@ -107,10 +97,6 @@ export function useRechargeLeaderboard(timeframe: 'weekly' | 'monthly') {
     }
   }
 
-  // ========================================
-  // Finale MSAB signal subscription
-  // ========================================
-
   let stopFinaleWatch: (() => void) | null = null
 
   function subscribeToFinale(): void {
@@ -125,10 +111,6 @@ export function useRechargeLeaderboard(timeframe: 'weekly' | 'monthly') {
     stopFinaleWatch?.()
     stopFinaleWatch = null
   }
-
-  // ========================================
-  // Lifecycle
-  // ========================================
 
   onMounted(() => {
     fetch()

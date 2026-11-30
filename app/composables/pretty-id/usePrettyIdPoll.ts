@@ -1,6 +1,4 @@
 /**
- * Self-rescheduling poller (Rare Auction pages).
- *
  * NOT a fixed interval: after every fetch it asks `nextDelayMs()` how long to
  * wait, so the cadence can follow server time (60 s -> 3 s in the final hour).
  * One timer chain only.

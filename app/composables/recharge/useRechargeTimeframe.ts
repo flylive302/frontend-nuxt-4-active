@@ -1,12 +1,3 @@
-/**
- * One mission timeframe page's data + countdown wiring (daily / weekly / monthly).
- *
- * Owns the page lifecycle that index/weekly/monthly used to duplicate:
- *   mount   → fetch progress + subscribe to realtime mission echoes
- *   unmount → unsubscribe
- * and derives the server-synced countdown from the store.
- */
-
 import type { ComputedRef, Ref } from 'vue'
 import type { MissionProgressResponse } from '~/types/mission/recharge'
 import type { RechargeTimeframe } from '~/constants/recharge'

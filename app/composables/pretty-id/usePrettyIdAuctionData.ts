@@ -1,6 +1,4 @@
 /**
- * Data composable for the Rare Auction side of the Pretty ID event.
- *
  * Queries only: the tab list, one auction's snapshot and the viewer's own
  * standing (`me`), written into `usePrettyIdAuctionStore`. Every list and
  * snapshot response also refreshes the store's server-clock offset, which is
@@ -37,9 +35,7 @@ export function usePrettyIdAuctionData() {
   const store = usePrettyIdAuctionStore()
   const toast = usePrettyIdToast()
 
-  // ========================================
   // EXECUTE: writes into the store
-  // ========================================
 
   /** Moves the server-clock offset to this response's `server_now`; a bad stamp is ignored. */
   function applyClock(serverNowIso: string): void {
@@ -57,9 +53,7 @@ export function usePrettyIdAuctionData() {
     store.setSnapshot(snapshot)
   }
 
-  // ========================================
   // REACT: failure feedback
-  // ========================================
 
   /**
    * A 404 on the list means the auction is off server-side: an answer, not a
@@ -75,10 +69,6 @@ export function usePrettyIdAuctionData() {
   function reactToAuctionFailure(id: number, error: PrettyIdAuctionApiError, quiet: boolean): void {
     if (!quiet && store.snapshotById(id) === undefined) toast.error(error.message)
   }
-
-  // ========================================
-  // Public loads
-  // ========================================
 
   async function loadAuctions(options: PrettyIdAuctionLoadOptions = {}): Promise<PrettyIdAuctionLoadOutcome> {
     const quiet = options.quiet === true

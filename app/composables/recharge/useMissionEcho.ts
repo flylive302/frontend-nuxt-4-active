@@ -1,6 +1,4 @@
 /**
- * Realtime composable for Recharge Activity mission updates.
- *
  * Watches the `mission.progress.updated` MSAB signal (app/events/mission.events.ts)
  * and calls `onUpdate` — what to re-fetch on event.
  *

@@ -1,6 +1,4 @@
-// ========================================
 // Notifications — GATE / EXECUTE / REACT
-// ========================================
 
 import { createLogger } from '~/utils/logger'
 import type {

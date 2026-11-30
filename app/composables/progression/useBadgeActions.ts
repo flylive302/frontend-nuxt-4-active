@@ -1,6 +1,3 @@
-// ========================================
-// Badge Actions Composable (Action / Orchestrator Role)
-// ========================================
 // Handles mutating badge actions with GATE → EXECUTE → REACT pipeline.
 
 import type { EquippedBadge, UserBadge } from '~/types/progression/badge'
@@ -9,17 +6,12 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[BadgeActions]')
 
-// ========================================
-// Arrangement Builder (pure helper)
-// ========================================
-
 type ArrangementOp =
   | { type: 'equip'; slotPosition: number; badgeId: number; imageUrl: string | null }
   | { type: 'unequip'; slotPosition: number }
   | { type: 'reorder'; fromSlot: number; toSlot: number }
 
 /**
- * Builds a new EquippedBadge arrangement from the current one plus an operation.
  * Pure function — no side effects.
  */
 export function buildArrangement(current: EquippedBadge[], op: ArrangementOp): EquippedBadge[] {
@@ -41,8 +33,6 @@ export function buildArrangement(current: EquippedBadge[], op: ArrangementOp): E
 }
 
 /**
- * Composable for badge actions (mutations).
- *
  * Responsibilities (ARCHITECTURE.md - Action/Orchestrator role):
  * - GATE: validate preconditions
  * - EXECUTE: optimistic store update + PUT /user/equipped-badges
@@ -59,10 +49,6 @@ export function useBadgeActions() {
       audioSocketRef.value.emit('user:profileSync', { profile: fields })
     } catch { /* silent — Laravel SyncProfileToMsab provides fallback */ }
   }
-
-  // ========================================
-  // Private Helpers
-  // ========================================
 
   function findBadgeImageUrl(badgeId: number): string | null {
     const inCatalog = store.catalog.items.find(b => b.id === badgeId)
@@ -101,13 +87,7 @@ export function useBadgeActions() {
     }
   }
 
-  // ========================================
-  // Equip
-  // ========================================
-
   /**
-   * Equip a badge into a slot.
-   *
    * GATE: badge must be owned; slot must be within limit.
    * EXECUTE: optimistic update + PUT.
    * REACT: settle with server response, rollback + toast on failure.
@@ -139,13 +119,7 @@ export function useBadgeActions() {
     await applyArrangement(snapshot, optimistic)
   }
 
-  // ========================================
-  // Unequip
-  // ========================================
-
   /**
-   * Remove a badge from a slot.
-   *
    * GATE: slot must be occupied.
    * EXECUTE: optimistic update + PUT.
    * REACT: settle, rollback + toast on failure.
@@ -163,13 +137,7 @@ export function useBadgeActions() {
     await applyArrangement(snapshot, optimistic)
   }
 
-  // ========================================
-  // Reorder
-  // ========================================
-
   /**
-   * Swap two occupied slots.
-   *
    * GATE: both slots must be occupied.
    * EXECUTE: optimistic update + PUT.
    * REACT: settle, rollback + toast on failure.
@@ -188,12 +156,7 @@ export function useBadgeActions() {
     await applyArrangement(snapshot, optimistic)
   }
 
-  // ========================================
-  // Badge Earned Handler
-  // ========================================
-
   /**
-   * Handle a real-time badge earned event.
    * Called from the events layer.
    */
   function onBadgeEarned(userBadge: UserBadge): void {
@@ -206,10 +169,6 @@ export function useBadgeActions() {
       icon: 'i-lucide-award',
     })
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     equip,

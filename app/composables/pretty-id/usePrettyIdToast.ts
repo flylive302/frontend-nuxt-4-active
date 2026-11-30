@@ -1,6 +1,4 @@
 /**
- * The three toast kinds of the Pretty ID event, defined once.
- *
  * Every Pretty ID composable routes its toasts through here so the colours and
  * icons stay uniform. The message goes in `title` alone.
  */

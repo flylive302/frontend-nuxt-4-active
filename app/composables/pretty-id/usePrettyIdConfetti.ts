@@ -1,6 +1,4 @@
 /**
- * A one-shot confetti burst for the claim celebration.
- *
  * `canvas-confetti` is imported on demand so it never weighs on the event's
  * first load, and is skipped entirely under `prefers-reduced-motion`.
  * Purely decorative (REACT): a failure is logged and swallowed.

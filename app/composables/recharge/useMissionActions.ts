@@ -1,6 +1,4 @@
 /**
- * Action composable for Recharge Activity missions.
- *
  * Handles milestone claiming: GATE → EXECUTE → REACT.
  * State is stored in useMissionStore; this composable owns the mutation path.
  */
@@ -16,18 +14,12 @@ export function useMissionActions() {
   const store = useMissionStore()
   const toast = useToast()
 
-  // ========================================
-  // State
-  // ========================================
-
   const claimingMilestoneId = ref<number | null>(null)
 
-  // ========================================
   // EXECUTE
-  // ========================================
 
   async function claimMilestone(timeframe: string, milestoneId: number): Promise<void> {
-    // GATE — prevent concurrent claims
+    // GATE
     if (claimingMilestoneId.value !== null) return
 
     const milestone = store.progressFor(timeframe)?.milestones.find(m => m.id === milestoneId)
@@ -51,7 +43,7 @@ export function useMissionActions() {
         icon: 'i-lucide-gift',
       })
     } catch (err) {
-      // REACT (error surface)
+      // REACT
       const normalized = normalizeError(err)
       toast.add({
         title: 'Claim Failed',

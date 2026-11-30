@@ -1,6 +1,4 @@
 /**
- * The "Auction alerts" toggle of the Rare Auction tab.
- *
  * `GET` / `PUT /pretty-id/auction-alerts`: whether the viewer receives the
  * GLOBAL auction pushes (reminders, bid pushes). It never touches personal
  * notifications (won, refunds, expiry), which the server always sends.
@@ -30,7 +28,6 @@ export function usePrettyIdAuctionAlerts() {
   const store = usePrettyIdAuctionAlertsStore()
   const toast = usePrettyIdToast()
 
-  /** Reads the saved choice into the store. Quiet on failure. */
   async function load(): Promise<void> {
     try {
       const response = await api<AlertsEnvelope>(ALERTS_URL)

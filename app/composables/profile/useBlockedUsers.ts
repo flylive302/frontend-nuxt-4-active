@@ -1,9 +1,3 @@
-// ========================================
-// Blocked Users Composable
-// ========================================
-// Role: Data + Action — load and manage the current user's block list.
-// Pages call this; they never touch useApi directly.
-
 import { createLogger } from '~/utils/logger'
 
 export interface BlockEntry {
@@ -23,7 +17,6 @@ export function useBlockedUsers() {
   const blockListLoaded = ref(false)
   const blockListLoading = ref(false)
 
-  /** Fetch the block list (non-blocking; logs on failure). */
   async function loadBlockList(): Promise<void> {
     blockListLoading.value = true
     try {
@@ -37,7 +30,6 @@ export function useBlockedUsers() {
     }
   }
 
-  /** Unblock a user and drop them from the local list. Toasts on failure. */
   async function unblock(userId: number): Promise<void> {
     try {
       await api(`/profile/blocks/${userId}`, { method: 'DELETE' })

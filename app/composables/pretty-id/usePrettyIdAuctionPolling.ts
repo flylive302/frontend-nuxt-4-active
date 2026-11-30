@@ -1,6 +1,4 @@
 /**
- * Polling hooks for the Rare Auction pages (view only).
- *
  * Both load immediately and then follow `usePrettyIdPoll`'s self-rescheduling
  * chain; the cadence comes from SERVER time (`Date.now() + clockOffsetMs`).
  * The first load is the normal one (loading flag, error toast); poll ticks are
@@ -58,7 +56,7 @@ export function usePrettyIdAuctionPagePolling(auctionId: MaybeRefOrGetter<number
     const outcome = await loadAuction(id, { quiet: !isFirst })
     // The id may have moved on while this was in flight; only the current id reports.
     if (toValue(auctionId) !== id) return
-    // Someone was disqualified (pretty-id-step2 11): it may be this viewer, whose own
+    // Someone was disqualified: it may be this viewer, whose own
     // standing is otherwise only read on open, so read it again once.
     if (outcome === 'ok' && isPrettyIdDisqualificationSeen(before, store.snapshotById(id))) void loadAuctionMe(id)
     if (outcome === 'ok') status.value = 'ready'

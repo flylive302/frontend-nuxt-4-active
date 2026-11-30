@@ -1,10 +1,4 @@
 /**
- * Ranking Data Composable
- *
- * Fetches the global ranking slice for a (category, period) tuple from
- * GET /api/v1/rankings, persists it in the ranking store, and exposes
- * reactive accessors keyed by the active selection.
- *
  * Cache strategy: the store keeps every viewed slice in memory; this
  * composable only refetches when older than RANKING_STALE_MS or never
  * loaded.
@@ -21,12 +15,7 @@ export function useRankingData() {
   const { api, normalizeError } = useApi()
   const store = useRankingStore()
 
-  // ========================================
-  // Fetch
-  // ========================================
-
   /**
-   * Fetch a (category, period) slice and write it into the store.
    * Coalesces concurrent calls for the same slice.
    */
   async function fetch(category: RankingCategory, period: RankingPeriod): Promise<void> {
@@ -58,10 +47,6 @@ export function useRankingData() {
     }
   }
 
-  /**
-   * Load the slice if it has never been fetched, or refetch it if the
-   * cached copy is older than RANKING_STALE_MS.
-   */
   async function ensureLoaded(category: RankingCategory, period: RankingPeriod): Promise<void> {
     const meta = store.getMeta(category, period)
     if (meta && Date.now() - meta.fetchedAt < RANKING_STALE_MS) {
@@ -74,10 +59,6 @@ export function useRankingData() {
   async function refresh(category: RankingCategory, period: RankingPeriod): Promise<void> {
     await fetch(category, period)
   }
-
-  // ========================================
-  // Reactive Views
-  // ========================================
 
   /**
    * Build computed views bound to a reactive (category, period). Pass

@@ -1,6 +1,4 @@
 /**
- * Action composable for paying a Rare Auction's entry fee.
- *
  * Every function runs GATE → EXECUTE → REACT. The server stays authoritative:
  * a gate that passes here can still be refused by the API, and each refusal
  * code has its own REACT (top-up offer, refreshed standing, toast).
@@ -31,9 +29,7 @@ export function usePrettyIdAuctionEnterActions() {
   const toast = usePrettyIdToast()
   const { loadAuctionMe } = usePrettyIdAuctionData()
 
-  // ========================================
   // GATE
-  // ========================================
 
   /** True when this viewer may pay the entry fee for the auction right now, as far as the client knows. */
   function canEnter(id: number): boolean {
@@ -41,10 +37,6 @@ export function usePrettyIdAuctionEnterActions() {
     const me = auctionStore.myStandingById(id)
     return me !== undefined && me.may_bid && !me.entered && !me.disqualified
   }
-
-  // ========================================
-  // Open / close the confirm dialog
-  // ========================================
 
   /** "Pay <fee> entry": opens the confirm dialog if the viewer may enter. */
   function openEntry(id: number): void {
@@ -66,10 +58,6 @@ export function usePrettyIdAuctionEnterActions() {
     enterStore.setConfirmId(null)
     await navigateTo(PRETTY_ID_TOP_UP_ROUTE)
   }
-
-  // ========================================
-  // Confirm
-  // ========================================
 
   /** EXECUTE — the standing and the coin balance both come straight from the response. */
   function applyEntered(id: number, result: PrettyIdAuctionEnterResult): void {

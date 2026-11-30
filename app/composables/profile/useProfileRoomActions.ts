@@ -1,9 +1,6 @@
 import type { BootstrapRoom } from '~/types/user/bootstrap'
 import type { Ref } from 'vue'
 
-/**
- * Profile page: track user / join their room (socket + API orchestration).
- */
 export function useProfileRoomActions(
   profile: Readonly<Ref<{ id: number; name: string | null; room_id?: number | null } | null>>,
   enterRoomFn: (room: BootstrapRoom) => Promise<void>,

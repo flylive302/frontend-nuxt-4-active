@@ -1,6 +1,4 @@
 /**
- * Finale state-machine for the Recharge Activity ranking cinematic.
- *
  * Drives the full-screen overlay through four phases:
  *   idle → warning → burst → reveal | dismissed (at any point)
  *
@@ -16,10 +14,6 @@ import { createLogger } from '~/utils/logger'
 const log = createLogger('[MissionFinale]')
 
 export type FinalePhase = 'idle' | 'warning' | 'burst' | 'reveal' | 'dismissed'
-
-// ========================================
-// Module-level state (once-per-instance guards)
-// ========================================
 
 const _firedThisSession = new Set<string>()
 
@@ -42,18 +36,10 @@ function persistDismiss(timeframe: string, instanceKey: string): void {
   } catch { /* ignore */ }
 }
 
-// ========================================
-// Composable
-// ========================================
-
 export function useMissionFinale(timeframe: 'weekly' | 'monthly') {
   const store = useMissionStore()
 
   const phase = ref<FinalePhase>('idle')
-
-  // ========================================
-  // Helpers
-  // ========================================
 
   function resolveInstanceKey(): string | null {
     return (
@@ -75,10 +61,6 @@ export function useMissionFinale(timeframe: 'weekly' | 'monthly') {
     phase.value = 'reveal'
     log.debug('Finale reveal', { timeframe, instanceKey: key })
   }
-
-  // ========================================
-  // Tick (checked every 1 s via setInterval)
-  // ========================================
 
   function tick(): void {
     if (phase.value === 'burst' || phase.value === 'reveal' || phase.value === 'dismissed') return
@@ -133,10 +115,6 @@ export function useMissionFinale(timeframe: 'weekly' | 'monthly') {
     log.debug('Finale warning triggered', { timeframe, instanceKey: key, msUntilReset })
   }
 
-  // ========================================
-  // Public API
-  // ========================================
-
   function burstComplete(): void {
     if (phase.value === 'burst') {
       phase.value = 'reveal'
@@ -150,10 +128,6 @@ export function useMissionFinale(timeframe: 'weekly' | 'monthly') {
     phase.value = 'dismissed'
     log.debug('Finale dismissed', { timeframe })
   }
-
-  // ========================================
-  // Lifecycle
-  // ========================================
 
   let intervalId: ReturnType<typeof setInterval> | null = null
 

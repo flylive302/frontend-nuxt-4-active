@@ -1,9 +1,7 @@
 /**
- * The Rare Auction API seam.
- *
  * The ONLY place that knows the `/pretty-id/auctions*` routes. Unwraps the API
  * envelope and rejects with a `PrettyIdAuctionApiError` (an HTTP 404 becomes
- * `not_found`). A separate file from `usePrettyIdApi` (Step 1) on purpose.
+ * `not_found`). A separate file from `usePrettyIdApi` on purpose.
  */
 
 import { useApi } from '~/composables/shared/useApi'

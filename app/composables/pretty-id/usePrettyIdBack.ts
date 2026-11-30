@@ -1,7 +1,3 @@
-// ========================================
-// Pretty ID — top-bar back navigation
-// ========================================
-//
 // The event's sub-page (the auction page) is reached from a tab, so "back" is
 // normally a history pop, which also restores the tab's scroll position and
 // plays the back slide. A cold deep link has no history entry behind it;

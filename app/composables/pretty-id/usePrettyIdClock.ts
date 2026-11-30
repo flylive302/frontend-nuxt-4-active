@@ -1,6 +1,4 @@
 /**
- * Server-adjusted clock for Pretty ID countdowns.
- *
  * `now` is epoch ms on the SERVER's clock (`Date.now() + clockOffsetMs`), so a
  * countdown is right even when the device clock is off. One shared interval
  * serves every consumer: it starts with the first mounted consumer and stops

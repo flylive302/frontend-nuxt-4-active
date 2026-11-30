@@ -1,6 +1,4 @@
 /**
- * RNNoise AudioWorklet attach/detach for the mic passthrough graph.
- *
  * Isolated from `useMediasoupStreaming.ts` so the worklet-loading mechanics
  * (module URL import, `addModule`, node construction) stay out of the main
  * streaming composable. Any failure here is non-fatal: the caller falls back

@@ -1,6 +1,4 @@
 /**
- * Data composable for the Big Winners and Weekly Record pages (pretty-id-step2 12).
- *
  * Queries only: one PKT month of winners or of the weekly record, written into
  * `usePrettyIdAuctionStore`. The newest request of each kind wins: a slower, older month
  * response (the pager tapped twice) never overwrites the month the user asked for last.
@@ -29,19 +27,13 @@ export function usePrettyIdAuctionHistoryData() {
   let latestWinnersRequest = 0
   let latestWeeklyRequest = 0
 
-  // ========================================
   // REACT: failure feedback
-  // ========================================
 
   /** A 404 is an answer, not a failure. Anything else toasts only with nothing on screen. */
   function reactToFailure(code: string, message: string, hasData: boolean): void {
     if (code === 'not_found' || hasData) return
     toast.error(message)
   }
-
-  // ========================================
-  // Public loads
-  // ========================================
 
   /** `month` is `YYYY-MM`; omitted = the current month. */
   async function loadWinners(month?: string): Promise<PrettyIdHistoryLoadOutcome> {

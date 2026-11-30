@@ -21,11 +21,10 @@ import { attachNoiseFilter, detachNoiseFilter, rewireNoiseFilter } from './useMi
 /** Module-scoped: the noise-filter preference watcher is installed once per page. */
 let _noiseFilterWatcherInstalled = false;
 
-// ---- Mic capture pipeline (Web Audio passthrough) ----
 // We route the raw getUserMedia track through an AudioContext graph before
 // handing the resulting track to mediasoup. This is the standard fix for
 // Android Chrome / TWA pausing microphone capture in the background when no
-// local AudioContext is consuming the track (F-26).
+// local AudioContext is consuming the track.
 let _micStream: MediaStream | null = null;
 let _micRawTrack: MediaStreamTrack | null = null;
 let _micAudioContext: AudioContext | null = null;
@@ -40,7 +39,6 @@ let _micVisibilityHandler: (() => void) | null = null;
 let _micNoiseFilterWanted = false;
 let _micFilterBypassed: boolean | null = null;
 
-// ---- Single-flight guards (audio-pipe-observability/15) ----
 // `startAudio()` and `consumeProducer()` both check a "do I already have one?"
 // map and only write the answer several awaits later. Two callers that pass the
 // check together both build a producer / consumer, and the second write
@@ -61,7 +59,6 @@ let _micFilterBypassed: boolean | null = null;
 let _startAudioInFlight: Promise<void> | null = null;
 const _consumeInFlight = new Map<string, Promise<void>>();
 
-// ---- Displacement-key guard (aws-app-affinity/14) ----
 // `_consumeInFlight` above is keyed on `producerId`, which only covers the SAME
 // producer arriving twice. It cannot see the other collision: a user's stale and
 // fresh mic producers have DIFFERENT producerIds but the same displacement key,
@@ -113,25 +110,16 @@ function attachAudioElement(audio: HTMLAudioElement): void {
   }
 }
 
-// ============================================
-// Composable
-// ============================================
-
 /**
- * Mediasoup Audio Streaming
- *
- * Handles audio production (microphone) and consumption (remote speakers).
  * Requires device and transports to be initialized first.
  */
 export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
   const log = createLogger('[MediasoupStreaming]');
   const emitAsync = createEmitAsync(socket);
 
-  // Get device and transports from other composables
   const { device } = useMediasoupDevice();
   const { producerTransport, consumerTransport, createProducerTransport } = useMediasoupTransports(socket);
 
-  // Reactive session state lives in the store
   const session = useMediasoupSessionStore();
   const { producer, musicProducer, consumers, isLocalMuted, currentVolume, audioElements, consumerProducerByKey } = storeToRefs(session);
 
@@ -140,9 +128,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
   /** Whether the RNNoise filter is wired into the live mic graph right now. */
   const isNoiseFilterActive = ref(false);
 
-  // ========================================
-  // Computed Properties
-  // ========================================
   const isProducing = computed(() => producer.value !== null && !producer.value.closed);
 
   // Live toggle: if the user flips the noise-filter preference while already
@@ -171,13 +156,7 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
     );
   }
 
-  // ========================================
-  // Public Methods
-  // ========================================
-
   /**
-   * Start producing audio from the microphone.
-   *
    * Pipeline: `getUserMedia` → `AudioContext.createMediaStreamSource` →
    * `GainNode` → `MediaStreamAudioDestinationNode` → `producerTransport.produce`.
    *
@@ -185,7 +164,7 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
    * browser keeps the capture pipeline active when the page is backgrounded.
    * Without it, Android Chrome / TWA pauses the underlying mic input after
    * ~2-3 seconds in the background, causing other users to hear the speaker
-   * cut out (F-26). AEC, noise suppression, and AGC are still applied by
+   * cut out. AEC, noise suppression, and AGC are still applied by
    * `getUserMedia` BEFORE the AudioContext sees the stream, so audio quality
    * is unchanged.
    */
@@ -194,7 +173,7 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
       return;
     }
 
-    // audio-pipe-observability/15: `producer.value` is not written until
+    // `producer.value` is not written until
     // `produceMicTrack()` finishes, and that spans `getUserMedia()` — which on
     // first grant sits on a permission prompt for seconds. Three unserialised
     // callers reach here (take-seat, accept-invite, seat-reclaim after a
@@ -411,7 +390,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
     }
   }
 
-  /** Stop the raw mic capture and release the device. */
   function teardownMicStream(): void {
     if (_micStream) {
       _micStream.getTracks().forEach((track) => {
@@ -423,8 +401,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * Stop producing audio and close the producer.
-   *
    * Also tears down the mic AudioContext graph and releases the raw mic
    * device. Otherwise the mic light stays on after the user leaves the seat,
    * the AudioContext leaks, and on next start we'd stack a second pipeline.
@@ -440,9 +416,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * Produce the DJ's music track (the audio playback engine's stable output
-   * track). Creates producer transport if needed. Stores in musicProducer.
-   *
    * Idempotent and produced **exactly once per DJ session**: the engine swaps
    * only its upstream `AudioBufferSourceNode` on track change, so the output
    * `MediaStreamTrack` identity is stable. We must NOT close/recreate the
@@ -458,7 +431,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
       return;
     }
 
-    // Create producer transport if needed
     if (!producerTransport.value) {
       await createProducerTransport();
     }
@@ -486,9 +458,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
 
   }
 
-  /**
-   * Stop producing the music track and close the music producer.
-   */
   function stopMusicProducer(): void {
     if (musicProducer.value) {
       musicProducer.value.close();
@@ -562,7 +531,7 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
 
   /**
    * Reconcile the current producer's track to the existing mute flag WITHOUT
-   * flipping it (audio-pipe-observability 12). A re-produce (seat-reclaim rejoin)
+   * flipping it. A re-produce (seat-reclaim rejoin)
    * mints a fresh, enabled getUserMedia track; if the user was muted, that track
    * would go live while the UI still shows muted — a hot mic. Call this right
    * after such a re-produce to disable the fresh track when `isLocalMuted`.
@@ -577,8 +546,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * Consume audio from a remote producer.
-   *
    * @param producerId - ID of the remote producer to consume
    * @param roomId - Room ID for the consume request
    * @param producerUserId - owning user id, used for the per-source displacement key
@@ -596,7 +563,7 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
       return;
     }
 
-    // observability-audio-quality 13: the single funnel every remote producer
+    // the single funnel every remote producer
     // announcement passes through — both the join-time catch-up loop over
     // `existingProducers` and the live `audio:newProducer` event call this.
     //
@@ -617,7 +584,7 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
     // consumer (never touches that user's music consumer), and vice versa.
     const trackingKey = producerUserId !== undefined ? `${producerUserId}:${source}` : undefined;
 
-    // audio-pipe-observability/15: the `consumers` check below is the ONLY
+    // the `consumers` check below is the ONLY
     // dedup gate, and the map it reads is not written until `buildConsumer()`
     // returns — two awaits later. MSAB can deliver the same producer twice: it
     // is visible to a joiner's `existingProducers` snapshot from the moment
@@ -638,12 +605,11 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
       return inFlight;
     }
 
-    // Check if already consuming
     if (consumers.value.has(producerId)) {
       return;
     }
 
-    // aws-app-affinity/14: a DIFFERENT producer sharing this displacement key
+    // a DIFFERENT producer sharing this displacement key
     // may be mid-build. Wait it out so the displacement read below observes its
     // registration and correctly stops it — otherwise both survive and the
     // speaker is heard twice.
@@ -703,7 +669,7 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
    *
    * Split out so the single-flight guard has something to hold a promise to.
    * ⛔ Call `consumeProducer()`, never this: on its own it has no concurrency
-   * guard, and it skips the announcement counter ticket 13 depends on.
+   * guard, and it skips the announcement counter.
    */
   async function buildConsumer(
     producerId: string,
@@ -765,14 +731,12 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
       return;
     }
 
-    // Attach to audio element (tracked for cleanup)
     const audio = new Audio();
     audio.srcObject = new MediaStream([consumer.track]);
     audio.volume = currentVolume.value;
     attachAudioElement(audio);
     audioElements.value.set(producerId, audio);
 
-    // Try to play, handling autoplay policy
     const playAudio = async () => {
       try {
         await audio.play();
@@ -780,7 +744,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
         if (err instanceof Error && err.name === 'NotAllowedError') {
           // Autoplay blocked - wait for user interaction
 
-          // Add a one-time click listener to resume playback
           const resumePlayback = async () => {
             try {
               await audio.play();
@@ -820,8 +783,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * Stop consuming from a specific producer.
-   *
    * @param producerId - ID of the producer to stop consuming
    */
   function stopConsumer(producerId: string): void {
@@ -837,7 +798,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
       }
     }
 
-    // Clean up associated audio element
     const audio = audioElements.value.get(producerId);
     if (audio) {
       audio.pause();
@@ -849,12 +809,11 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * Close all mediasoup producers and consumers.
    * State clearing (Maps, primitives) is handled by useMediasoupSessionStore.$reset()
    * which is called from leaveRoom().
    */
   function cleanup(): void {
-    // audio-pipe-observability/15: the single-flight guards are module scope, so
+    // the single-flight guards are module scope, so
     // they outlive the room. Released here because a produce that never settles
     // — a mic permission prompt the user simply ignores — would otherwise lock
     // every later room out of producing for the rest of the page's life. The
@@ -862,20 +821,17 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
     // transports it needs are closed below.
     _startAudioInFlight = null;
     _consumeInFlight.clear();
-    // aws-app-affinity/14: same reasoning, and it matters more here — a waiter
+    // same reasoning, and it matters more here — a waiter
     // parked on a build that can no longer settle would hold up every later
     // consume for that speaker. Clearing only stops NEW callers from parking;
     // anyone already waiting is released when the build it holds rejects
     // against the transports closed below.
     _consumeInFlightByKey.clear();
 
-    // Close producer
     stopAudio();
 
-    // Close music producer
     stopMusicProducer();
 
-    // Close all consumers via mediasoup API
     consumers.value.forEach((consumer) => consumer.close());
   }
 
@@ -922,7 +878,7 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
       if (producer.value.track && producer.value.track.readyState === 'ended') {
         return 'needs-rebuild';
       }
-      // F-26: the OS may have muted the raw mic during background. The producer
+      // the OS may have muted the raw mic during background. The producer
       // track itself (AudioContext destination) does not surface this — the
       // signal is on the raw `getUserMedia` track. If we detect it here, mark
       // the session as rebuild-required so the lifecycle layer reacquires
@@ -1001,7 +957,6 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * Set volume for all consumer audio elements.
    * Value is clamped between 0 and 1 by the store.
    *
    * @param volume - Volume level (0–1)
@@ -1016,16 +971,12 @@ export function useMediasoupStreaming(socket: Ref<AudioSocket | null>) {
   }
 
   /**
-   * Get current volume level.
    * @returns Current volume (0–1)
    */
   function getVolume(): number {
     return currentVolume.value;
   }
 
-  // ========================================
-  // Return
-  // ========================================
   return {
     producer,
     musicProducer,

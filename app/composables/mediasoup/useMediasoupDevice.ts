@@ -13,35 +13,17 @@ async function getDeviceClass() {
   return _DeviceClass;
 }
 
-// ============================================
-// Shared State (Module-level Singleton)
-// ============================================
 // CRITICAL: Module-level to be shared across all component instances
 
 const device = ref<mediasoupTypes.Device | null>(null);
 
-// ============================================
-// Composable
-// ============================================
-
 /**
- * Mediasoup Device Management
- * 
- * Handles device initialization and loading with RTP capabilities.
  * Must be called before creating transports.
  */
 export function useMediasoupDevice() {
-  // ========================================
-  // Computed Properties
-  // ========================================
   const isDeviceLoaded = computed(() => device.value?.loaded ?? false);
 
-  // ========================================
-  // Public Methods
-  // ========================================
-
   /**
-   * Load the mediasoup device with RTP capabilities from the server.
    * Must be called before creating transports.
    * 
    * @param rtpCapabilities - RTP capabilities from server
@@ -52,7 +34,6 @@ export function useMediasoupDevice() {
       return;
     }
 
-    // Check for basic WebRTC support
     if (typeof RTCPeerConnection === 'undefined') {
       throw new Error('WebRTC is not supported in this browser. Please use a modern browser like Chrome, Firefox, Safari, or Edge.');
     }
@@ -62,7 +43,6 @@ export function useMediasoupDevice() {
       device.value = new Device();
       await device.value.load({ routerRtpCapabilities: rtpCapabilities });
     } catch (error) {
-      // Handle UnsupportedError from mediasoup-client
       if (error instanceof Error && error.name === 'UnsupportedError') {
         throw new Error('Audio is not supported on this device/browser. Please try using Chrome, Firefox, or Safari on a desktop or mobile device.');
       }
@@ -70,16 +50,10 @@ export function useMediasoupDevice() {
     }
   }
 
-  /**
-   * Reset device (called on cleanup)
-   */
   function resetDevice(): void {
     device.value = null;
   }
 
-  // ========================================
-  // Return
-  // ========================================
   return {
     device,
     isDeviceLoaded,

@@ -38,8 +38,6 @@ export function useTrackUser(enterRoomFn: (room: BootstrapRoom) => Promise<void>
   }
 
   /**
-   * Track the given user into their room.
-   *
    * @param userId      the user to track (e.g. a slide's trigger user / sender)
    * @param displayName optional name for the "not in a room" toast
    */

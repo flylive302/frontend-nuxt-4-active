@@ -1,6 +1,4 @@
 /**
- * Data composable for the Recharge Activity mission.
- *
  * GATE→EXECUTE→REACT: fetches from GET /api/v1/missions/recharge/{timeframe}
  * and writes the result into useMissionStore, keyed by timeframe.
  */
@@ -20,9 +18,7 @@ export function useRechargeMissionData() {
   const { api, normalizeError } = useApi()
   const store = useMissionStore()
 
-  // ========================================
   // EXECUTE
-  // ========================================
 
   async function fetchProgress(timeframe: string): Promise<void> {
     // GATE
@@ -36,7 +32,7 @@ export function useRechargeMissionData() {
       const response = await api<ApiEnvelope>(`/missions/recharge/${timeframe}`)
       store.setProgress(timeframe, response.data)
     } catch (err) {
-      // REACT (error surface)
+      // REACT
       const normalized = normalizeError(err)
       store.setError(normalized.message)
       log.warn('Failed to fetch mission progress', { timeframe, err })

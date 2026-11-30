@@ -1,6 +1,4 @@
 /**
- * App-level celebration for a Rare Auction the viewer won while away.
- *
  * `checkUnseenWins` runs on app open, after a login, when the Pretty ID flags
  * turn on, and on every app foreground. It shows the first unseen win not yet
  * celebrated this session, then marks it seen and refreshes the user so the new

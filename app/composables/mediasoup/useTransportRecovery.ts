@@ -1,6 +1,4 @@
 /**
- * Transport recovery engine (msab-load-stability 10).
- *
  * Distinguishes `disconnected` (transient — grace period, then ICE restart)
  * from `failed` (immediate ICE restart), retrying with bounded backoff before
  * declaring the outage terminal. Callers supply the transport-facing and
@@ -18,10 +16,6 @@ import {
   TRANSPORT_RECOVERY_BACKOFF_MS,
 } from '~/constants/room';
 
-// ============================================
-// Types
-// ============================================
-
 /** The slice of a mediasoup-client Transport the engine touches (fakeable). */
 export interface RecoverableTransport {
   closed: boolean;
@@ -31,7 +25,7 @@ export interface RecoverableTransport {
 }
 
 /** Why recovery went terminal: retries ran out, or the server no longer has
- * the transport (prod-bugs 03 — further restarts are futile by construction). */
+ * the transport (further restarts are futile by construction). */
 export type RecoveryExhaustedReason = 'attempts-exhausted' | 'transport-gone';
 
 export interface TransportRecoveryDeps {
@@ -54,10 +48,6 @@ export interface TransportRecoveryDeps {
 export interface TransportRecoveryHandle {
   dispose: () => void;
 }
-
-// ============================================
-// Engine
-// ============================================
 
 export function attachTransportRecovery(
   transport: RecoverableTransport,

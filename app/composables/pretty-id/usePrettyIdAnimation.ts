@@ -1,7 +1,3 @@
-// ========================================
-// Pretty ID — looping event animation source
-// ========================================
-//
 // Resolves a Pretty ID .svga constant into what <SvgaPlayer> can load, and
 // reports when it has parsed so a poster underneath can be faded out.
 //

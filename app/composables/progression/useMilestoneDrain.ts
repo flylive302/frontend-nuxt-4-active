@@ -1,10 +1,7 @@
-// ========================================
-// Milestone Drain Composable
-// ========================================
 // Role: Action/Orchestrator — GATE → EXECUTE → REACT.
 //
-// Page-gated agency-milestone celebration (level-up-celebrations epic,
-// ticket 05). /agency/my-income owns the member-view milestone modal: on
+// Page-gated agency-milestone celebration
+// /agency/my-income owns the member-view milestone modal: on
 // mount, `drain()` compares the active run's `current_tier` (already in the
 // income store) against this device's per-run watermark (milestoneSeen[runId])
 // and exposes the (capped) list of tiers crossed since the last visit.
@@ -21,10 +18,6 @@ import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[useMilestoneDrain]')
 
-// ========================================
-// Types
-// ========================================
-
 export interface MilestoneModalItem {
   /** 'summary' collapses several crossed tiers into one "reached tier N" modal. */
   kind: 'single' | 'summary'
@@ -35,10 +28,6 @@ export interface MilestoneModalItem {
   /** Only set on the summary item: total number of tiers crossed this visit. */
   crossedCount?: number
 }
-
-// ========================================
-// Composable
-// ========================================
 
 export function useMilestoneDrain() {
   const incomeStore = useIncomeStore()
@@ -66,12 +55,10 @@ export function useMilestoneDrain() {
     showNext()
   }
 
-  /** Advance the local display queue to the next modal (or close if empty). */
   function showNext(): void {
     currentModal.value = queue.value.shift() ?? null
   }
 
-  /** Dismiss the modal currently on screen and show the next queued one, if any. */
   function closeModal(): void {
     currentModal.value = null
     showNext()
@@ -84,9 +71,7 @@ export function useMilestoneDrain() {
   }
 }
 
-// ========================================
 // GATE
-// ========================================
 
 interface MilestoneGate {
   runId: string
@@ -95,10 +80,6 @@ interface MilestoneGate {
   rewardForTier: (tier: number) => number
 }
 
-/**
- * Pure precondition check: an active run must be loaded and its current tier
- * must be strictly ahead of the stored per-run watermark.
- */
 function checkGate(
   incomeStore: ReturnType<typeof useIncomeStore>,
   watermarkStore: ReturnType<typeof useLevelUpWatermarkStore>,
@@ -118,9 +99,7 @@ function checkGate(
   return { runId, seenTier, currentTier, rewardForTier }
 }
 
-// ========================================
 // EXECUTE
-// ========================================
 
 /**
  * Build the capped list of modals for the tiers crossed between `seenTier`

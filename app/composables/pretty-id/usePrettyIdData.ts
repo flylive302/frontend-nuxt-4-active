@@ -1,6 +1,4 @@
 /**
- * Data composable for the Choose side of the Pretty ID event.
- *
  * Queries only: `me`, the browse list (tier + category, cursor-paged) and the
  * inline exact search. Results land in `usePrettyIdStore`. Each load handles its
  * own errors (toast + log) and never throws, so callers may fire-and-forget.
@@ -29,9 +27,7 @@ export function usePrettyIdData() {
     return store.activeTier === tier && store.category === category
   }
 
-  // ========================================
   // EXECUTE — me
-  // ========================================
 
   async function loadMe(): Promise<void> {
     store.setMeLoading(true)
@@ -56,9 +52,7 @@ export function usePrettyIdData() {
     if (error.code === 'level_required') void loadMe()
   }
 
-  // ========================================
   // EXECUTE — browse list
-  // ========================================
 
   /** Reloads the first page for the store's active tier + category. Only a browsable tier has a list. */
   async function loadList(): Promise<void> {
@@ -88,7 +82,6 @@ export function usePrettyIdData() {
     }
   }
 
-  /** Appends the next page of the current list. */
   async function loadMore(): Promise<void> {
     // GATE
     const cursor = store.nextCursor
@@ -128,9 +121,7 @@ export function usePrettyIdData() {
     await loadList()
   }
 
-  // ========================================
   // EXECUTE — inline exact search
-  // ========================================
 
   /**
    * Looks one ID up inside the active tier (letters A–Z and digits 0–9, case-

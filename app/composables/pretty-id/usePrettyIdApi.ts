@@ -1,6 +1,4 @@
 /**
- * The Pretty ID API seam.
- *
  * The ONLY place that knows the `/pretty-id/*` routes. Every other Pretty ID
  * composable talks to `usePrettyIdApi()`, which unwraps the API envelope and
  * rejects with a `PrettyIdApiError` (error code mapped from the response).
@@ -20,7 +18,6 @@ interface Envelope<T> {
   data: T
 }
 
-/** Query-string params for `GET /pretty-id/ids`; unset filters are left out. */
 function listParams(query: PrettyIdListQuery): Record<string, string | number> {
   const params: Record<string, string | number> = { tier: query.tier }
   if (query.category) params.category = query.category
