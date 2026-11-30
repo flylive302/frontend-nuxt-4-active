@@ -4,14 +4,7 @@
 
 <script setup lang="ts">
 /**
- * VAP Player Component
- *
- * Plays MP4 videos with alpha transparency using WebGL compositing.
  * Drop-in usage mirroring svga-player.client.vue.
- *
- * Usage:
- *   <VapPlayer name="/vip/car.mp4" />
- *   <!-- Loads /vip/car.mp4 + /vip/car.json -->
  */
 import { ref, toRef } from 'vue'
 import { useVapPlayer } from '~/composables/vap/useVapPlayer'

@@ -1,9 +1,6 @@
 <script setup lang="ts">
-// ========================================
-// Level Up Modal
-// ========================================
 // Celebratory modal for a level-up crossed since the device's last visit
-// to /levels/wealth or /levels/charm (level-up-celebrations, ticket 04).
+// to /levels/wealth or /levels/charm.
 // Page-gated: props/emits driven, hosted by LevelsLevelPage.vue via
 // useLevelUpDrain — no global queue coupling.
 // Uses GPU-friendly animations (transform + opacity only).
@@ -11,10 +8,6 @@
 import type { LevelUpModalItem } from '~/composables/progression/useLevelUpDrain'
 import { DEFAULT_WEALTH_BADGE, DEFAULT_CHARM_BADGE } from '~/composables/shared/useLevelLookup'
 import { withImageKitTransform } from '~/utils/imagekit'
-
-// ========================================
-// Props / Emits
-// ========================================
 
 const props = defineProps<{
   open: boolean
@@ -25,27 +18,16 @@ const emit = defineEmits<{
   close: []
 }>()
 
-// ========================================
-// Computed
-// ========================================
-
-/**
- * The crossed level's own badge image from bootstrap level config.
- * Falls back to the category's default badge.
- */
 const badgeImage = computed(() => {
   if (!props.modal) return null
   const url = props.modal.imageUrl
     ?? (props.modal.category === 'wealth' ? DEFAULT_WEALTH_BADGE : DEFAULT_CHARM_BADGE)
   // Painted at `h-20 w-20` (80 CSS px) below; the transform keeps the level's CDN art from
   // pulling its full 512px source (~106 KB). The default-badge fallback is a bundled file
-  // (boot-and-asset-delivery 02) — read from disk, so the transform is a no-op on it.
+  // — read from disk, so the transform is a no-op on it.
   return withImageKitTransform(url, { w: 200, q: 75 })
 })
 
-/**
- * Category-specific styling.
- */
 const typeStyle = computed(() => {
   if (props.modal?.category === 'wealth') {
     return {
@@ -112,7 +94,6 @@ function handleClose(): void {
           aria-labelledby="levelup-modal-title"
           aria-describedby="levelup-modal-description"
         >
-          <!-- Animated Background Glow -->
           <div class="pointer-events-none absolute inset-0 overflow-hidden">
             <div
               class="absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 animate-pulse rounded-full blur-xl"
@@ -120,7 +101,6 @@ function handleClose(): void {
             />
           </div>
 
-          <!-- New Level Badge Image -->
           <img
             v-if="badgeImage"
             :src="badgeImage"
@@ -128,7 +108,6 @@ function handleClose(): void {
             class="relative mx-auto mb-3 h-20 w-20 object-contain drop-shadow-lg"
           >
 
-          <!-- Level Number Display -->
           <div class="relative mb-4">
             <div
               class="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br ring-4 ring-white/10"
@@ -139,12 +118,10 @@ function handleClose(): void {
               </span>
             </div>
           </div>
-          <!-- Previous Level -->
           <UBadge color="info" variant="soft" class="absolute left-2 top-2">
             was {{ modal.previousLevel }}
           </UBadge>
 
-          <!-- Title -->
           <h2
             id="levelup-modal-title"
             class="mb-1 text-xl font-bold text-white"
@@ -152,7 +129,6 @@ function handleClose(): void {
             {{ modal.kind === 'summary' ? 'Great Progress! 🚀' : 'Level Up! 🚀' }}
           </h2>
 
-          <!-- Type Label -->
           <p
             class="mb-2 flex items-center justify-center gap-1 text-lg font-semibold"
             :class="typeStyle.textColor"
@@ -161,7 +137,6 @@ function handleClose(): void {
             {{ typeStyle.label }}
           </p>
 
-          <!-- Summary Description -->
           <p
             v-if="modal.kind === 'summary'"
             id="levelup-modal-description"
@@ -178,7 +153,6 @@ function handleClose(): void {
             You reached <span class="font-medium text-white">{{ modal.levelName }}</span>
           </p>
 
-          <!-- Progress Indicator -->
           <div
             class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
             :class="[typeStyle.bgColor, typeStyle.textColor]"
@@ -187,7 +161,6 @@ function handleClose(): void {
             +{{ levelDelta }} Level{{ levelDelta > 1 ? 's' : '' }}
           </div>
 
-          <!-- Close Button -->
           <UButton
             variant="soft"
             color="error"

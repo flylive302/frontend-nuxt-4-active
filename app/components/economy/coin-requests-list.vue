@@ -1,5 +1,3 @@
-<!-- ~/components/coin-requests-list.vue -->
-<!-- Displays user's coin requests with tabbed status filtering -->
 <script setup lang="ts">
 import { ref, computed, onMounted, toRef } from 'vue'
 import type { CoinRequest, CoinRequestStatus } from '~/types/economy/coin-request'
@@ -9,9 +7,6 @@ import type { Colors } from '~/types/colors'
 
 defineOptions({ name: 'CoinRequestsList' })
 
-// ========================================
-// Props & Emits
-// ========================================
 const props = withDefaults(defineProps<{
   color?: Colors
 }>(), {
@@ -26,32 +21,20 @@ const emit = defineEmits<{
 const color = toRef(props, 'color')
 const { borderClass } = useColorClasses(color)
 
-// ========================================
-// Types
-// ========================================
 interface TabItem {
   label: string
   value: CoinRequestStatus | 'all'
   icon?: string
 }
 
-// ========================================
-// State
-// ========================================
 const requests = ref<CoinRequest[]>([])
 const isLoading = ref(true)
 const isCancelling = ref<number | null>(null)
 const activeTab = ref<CoinRequestStatus | 'all'>('all')
 
-// ========================================
-// Composables
-// ========================================
 const { fetchMyRequests, cancelRequest, normalizeError } = useCoinRequests()
 const toast = useToast()
 
-// ========================================
-// Tabs Configuration
-// ========================================
 const tabs: TabItem[] = [
   { label: 'All', value: 'all', icon: 'i-lucide-list' },
   { label: 'Pending', value: 'pending', icon: 'i-lucide-clock' },
@@ -64,9 +47,6 @@ const tabItems = computed(() =>
   tabs.map(tab => ({ label: tab.label, value: tab.value, icon: tab.icon }))
 )
 
-// ========================================
-// Computed
-// ========================================
 const hasPendingRequest = computed(() =>
   requests.value.some(r => r.status.value === 'pending')
 )
@@ -76,9 +56,6 @@ const filteredRequests = computed(() => {
   return requests.value.filter(r => r.status.value === activeTab.value)
 })
 
-// ========================================
-// Data Fetching
-// ========================================
 async function loadRequests(): Promise<void> {
   isLoading.value = true
   try {
@@ -99,9 +76,6 @@ onMounted(() => {
   void loadRequests()
 })
 
-// ========================================
-// Public Methods
-// ========================================
 function addRequest(request: CoinRequest): void {
   requests.value.unshift(request)
   activeTab.value = 'pending'
@@ -138,7 +112,6 @@ defineExpose({ addRequest, loadRequests, hasPendingRequest, isLoading })
 
 <template>
   <div class="space-y-4">
-    <!-- Header -->
     <div class="flex items-center justify-between">
       <h3 class="text-base font-semibold">Your Coin Requests</h3>
       <UBadge v-if="requests.length > 0" :color="color" variant="soft" size="sm">
@@ -146,7 +119,6 @@ defineExpose({ addRequest, loadRequests, hasPendingRequest, isLoading })
       </UBadge>
     </div>
 
-    <!-- Tabs -->
     <UTabs
       :items="tabItems"
       :model-value="activeTab"
@@ -157,13 +129,11 @@ defineExpose({ addRequest, loadRequests, hasPendingRequest, isLoading })
       @update:model-value="handleTabChange"
     />
 
-    <!-- Loading -->
     <div v-if="isLoading" class="flex flex-col items-center justify-center py-8 gap-3">
       <UProgress animation="carousel" :color="color" class="w-32" />
       <p class="text-sm text-muted">Loading requests...</p>
     </div>
 
-    <!-- Empty -->
     <div v-else-if="filteredRequests.length === 0" class="flex flex-col items-center justify-center py-8 text-center">
       <div :class="`w-16 h-16 rounded-full bg-${color}/10 flex items-center justify-center mb-3`">
         <UIcon name="i-lucide-inbox" :class="`w-8 h-8 text-${color}`" />
@@ -174,7 +144,6 @@ defineExpose({ addRequest, loadRequests, hasPendingRequest, isLoading })
       </p>
     </div>
 
-    <!-- List -->
     <div v-else class="space-y-3">
       <TransitionGroup
         enter-active-class="transition duration-300 ease-out"

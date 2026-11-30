@@ -1,6 +1,3 @@
-<!-- ~/components/economy/activity-summary.vue -->
-<!-- Compact earned / spent strip above the activity list. Reads the cached
-     summary from the store; renders nothing until it has loaded. -->
 <script setup lang="ts">
 import { formatCurrency } from '~/utils/currency'
 

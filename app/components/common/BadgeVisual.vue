@@ -1,7 +1,5 @@
 <script setup lang="ts">
 /**
- * BadgeVisual
- *
  * Shared badge renderer: static image always, animated asset overlay only when
  * `assetUrl` is present AND the badge is on-screen. Unmounts the animated layer
  * off-screen to free canvas/video resources. No business logic beyond visibility

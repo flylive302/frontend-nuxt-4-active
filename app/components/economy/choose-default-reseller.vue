@@ -9,9 +9,6 @@ import type { NormalizedError } from '~/composables/shared/useApi'
 
 defineOptions({ name: 'ChooseDefaultReseller' })
 
-// ========================================
-// Props
-// ========================================
 const props = withDefaults(defineProps<{
   color?: Colors
   modelValue?: number | null
@@ -30,24 +27,15 @@ const props = withDefaults(defineProps<{
 
 const color = toRef(props, 'color')
 
-// ========================================
-// Emits
-// ========================================
 const emit = defineEmits<{
   'update:modelValue': [id: number | null]
 }>()
 
-// ========================================
-// Composables
-// ========================================
 const toast = useToast()
 const { changeCoinReseller: changeCoinResellerApi } = useAgencyMembership()
 const { fetchResellers, getDefaultReseller, updateDefaultReseller, normalizeError } = useResellers()
 const { borderClass, gradientClass } = useColorClasses(color)
 
-// ========================================
-// State
-// ========================================
 const isModalOpen = ref(false)
 const searchTerm = ref('')
 const debouncedSearchTerm = useDebounce(searchTerm, 250)
@@ -58,9 +46,6 @@ const isFetching = ref(false)
 const hasLoadedList = ref(false)
 const fetchError = ref<NormalizedError | null>(null)
 
-// ========================================
-// Types
-// ========================================
 type CommandItem = {
   id: number
   label: string
@@ -74,24 +59,14 @@ type CommandGroup = {
   items: CommandItem[]
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-// ========================================
-// Lifecycle
-// ========================================
-
 async function initReseller() {
-  // In agency mode with initialReseller, use that
   if (props.agencyMode && props.initialReseller) {
     const reseller = props.initialReseller
 
-    // If we have a signature, try to fetch full details
     if (reseller.signature) {
       try {
         const response = await fetchResellers(reseller.signature)
         if (response.status === 'success' && response.data?.length > 0) {
-          // Find exact match by signature or ID
           const match = response.data.find(r => r.id === reseller.id || r.signature === reseller.signature)
           if (match) {
              selectedReseller.value = match
@@ -104,7 +79,6 @@ async function initReseller() {
       }
     }
 
-    // Fallback to initial data if fetch failed or wasn't needed
     selectedReseller.value = {
       id: reseller.id,
       name: reseller.name,
@@ -139,9 +113,6 @@ watch(() => props.initialReseller, () => {
   }
 }, { deep: true })
 
-// ========================================
-// Data Fetching
-// ========================================
 async function loadResellers(signature?: string): Promise<void> {
   isFetching.value = true
   fetchError.value = null
@@ -175,9 +146,6 @@ watch(debouncedSearchTerm, () => {
   void loadResellers(currentSignature())
 })
 
-// ========================================
-// Actions
-// ========================================
 async function selectReseller(item: CommandItem): Promise<void> {
   if (isUpdating.value) return
 
@@ -197,7 +165,6 @@ async function selectReseller(item: CommandItem): Promise<void> {
         isModalOpen.value = false
       }
     } else {
-      // User mode: update user's default reseller
       const response = await updateDefaultReseller(item.id)
 
       if (response.status === 'success' && response.data) {
@@ -219,9 +186,6 @@ async function selectReseller(item: CommandItem): Promise<void> {
   }
 }
 
-// ========================================
-// Computed
-// ========================================
 const commandItems = computed<CommandItem[]>(() =>
   resellers.value.map((r) => ({
     id: r.id,

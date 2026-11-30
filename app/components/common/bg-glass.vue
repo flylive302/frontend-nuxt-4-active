@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Flat translucent surface. Was a frosted/"liquid glass" panel (backdrop-filter
 // blur + per-instance SVG turbulence/displacement filter); both are GPU-heavy
-// and are banned app-wide since android-anr-regression 01 (ANRs on low-end
+// and are banned app-wide (ANRs on low-end
 // Android WebViews waiting on the GPU). Keep the look flat: translucent dark
 // fill, no backdrop-filter, no filter.
 

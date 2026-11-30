@@ -2,7 +2,7 @@
 import type { CpPairCard } from '~/types/cp'
 import { ASSETS } from '~/constants/assets'
 
-// One leaderboard row. `self` swaps in the viewer's sticky-bar background; the
+// `self` swaps in the viewer's sticky-bar background; the
 // caller passes the rank to show (list: position; self bar: weekly rank) and
 // which score field to print.
 

@@ -3,10 +3,7 @@ import type { CpPairCard } from '~/types/cp'
 import { ASSETS } from '~/constants/assets'
 import {CP_SEAT_HEART_SVGA} from "~/constants/cp-event";
 
-// Binder LEFT, partner RIGHT. Variants:
-//  - row:    compact list/self-bar entry (avatar · icon · avatar)
-//  - podium: two cells with the signature id under each name
-//  - hero:   profile layout (binding icon between, id badges)
+// Binder LEFT, partner RIGHT.
 
 const props = withDefaults(defineProps<{
   pair: CpPairCard

@@ -1,21 +1,13 @@
-<!-- ~/components/economy/coin-balance-card.vue -->
-<!-- Coins page header: the user's coin balance (counts up on open and on change) + a link to the activity history. Presentational. -->
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { TransitionPresets, usePreferredReducedMotion, useTransition } from '@vueuse/core'
 import { ASSETS } from '~/constants/assets'
 import { BALANCE_COUNT_UP_MS } from '~/constants/economy/coins-page'
 
-// ========================================
-// Props
-// ========================================
 const props = defineProps<{
   coins: number
 }>()
 
-// ========================================
-// State
-// ========================================
 // Starts at 0 so the first paint counts up to the real balance; later changes
 // (server sync, a purchase landing) animate from the old value — the motion is
 // the "your balance just changed" feedback.
@@ -29,9 +21,6 @@ const shown = useTransition(target, {
 
 const display = computed(() => Math.round(shown.value).toLocaleString('en-US'))
 
-// ========================================
-// Handlers
-// ========================================
 onMounted(() => {
   target.value = props.coins
 })

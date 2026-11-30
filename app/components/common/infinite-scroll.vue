@@ -156,7 +156,7 @@ async function loadNextPage(): Promise<void> {
 
     const newItems = Array.isArray(response) ? response : response.data
     if (newItems.length > 0) {
-      // home-room-feed/09: an id already on screen never renders twice (offset
+      // an id already on screen never renders twice (offset
       // pagination over a moving ranking can hand the same room back).
       const freshItems = excludeExistingItems(items.value, newItems)
       if (freshItems.length > 0) {
@@ -268,7 +268,6 @@ defineExpose({
               :class="gridColumnsClass"
               role="list"
           >
-            <!-- Default cell render; override via #cell slot -->
             <template v-for="(cellItem, cellIndex) in rowGroup.cells" :key="cellItem.id">
               <slot
                   name="cell"

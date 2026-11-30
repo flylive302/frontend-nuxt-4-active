@@ -1,16 +1,6 @@
 <script setup lang="ts">
-// ========================================
-// Prop Preview Modal (shared)
-// ========================================
-// Generic view-only preview for props and gifts: frames render on the
-// viewer's avatar, animated assets via AssetPlayer, otherwise thumbnail.
-
 import type { PropPreviewItem } from '~/types/user/user-profile'
 import { propPreviewThumbnailSrc } from '~/utils/imagekit'
-
-// ========================================
-// Props & Emits
-// ========================================
 
 defineOptions({ name: 'PropPreviewModal' })
 
@@ -27,27 +17,12 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-// ========================================
-// Stores
-// ========================================
-
 const authStore = useAuthStore()
 
-// ========================================
-// Computed
-// ========================================
-
-/**
- * Whether this is a frame type prop.
- */
 const isFrame = computed(() => props.item?.type === 'frame')
 
 /** Preview box below is `max-w-60` (240 CSS px) — see `propPreviewThumbnailSrc`. */
 const thumbnailSrc = computed(() => propPreviewThumbnailSrc(props.item?.thumbnail_url))
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleClose(): void {
   emit('close')
@@ -64,7 +39,6 @@ function handleClose(): void {
   >
     <template #content>
       <UCard v-if="item" class="bg-surface">
-        <!-- Header -->
         <template #header>
           <div class="flex items-center justify-between">
             <span class="text-lg font-bold">{{ item.name }}</span>
@@ -78,10 +52,8 @@ function handleClose(): void {
           </div>
         </template>
 
-        <!-- Preview -->
         <div class="flex items-center justify-center py-4">
           <div class="max-w-60">
-            <!-- Frame: UserAvatar with frame overlay -->
             <template v-if="isFrame">
               <UserAvatar
                 :animated="true"
@@ -92,7 +64,6 @@ function handleClose(): void {
               />
             </template>
 
-            <!-- Animated / static asset (svga · vap · video · image) -->
             <template v-else-if="item.asset_url">
               <div class="bg-accented rounded-xl overflow-hidden flex items-center justify-center max-h-100">
                 <AssetPlayer
@@ -104,7 +75,6 @@ function handleClose(): void {
               </div>
             </template>
 
-            <!-- Thumbnail-only fallback -->
             <template v-else-if="item.thumbnail_url">
               <img
                 :src="thumbnailSrc"
@@ -113,7 +83,6 @@ function handleClose(): void {
               >
             </template>
 
-            <!-- Icon fallback -->
             <template v-else>
               <div class="aspect-square bg-muted/20 rounded-xl flex items-center justify-center">
                 <UIcon name="i-heroicons-gift" class="size-16 text-white/40" />
@@ -122,7 +91,6 @@ function handleClose(): void {
           </div>
         </div>
 
-        <!-- Footer: optional label -->
         <template v-if="footerText" #footer>
           <div class="flex items-center justify-center gap-2 text-amber-400 text-sm">
             <UIcon name="i-heroicons-shield-check-solid" class="size-4" />

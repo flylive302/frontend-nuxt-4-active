@@ -1,8 +1,4 @@
-<!-- ~/components/economy/transaction-item.vue -->
-<!-- One activity row: what happened, with whom, how much — plus an expandable
-     receipt (id, status, balance & XP before/after).
-
-     Controlled component: `expanded` comes from the parent, keyed by
+<!-- Controlled component: `expanded` comes from the parent, keyed by
      transaction id, so open rows survive pagination merges and tab churn. -->
 <script setup lang="ts">
 import type { Transaction, BalanceSnapshot } from '~/types/economy/wallet'
@@ -10,10 +6,6 @@ import { ASSETS } from '~/constants/assets'
 import { isPositiveTransaction, getOtherPartyDisplay, getTransactionHeadline, isRareIdTransaction } from '~/utils/economy/transactionHelpers'
 import { formatCurrency } from '~/utils/currency'
 import { withImageKitTransform } from '~/utils/imagekit'
-
-// ========================================
-// Props / Emits
-// ========================================
 
 defineOptions({ name: 'TransactionItem' })
 
@@ -25,10 +17,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   toggle: []
 }>()
-
-// ========================================
-// Computed - Row
-// ========================================
 
 const formattedTime = computed(() =>
   new Date(props.transaction.timestamp).toLocaleTimeString('en-US', {
@@ -46,7 +34,6 @@ const headline = computed(() => getTransactionHeadline(props.transaction))
  * wrap to two lines instead of truncating the ID away at phone width. */
 const headlineClamp = computed(() => (isRareIdTransaction(props.transaction) ? 'line-clamp-2' : 'truncate'))
 
-/** Secondary line: counterparty and room, joined with a dot. */
 const subline = computed(() => {
   const parts: string[] = []
   if (props.transaction.other_party) {
@@ -68,10 +55,6 @@ const thumbnailUrl = computed(() =>
 )
 
 const isPending = computed(() => props.transaction.status !== 'completed')
-
-// ========================================
-// Computed - Receipt (expanded)
-// ========================================
 
 interface DetailItem {
   label: string
@@ -105,10 +88,6 @@ const detailItems = computed<DetailItem[]>(() => {
   return items
 })
 
-// ========================================
-// Handlers
-// ========================================
-
 const { copy: copyToClipboard, copied } = useClipboard({ copiedDuring: 1500 })
 
 function copyId(event: Event): void {
@@ -125,7 +104,6 @@ function copyId(event: Event): void {
     :aria-expanded="expanded"
     @click="emit('toggle')"
   >
-    <!-- Row -->
     <div class="flex items-center gap-3 px-3 py-2">
       <div class="size-11 shrink-0 overflow-hidden rounded-full border bg-elevated inset-shadow-sm">
         <NuxtImg class="size-full object-cover" :src="thumbnailUrl" :alt="headline" />

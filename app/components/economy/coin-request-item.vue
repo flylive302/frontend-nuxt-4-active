@@ -1,5 +1,3 @@
-<!-- ~/components/coin-request-item.vue -->
-<!-- Single coin request item display with status, amount, and actions -->
 <script setup lang="ts">
 import type { CoinRequest, CoinRequestStatus } from '~/types/economy/coin-request'
 import { STATUS_COLORS } from '~/types/economy/coin-request'
@@ -8,9 +6,6 @@ import { COLOR_TEXT_CLASS, COLOR_BG_10_CLASS } from '~/utils/color-classes'
 
 defineOptions({ name: 'CoinRequestItem' })
 
-// ========================================
-// Props & Emits
-// ========================================
 defineProps<{
   request: CoinRequest
   color: Colors
@@ -22,9 +17,6 @@ const emit = defineEmits<{
   (e: 'cancel', id: number): void
 }>()
 
-// ========================================
-// Helpers
-// ========================================
 function formatDate(dateString: string): string {
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(dateString))
 }
@@ -46,7 +38,6 @@ function getStatusIcon(status: CoinRequestStatus): string {
     :class="[borderClass]"
     class="rounded-xl border p-3 bg-linear-to-br to-tertiary/10 shadow-sm hover:shadow-md transition-all duration-200"
   >
-    <!-- Header -->
     <div class="flex items-start justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0 flex-1">
         <UAvatar
@@ -69,7 +60,6 @@ function getStatusIcon(status: CoinRequestStatus): string {
       </UBadge>
     </div>
 
-    <!-- Amount -->
     <div :class="COLOR_BG_10_CLASS[color]" class="flex items-center justify-between rounded-lg px-3 py-2 mt-2">
       <div class="flex items-center gap-2">
         <UIcon name="i-lucide-coins" class="w-5 h-5" :class="COLOR_TEXT_CLASS[color]" />
@@ -81,13 +71,11 @@ function getStatusIcon(status: CoinRequestStatus): string {
       </div>
     </div>
 
-    <!-- Message -->
     <p v-if="request.message" class="mt-3 text-xs text-muted bg-muted/5 rounded-lg p-2 border border-muted/10">
       <UIcon name="i-lucide-message-square" class="w-3 h-3 inline mr-1" />
       {{ request.message }}
     </p>
 
-    <!-- Cancel Action -->
     <div v-if="request.status.value === 'pending'" class="mt-3 flex justify-end">
       <UButton
         size="xs"

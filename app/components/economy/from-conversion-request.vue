@@ -1,4 +1,3 @@
-<!-- ~/components/from-conversion-request.vue -->
 <!-- Coin Request Form - Creates coin grant requests using the user's default reviewer -->
 <script setup lang="ts">
 import { onBeforeUnmount, ref, toRef } from 'vue'
@@ -7,9 +6,6 @@ import type { CoinRequest } from '~/types/economy/coin-request'
 import { useCoinRequests } from '~/composables/economy/useCoinRequests'
 import { useColorClasses } from '~/composables/shared/useColorClasses'
 
-// ========================================
-// Props & Emits
-// ========================================
 const props = withDefaults(defineProps<{
   color?: Colors
   disabled?: boolean
@@ -26,9 +22,6 @@ const emit = defineEmits<{
   (e: 'error', payload: { message: string; details?: unknown }): void
 }>()
 
-// ========================================
-// Constants & State
-// ========================================
 const AMOUNTS = [3_000, 10_000, 50_000, 100_000, 250_000, 500_000] as const
 
 const selectedAmount = ref<number>(3_000)
@@ -38,15 +31,9 @@ const formError = ref('')
 const isSubmitting = ref(false)
 let abortController: AbortController | null = null
 
-// ========================================
-// Composables
-// ========================================
 const { createRequest, normalizeError } = useCoinRequests()
 const toast = useToast()
 
-// ========================================
-// Handlers
-// ========================================
 async function onClaim() {
   if (props.disabled || isSubmitting.value) return
 
@@ -115,7 +102,6 @@ onBeforeUnmount(() => {
       >
         <span class="shimmer pointer-events-none absolute inset-0" aria-hidden="true" />
 
-        <!-- Amount grid -->
         <div class="relative grid grid-cols-2 sm:grid-cols-3 gap-3">
           <button
             v-for="amount in AMOUNTS"
@@ -147,7 +133,6 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <!-- Claim button -->
         <button
           class="claim-btn group relative w-full overflow-hidden rounded-xl py-4 px-6 text-white text-center cursor-pointer select-none transition-all duration-300 bg-white/20 hover:bg-white/30 ring-1 ring-white/30 hover:scale-[1.01] hover:shadow-xl active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100"
           :disabled="disabled || isSubmitting"

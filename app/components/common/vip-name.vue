@@ -1,22 +1,10 @@
 <script setup lang="ts">
-// ========================================
-// Props
-// ========================================
-
 const props = defineProps<{
   name: string
   vip?: number | null
 }>()
 
-// ========================================
-// State
-// ========================================
-
 const rootRef = ref<HTMLElement | null>(null)
-
-// ========================================
-// Composables
-// ========================================
 
 const { color, active, still, hostStyle, glintStyle } = useVipGlint(() => props.vip, rootRef)
 </script>

@@ -1,11 +1,5 @@
 <script setup lang="ts">
 /**
- * MarqueeRow - generic horizontal marquee for a row of inline content.
- *
- * Renders the default slot once when it fits, and twice (seamless
- * `translateX(-50%)` loop) only when it actually overflows the container.
- * Content-agnostic: badges, icons, flags — anything laid out in a row.
- *
  * ⚠️ The CALLER must width-bound this component (e.g. `max-w-48`). Overflow is
  * detected with `scrollWidth > clientWidth`; an unbounded container grows to fit
  * its content, so the check can never be true and the row silently never scrolls.

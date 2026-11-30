@@ -1,21 +1,14 @@
-<!-- ~/components/economy/recharge-portal-card.vue -->
 <!-- WEB ONLY: how to buy coins on the official recharge site. The caller gates it (`useCoinRequestVisibility().showRechargePortal`) — never render it in a native shell. -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useClipboard } from '@vueuse/core'
 import { COPY_CONFIRM_MS, RECHARGE_PORTAL_HOST, RECHARGE_PORTAL_URL } from '~/constants/economy/coins-page'
 
-// ========================================
-// Props
-// ========================================
 const props = defineProps<{
   /** The user's FlyLive ID — what the recharge site searches by. Null hides the copy step. */
   signature: string | null
 }>()
 
-// ========================================
-// Composables
-// ========================================
 const source = computed(() => props.signature ?? '')
 const { copy, copied, isSupported } = useClipboard({ source, copiedDuring: COPY_CONFIRM_MS })
 </script>

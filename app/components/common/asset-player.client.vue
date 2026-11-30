@@ -1,9 +1,5 @@
 <script setup lang="ts">
 /**
- * Shared Asset Player
- *
- * Single switch for animated/static media (video / svga / vap / image).
- * Asset type comes from an explicit `assetType` or is inferred from the URL.
  * Frame / signature / room_theme are NOT media — they stay in their callers.
  *
  * Uses the common (canvas) svga/vap players with `height: auto` so the asset

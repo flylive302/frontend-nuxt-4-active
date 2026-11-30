@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// ========================================
-// Props
-// ========================================
-
 const props = withDefaults(defineProps<{
   name: string
   /** `animation-delay` for the scroll — staggers names in a list. */
@@ -15,18 +11,10 @@ const props = withDefaults(defineProps<{
   vip: undefined,
 })
 
-// ========================================
-// State
-// ========================================
-
 const containerRef = ref<HTMLElement | null>(null)
 const trackRef = ref<HTMLElement | null>(null)
 /** The name is wider than its container (measured on the single, still copy). */
 const isOverflowing = ref(false)
-
-// ========================================
-// Composables
-// ========================================
 
 const { nameMotionEnabled } = useNameMotion()
 
@@ -53,10 +41,6 @@ const trackStyle = computed(() => (scrolling.value
   : undefined))
 
 useSharedResize([containerRef, trackRef], checkOverflow)
-
-// ========================================
-// Handlers
-// ========================================
 
 function checkOverflow(): void {
   if (!containerRef.value || !trackRef.value) return

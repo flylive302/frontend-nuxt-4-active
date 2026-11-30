@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// ========================================
 // Country Flag (ADR 0027)
-// ========================================
 //
 // INTENT layer: renders one country flag and nothing else.
 //
@@ -23,10 +21,6 @@
 
 import { DEFAULT_FLAG_ICON, getFlagSrc, normalizeCountryCode } from '~/utils/flag-icon'
 
-// ========================================
-// Types
-// ========================================
-
 interface Props {
   /** ISO-ish country code from country data or a user profile (case-insensitive) */
   code: string | null | undefined
@@ -34,17 +28,9 @@ interface Props {
   alt?: string
 }
 
-// ========================================
-// Config
-// ========================================
-
 const props = withDefaults(defineProps<Props>(), {
   alt: undefined,
 })
-
-// ========================================
-// State
-// ========================================
 
 /**
  * Codes whose SVG failed to load, scoped to THIS instance.
@@ -55,19 +41,11 @@ const props = withDefaults(defineProps<Props>(), {
  */
 const failedCodes = ref(new Set<string>())
 
-// ========================================
-// Computed
-// ========================================
-
 const normalized = computed(() => normalizeCountryCode(props.code))
 const src = computed(() => (normalized.value && !failedCodes.value.has(normalized.value)
   ? getFlagSrc(props.code)
   : null))
 const label = computed(() => props.alt ?? normalized.value?.toUpperCase() ?? '')
-
-// ========================================
-// Handlers
-// ========================================
 
 function onError(): void {
   if (!normalized.value) return

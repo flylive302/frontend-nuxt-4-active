@@ -5,10 +5,6 @@ import { ASSETS } from '~/constants/assets'
 import { withImageKitTransform } from '~/utils/imagekit'
 import { resolveRewardAsset } from '~/utils/mission/resolveRewardAsset'
 
-// ========================================
-// Props & Emits
-// ========================================
-
 const props = defineProps<{
   rank: number
   rewards: readonly CpRewardItem[]
@@ -18,16 +14,8 @@ const emit = defineEmits<{
   (e: 'preview', payload: { reward: CpRewardItem; resolved: ResolvedRewardAsset }): void
 }>()
 
-// ========================================
-// Stores
-// ========================================
-
 const mallStore = useMallStore()
 const bootstrapStore = useBootstrapStore()
-
-// ========================================
-// Derived (display only)
-// ========================================
 
 const rankLabel = computed(() =>
   props.rank === 1 ? '1st Place' : props.rank === 2 ? '2nd Place' : '3rd Place',

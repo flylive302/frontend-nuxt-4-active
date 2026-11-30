@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { formatCurrency } from '~/utils/currency'
 
-// Dark "❤️ 1,234" pill under a pair (podium + leaderboard rows).
-
 defineProps<{
   value: number
 }>()

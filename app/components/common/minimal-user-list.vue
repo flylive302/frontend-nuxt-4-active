@@ -25,20 +25,12 @@ const emit = defineEmits<{
   avatarClick: [user: MinimalUser]
 }>()
 
-// ========================================
-// Composables
-// ========================================
-
 const { getLevelFromXp } = useLevelLookup()
 
 
 const roomSession = useRoomSession();
 
 const slots = useSlots();
-
-// ========================================
-// Computed
-// ========================================
 
 const wealthLevel = computed(() =>
     getLevelFromXp(props.user.wealth_xp, 'wealth')
@@ -51,10 +43,6 @@ const charmLevel = computed(() =>
 const genderColor = computed(() =>
   getGenderInfo(props.user.gender).color as 'primary' | 'secondary' | 'tertiary' | 'neutral'
 )
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleAvatarClick() {
   if (props.avatarAction === 'emit') {

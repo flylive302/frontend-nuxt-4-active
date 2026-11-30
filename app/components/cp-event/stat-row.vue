@@ -2,7 +2,7 @@
 import { formatCurrency } from '~/utils/currency'
 import {ASSETS} from "~/constants/assets";
 
-// Days / CP Intimacy / All-time rank / Points. Points is partner-only: the column
+// Points is partner-only: the column
 // is absent (not zero) when the API omits it.
 
 const props = defineProps<{

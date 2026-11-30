@@ -1,10 +1,4 @@
-<!-- ~/components/common/MiceWaveRing.vue -->
-<!-- Shared presentational ring for mice-wave prop displays (svga-removal 05). -->
-<!-- Renders the same breathing ring as the room seat's speaking indicator -->
-<!-- (`room/seat.vue` `.speaking-ring` / `seat-ring-breathe`), reused -->
-<!-- wherever a mice-wave prop is shown outside a seat: mall listing card -->
-<!-- (static), prop preview modals (animated), recharge-activity rewards, VIP -->
-<!-- prop preview. Color comes from `resolveMiceWaveRingColor` (svga-removal 01) -->
+<!-- Color comes from `resolveMiceWaveRingColor` -->
 <!-- — never duplicate that resolution logic at the call site. -->
 <!--
   Deliberately NOT its own clipped/rounded frame: the box-shadow ring and its

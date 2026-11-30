@@ -1,13 +1,9 @@
-<!-- ~/components/economy/coin-claim-section.vue -->
-<!-- Reseller "claim coins" flow (form + pending notice + request list). ANDROID FALLBACK ONLY — the caller gates it with `useCoinRequestVisibility().showCoinRequests` and mounts it lazily so web/iOS bundles never load it. -->
+<!-- ANDROID FALLBACK ONLY — the caller gates it with `useCoinRequestVisibility().showCoinRequests` and mounts it lazily so web/iOS bundles never load it. -->
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import type { CoinRequest } from '~/types/economy/coin-request'
 import { lastCoinRequestUpdate } from '~/events/economy.events'
 
-// ========================================
-// State
-// ========================================
 const hasPendingRequest = ref(false)
 const isLoadingRequests = ref(true)
 const coinRequestsListRef = ref<{
@@ -15,9 +11,6 @@ const coinRequestsListRef = ref<{
   loadRequests: () => Promise<void>
 } | null>(null)
 
-// ========================================
-// Handlers
-// ========================================
 function handleHasPending(value: boolean): void {
   hasPendingRequest.value = value
   isLoadingRequests.value = false

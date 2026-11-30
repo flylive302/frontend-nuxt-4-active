@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// ========================================
-// Imports & Types
-// ========================================
 import type { Component } from 'vue'
 import { defineAsyncComponent } from 'vue'
 import { CROP_RESULT_MAX_LONG_EDGE_PX } from '~/constants/upload'
@@ -16,9 +13,6 @@ const CircleStencil = defineAsyncComponent(async () =>
     (await import('vue-advanced-cropper')).CircleStencil as unknown as Component
 )
 
-// ========================================
-// Constants
-// ========================================
 const ZOOM_IN_FACTOR = 1.2
 const ZOOM_OUT_FACTOR = 0.8
 const ROTATE_ANGLE = 90
@@ -36,16 +30,12 @@ const RESULT_CANVAS = {
 
 type OutputFormat = 'image/jpeg' | 'image/png' | 'image/webp'
 
-// ========================================
-// Types
-// ========================================
 interface Props {
   modelValue: boolean
   imageFile: File | null
   /** Custom stencil component (defaults to CircleStencil, resolved in setup) */
   // eslint-disable-next-line vue/require-default-prop
   stencilComponent?: Component
-  /** Output image format */
   outputFormat?: OutputFormat
   /** Output quality (0-1) for JPEG/WebP */
   outputQuality?: number
@@ -59,9 +49,6 @@ interface Emits {
   (e: 'cancel'): void
 }
 
-// ========================================
-// Component State
-// ========================================
 const props = withDefaults(defineProps<Props>(), {
   // stencilComponent default resolved in setup body — defineProps is hoisted
   // outside setup, so it can't reference the locally-defined async CircleStencil.
@@ -84,13 +71,10 @@ const isProcessing = ref(false)
 // `zoom()` and `rotate()` read `visibleArea.left` with no `imageLoaded` guard of their
 // own (unlike `getResult()`/`reset()`, which do check), so tapping either control before
 // that point throws "Cannot read properties of null (reading 'left')" and kills the
-// modal (Sentry JAVASCRIPT-VUE-3Y — 13 users, all on slow Android WebViews where the
+// modal (13 users, all on slow Android WebViews where the
 // decode gap is wide enough to tap into).
 const isReady = ref(false)
 
-// ========================================
-// Event Handlers
-// ========================================
 async function onCrop() {
   if (!cropperRef.value || isProcessing.value) return
 
@@ -150,9 +134,6 @@ function onCropperReady() {
   isReady.value = true
 }
 
-// ========================================
-// Watchers & Lifecycle
-// ========================================
 watch(
     () => props.imageFile,
     (newFile) => {
@@ -244,7 +225,6 @@ onBeforeUnmount(() => {
           </div>
         </ClientOnly>
 
-        <!-- Controls -->
         <div class="flex shrink-0 items-center justify-center gap-4 mt-4">
           <UTooltip text="Zoom Out">
             <UButton

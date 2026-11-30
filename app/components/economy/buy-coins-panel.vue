@@ -1,4 +1,3 @@
-<!-- ~/components/economy/buy-coins-panel.vue -->
 <!-- Native "Buy Coins" panel — binding only. Pipeline lives in useCoinPurchase. -->
 <script setup lang="ts">
 import { onMounted } from 'vue'

@@ -1,13 +1,4 @@
 <script setup lang="ts">
-// ========================================
-// Image Preview Modal (shared)
-// ========================================
-// Fullscreen dismissable preview for a single image (avatar / cover).
-// Tapping anywhere on the backdrop or the close button dismisses it.
-// When `editable` is set (profile owner only), a change button opens the
-// same crop flow used across the app (LazyImageUploadModal) and emits the
-// cropped File for the parent to upload.
-
 import type { Component } from 'vue'
 import { defineAsyncComponent } from 'vue'
 import { buildCroppedFile, isValidMimeType } from '~/utils/image-file'
@@ -18,10 +9,6 @@ const CircleStencil = defineAsyncComponent(async () =>
 const RectangleStencil = defineAsyncComponent(async () =>
   (await import('vue-advanced-cropper')).RectangleStencil as unknown as Component
 )
-
-// ========================================
-// Constants
-// ========================================
 
 const OUTPUT_FORMAT = 'image/jpeg' as const
 const OUTPUT_QUALITY = 0.9 as const
@@ -39,10 +26,6 @@ const VARIANT_CONFIG: Record<'avatar' | 'cover', VariantConfig> = {
   cover: { aspectRatio: 45 / 32, maxSizeMb: 5, buttonLabel: 'Change Cover Image', circleStencil: false },
 }
 
-// ========================================
-// Props & Emits
-// ========================================
-
 defineOptions({ name: 'ImagePreviewModal' })
 
 const props = withDefaults(defineProps<{
@@ -53,7 +36,6 @@ const props = withDefaults(defineProps<{
   variant?: 'avatar' | 'cover'
   /** Show the owner-only change button */
   editable?: boolean
-  /** Upload in flight (disables the change button, shows progress) */
   uploading?: boolean
   /** Upload progress 0-100, or -1 when idle */
   progress?: number
@@ -70,10 +52,6 @@ const emit = defineEmits<{
   (e: 'file-selected', file: File): void
 }>()
 
-// ========================================
-// State
-// ========================================
-
 const fileInput = ref<HTMLInputElement | null>(null)
 const selectedFile = ref<File | null>(null)
 const isCropModalOpen = ref(false)
@@ -82,10 +60,6 @@ const localError = ref<string | null>(null)
 const config = computed(() => VARIANT_CONFIG[props.variant])
 const stencilComponent = computed(() => (config.value.circleStencil ? CircleStencil : RectangleStencil))
 const showProgress = computed(() => props.progress >= 0 && props.progress <= 100)
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleClose(): void {
   emit('close')
@@ -103,7 +77,7 @@ function handleFileChange(event: Event): void {
   input.value = ''
   if (!file) return
 
-  // GATE — size & type before opening the cropper
+  // GATE
   const maxBytes = config.value.maxSizeMb * 1024 * 1024
   if (file.size > maxBytes) {
     localError.value = `File size must be less than ${config.value.maxSizeMb}MB`
