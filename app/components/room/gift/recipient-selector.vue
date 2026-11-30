@@ -33,7 +33,6 @@ function isSelected(userId: number): boolean {
 
 <template>
   <div class="flex items-center gap-2">
-    <!-- Select All / Clear Lock Button -->
     <UButton v-if="!isLocked" size="md" square class="rounded-lg size-7 justify-center" @click="selectAll">
       All
     </UButton>
@@ -41,7 +40,6 @@ function isSelected(userId: number): boolean {
       Clear
     </UButton>
 
-    <!-- Recipient Avatars -->
     <div class="flex items-center gap-1 overflow-x-auto scrollbar-thin w-full">
       <template v-if="recipients.length > 0">
         <div

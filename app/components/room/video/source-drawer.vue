@@ -2,13 +2,7 @@
 import { parseVideoSource } from '~/utils/video-source'
 import type { RoomMediaSlotKind, VideoSourceError } from '~/types/room/video'
 
-// ========================================
-// Room Video Source Drawer
-// ========================================
-//
-// Owner / admin pastes a YouTube, .mp4 or .m3u8 link. Shows a live preview of
-// what the link was recognised as (a YouTube link shows its video id), and a
-// Start button. On a platform that cannot embed YouTube (iOS, ticket 01) a
+// On a platform that cannot embed YouTube (iOS) a
 // YouTube link is refused here: its Controller would have no player to drive
 // the heartbeat and `ended`.
 //
@@ -19,17 +13,8 @@ import type { RoomMediaSlotKind, VideoSourceError } from '~/types/room/video'
 //
 // INTENT only: `useRoomVideoActions()` owns the real parse, the gate and the
 // socket emit. The preview below is display-only.
-// ========================================
-
-// ========================================
-// Config
-// ========================================
 
 const open = defineModel<boolean>('open', { default: false })
-
-// ========================================
-// Constants
-// ========================================
 
 const PLACEHOLDER = 'Paste a YouTube, .mp4 or .m3u8 link'
 
@@ -58,29 +43,17 @@ const BUSY_REASONS: Record<RoomMediaSlotKind, string> = {
 const BUSY_REASON_UNKNOWN = 'Something else is playing.'
 const TAKEOVER_HINT = 'Taking over stops it for everyone.'
 
-// ========================================
-// Types
-// ========================================
-
 type SourcePreview =
   | { state: 'idle' }
   | { state: 'ready'; label: string; host: string }
   | { state: 'unavailable'; message: string }
   | { state: 'error'; message: string }
 
-// ========================================
-// State
-// ========================================
-
 const text = ref('')
 const isStarting = ref(false)
 const isTakingOver = ref(false)
 /** Set when Start hit a busy slot as the owner; `heldBy` is absent if the server did not say. */
 const takeoverOffer = ref<{ heldBy?: RoomMediaSlotKind } | null>(null)
-
-// ========================================
-// Composables
-// ========================================
 
 const store = useRoomVideoStore()
 const { myRank } = useRoomHierarchy()
@@ -121,10 +94,6 @@ watch(open, isOpen => {
   if (!isOpen) takeoverOffer.value = null
 })
 
-// ========================================
-// Handlers
-// ========================================
-
 function finish(): void {
   text.value = ''
   takeoverOffer.value = null
@@ -159,10 +128,6 @@ async function handleTakeover(): Promise<void> {
 function handlePrimary(): Promise<void> {
   return takeoverMode.value ? handleTakeover() : handleStart()
 }
-
-// ========================================
-// Helpers
-// ========================================
 
 function hostOf(url: string): string {
   try {

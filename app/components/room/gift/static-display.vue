@@ -1,9 +1,4 @@
 <script setup lang="ts">
-/**
- * Gift Static Display
- *
- * Displays static image gifts for a configurable duration.
- */
 import { STATIC_DISPLAY_DURATION_MS } from '~/constants/gift';
 import { giftStaticDisplaySrc } from '~/utils/imagekit';
 

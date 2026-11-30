@@ -1,21 +1,10 @@
 <script setup lang="ts">
-// ========================================
-// Requests Tab
-// ========================================
-// Pending join requests list + approve/reject. INTENT-only: binds to
+// INTENT-only: binds to
 // useRoomJoinRequests.
 
 import type { RoomJoinRequest } from "~/types/room/room";
 
-// ========================================
-// Composables
-// ========================================
-
 const { joinRequests, approveJoinRequest, rejectJoinRequest, isRequestActionPending } = useRoomJoinRequests();
-
-// ========================================
-// Handlers
-// ========================================
 
 async function handleApprove(request: RoomJoinRequest) {
   await approveJoinRequest(request.id);

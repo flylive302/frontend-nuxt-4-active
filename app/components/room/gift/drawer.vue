@@ -1,15 +1,4 @@
 <script setup lang="ts">
-/**
- * Gift Drawer
- *
- * Main gift sending interface with recipient selection,
- * gift browsing, and send controls.
- *
- * After a gift is sent, the send controls morph into an
- * inline combo button with a progress timer. When the combo
- * times out or the user selects a different gift, it morphs
- * back to the normal send controls.
- */
 import type { Gift } from "~/types/gift/gift";
 import { ASSETS } from '~/constants/assets';
 import { formatCoins } from '~/utils/currency';
@@ -35,30 +24,21 @@ const { totalCost, canSend, send, isSending, combo, luckyCombo, endLuckyCombo, f
 
 useGiftRecipientSync();
 
-// Track drawer open state
 const isOpen = ref(false);
 
 // Active category tab (UTabs index string) — set programmatically when the
 // drawer reopens after a lucky combo so the lucky tab is already showing.
 const activeCategoryTab = ref<string>('0');
 
-// ========================================
-// Combo Mode State
-// ========================================
-
 const isComboMode = ref(false);
 const comboType = ref<'normal' | 'lucky' | null>(null);
 // Each combo start/restart bumps this key; the fill element is re-keyed so its
 // CSS drain animation restarts from full. The bar is drawn entirely by CSS
-// (room-page-runtime-audit 06) — no per-frame reactive writes during a burst.
+// — no per-frame reactive writes during a burst.
 const comboRunId = ref(0);
 let comboTimeoutId: ReturnType<typeof setTimeout> | null = null;
 const comboDurationStyle = { '--combo-ms': `${COMBO_BUTTON_TIMEOUT_MS}ms` };
 
-/**
- * Start the combo countdown: restart the CSS drain and arm the timeout that
- * ends combo mode.
- */
 function startComboProgress() {
   stopComboProgress();
   comboRunId.value += 1;
@@ -68,16 +48,10 @@ function startComboProgress() {
   }, COMBO_BUTTON_TIMEOUT_MS);
 }
 
-/**
- * Reset the combo progress (on combo click)
- */
 function resetComboProgress() {
   startComboProgress();
 }
 
-/**
- * Stop the combo countdown
- */
 function stopComboProgress() {
   if (comboTimeoutId !== null) {
     clearTimeout(comboTimeoutId);
@@ -85,9 +59,6 @@ function stopComboProgress() {
   }
 }
 
-/**
- * Enter combo mode after a successful send
- */
 function enterComboMode(type: 'normal' | 'lucky') {
   isComboMode.value = true;
   comboType.value = type;
@@ -95,8 +66,6 @@ function enterComboMode(type: 'normal' | 'lucky') {
 }
 
 /**
- * Exit combo mode — revert to normal send controls.
- *
  * Lucky combos run as a floating button over a CLOSED drawer, so ending one
  * reopens the drawer on the lucky tab, scrolled back to the played gift.
  */
@@ -109,7 +78,6 @@ function exitComboMode() {
     endLuckyCombo();
     reopenOnLuckyGift();
   } else {
-    // Drop the normal combo context + streak badge once the combo window ends.
     comboStore.clearNormalContext();
     giftStore.resetCombo();
   }
@@ -122,10 +90,6 @@ function exitComboMode() {
  */
 const isLuckyFloatActive = computed(() => isComboMode.value && isLuckyCategory(comboType.value));
 
-/**
- * Reopen the drawer after a lucky combo ends: lucky tab active, grid scrolled
- * to the gift that was played.
- */
 async function reopenOnLuckyGift(): Promise<void> {
   isOpen.value = true;
 
@@ -162,9 +126,6 @@ function onComboTimeout() {
   exitComboMode();
 }
 
-/**
- * Handle combo button click — delegates to correct combo function
- */
 async function handleComboClick() {
   if (isLuckyCategory(comboType.value)) {
     const success = await luckyCombo();
@@ -179,20 +140,15 @@ async function handleComboClick() {
   }
 }
 
-// ========================================
-// Gift Lifecycle
-// ========================================
-
 // Load gifts when drawer might be opened
 onMounted(() => {
   ensureLoaded();
 });
 
-// Room-covered signal (room-battery-perf/03): pause seat/frame animation
+// Room-covered signal: pause seat/frame animation
 // behind the drawer while it's open. Auto-released on unmount.
 const { cover, uncover } = useRoomCovered();
 
-// Auto-select all recipients when drawer opens
 watch(isOpen, (open) => {
   if (open) {
     cover();
@@ -235,7 +191,6 @@ watch(
   }
 );
 
-// Exit combo mode when user selects a different gift
 watch(
   () => giftStore.selectedGift?.id,
   (newId, oldId) => {
@@ -248,7 +203,6 @@ watch(
 // Cleanup on unmount. Flush (not drop) a combo burst still waiting on its
 // coalesce timer — the user tapped, so the gift should go — and clear the
 // timer so it cannot fire later against the next room's id
-// (room-page-runtime-audit 04).
 onBeforeUnmount(() => {
   stopComboProgress();
   flushComboBurst();
@@ -278,16 +232,10 @@ const currentXP = computed(() =>
 const xpRemaining = computed(() =>
     levelStatus.value.xp_remaining.toLocaleString()
 )
-/**
- * Handle gift selection
- */
 function handleSelectGift(gift: Gift) {
   giftStore.selectGift(gift);
 }
 
-/**
- * Handle send button click
- */
 async function handleSend() {
   const giftCategory = giftStore.selectedGift?.category;
   if (isLuckyCategory(giftCategory)) {
@@ -400,7 +348,6 @@ async function doLuckySend(): Promise<void> {
       }"
       description="Send gifts to speakers in the room"
   >
-    <!-- Trigger Button -->
     <img :src="ASSETS.GIFT_DRAWER_ICON" alt="gifts" width="60px" class="cursor-pointer" >
     <template #content>
       <div class="p-2">
@@ -409,19 +356,15 @@ async function doLuckySend(): Promise<void> {
           <p class="text-xs font-bold">XP: {{ xpRemaining }} for LvL: {{ nextLevel }}</p>
         </div>
         <UProgress :model-value="progressValue" color="secondary" class="mb-2" />
-        <!-- Recipient Selector -->
         <RoomGiftRecipientSelector />
 
-        <!-- Category Tabs with Gift Grid -->
         <RoomGiftCategoryTabs v-model:active="activeCategoryTab" :categories="giftsByCategory">
           <template #content="{ item }">
             <RoomGiftGrid :gifts="item.gifts" :selected-gift-id="giftStore.selectedGift?.id" @select="handleSelectGift" />
           </template>
         </RoomGiftCategoryTabs>
 
-        <!-- Send Controls -->
         <div class="flex items-center justify-between pt-1 border-t border-muted">
-          <!-- Coin Balance -->
           <div class="flex items-center">
             <UButton
               trailing-icon="i-lucide-chevron-right"
@@ -440,23 +383,18 @@ async function doLuckySend(): Promise<void> {
             </UButton>
           </div>
 
-          <!-- Send / Combo area (animated transition) -->
           <Transition name="combo-morph" mode="out-in">
-            <!-- COMBO MODE -->
             <div v-if="isComboMode" key="combo" class="combo-inline">
               <UButton size="sm" class="combo-btn" @pointerdown.prevent="handleComboClick">
                 <span class="font-bold text-base">X{{ giftStore.comboCount }}</span>
                 <span class="text-xs ml-1 opacity-80">Combo</span>
               </UButton>
-              <!-- Progress bar -->
               <div class="combo-progress-track">
                 <div :key="comboRunId" class="combo-progress-fill" :style="comboDurationStyle" />
               </div>
             </div>
 
-            <!-- NORMAL SEND MODE -->
             <div v-else key="send">
-              <!-- Total Cost Display -->
               <div v-if="totalCost > 0" class="text-sm">
                 <span class="text-white">Total:</span>
                 <span class="font-bold text-warning ml-1">
@@ -464,14 +402,12 @@ async function doLuckySend(): Promise<void> {
                 </span>
               </div>
 
-              <!-- Quantity Selector -->
               <UFieldGroup class="flex items-center">
                 <USelect
 :model-value="giftStore.selectedQuantity" :items="quantityOptions" size="sm"
                   class="w-20 rounded-full overflow-hidden" @update:model-value="
                     (val: number) => giftStore.setQuantity(val)
                   " />
-                <!-- Send Button -->
                 <UButton
 :disabled="!canSend || isSending" :loading="isSending" size="sm" trailing-icon="i-lucide-send"
                   @click="handleSend">
@@ -482,7 +418,6 @@ async function doLuckySend(): Promise<void> {
           </Transition>
         </div>
 
-        <!-- Loading State -->
         <div v-if="isLoading" class="flex justify-center py-4">
           <UIcon name="i-lucide-loader-2" class="animate-spin size-6" />
         </div>
@@ -492,9 +427,6 @@ async function doLuckySend(): Promise<void> {
 </template>
 
 <style scoped>
-/* ========================================
- * Floating Lucky Combo Button
- * ======================================== */
 .lucky-combo-float {
   position: fixed;
   left: 50%;
@@ -615,9 +547,6 @@ async function doLuckySend(): Promise<void> {
   transform: translateX(-50%) scale(0.6);
 }
 
-/* ========================================
- * Combo Morph Transition
- * ======================================== */
 .combo-morph-enter-active,
 .combo-morph-leave-active {
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -633,9 +562,6 @@ async function doLuckySend(): Promise<void> {
   transform: scale(0.9);
 }
 
-/* ========================================
- * Inline Combo Button
- * ======================================== */
 .combo-inline {
   display: flex;
   flex-direction: column;
@@ -660,9 +586,6 @@ async function doLuckySend(): Promise<void> {
   }
 }
 
-/* ========================================
- * Combo Progress Bar
- * ======================================== */
 .combo-progress-track {
   height: 3px;
   background: rgba(255, 255, 255, 0.15);

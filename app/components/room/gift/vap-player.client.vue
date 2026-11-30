@@ -1,10 +1,4 @@
 <script setup lang="ts">
-/**
- * Gift VAP Player
- *
- * Plays VAP (MP4 + alpha via WebGL) gift assets with completion callback.
- */
-
 const props = defineProps<{
   name: string
 }>()

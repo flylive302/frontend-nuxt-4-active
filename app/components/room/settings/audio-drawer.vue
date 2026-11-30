@@ -3,19 +3,10 @@ import { useAudioPreferencesStore, type NoiseFilterMode } from '~/stores/audioPr
 import { classifyDeviceClass, readDeviceCapabilities } from '~/utils/device-class'
 import { resolveNoiseFilter, isAudioWorkletSupported } from '~/utils/audio/resolve-noise-filter'
 
-// ========================================
-// Audio Sub-Drawer
-// ========================================
-//
 // Everyone: mic noise-filter mode (Auto / On / Off). Purely client-side —
 // see `stores/audioPreferences.ts`.
-// ========================================
 
 const open = defineModel<boolean>('open', { default: false })
-
-// ========================================
-// Composables
-// ========================================
 
 const audioPrefs = useAudioPreferencesStore()
 
@@ -25,20 +16,12 @@ const NOISE_FILTER_OPTIONS: Array<{ value: NoiseFilterMode; label: string }> = [
   { value: 'off', label: 'Off' },
 ]
 
-// ========================================
-// Computed
-// ========================================
-
 /** Resolved Auto state text, computed on open so it reflects this device. */
 const autoResolvedText = computed(() => {
   const deviceClass = classifyDeviceClass(readDeviceCapabilities())
   const active = resolveNoiseFilter('auto', deviceClass, isAudioWorkletSupported())
   return active ? 'Auto — on for this phone' : 'Auto — off for this phone'
 })
-
-// ========================================
-// Handlers
-// ========================================
 
 function selectMode(mode: NoiseFilterMode): void {
   audioPrefs.setNoiseFilterMode(mode)

@@ -1,9 +1,4 @@
 <script setup lang="ts">
-/**
- * Gift Card
- *
- * Displays a single gift item in the gift grid.
- */
 import type { Gift } from '~/types/gift/gift';
 import { useGiftData } from '~/composables/gift/useGiftData';
 import MarqueeName from "~/components/common/marquee-name.vue";
@@ -54,7 +49,7 @@ const isBinding = computed(() => isBindingGift(props.gift));
       >
         Bind
       </span>
-      <!-- No load/ready indication by design: preloading is silent (ticket 11).
+      <!-- No load/ready indication by design: preloading is silent.
            If the asset is cold, playback fetches it directly. -->
     </div>
     <MarqueeName

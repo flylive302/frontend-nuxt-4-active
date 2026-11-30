@@ -1,9 +1,4 @@
 <script setup lang="ts">
-/**
- * Gift Category Tabs
- *
- * Horizontal scrollable tabs for gift categories.
- */
 import type { GiftCategoryGroup } from '~/types/gift/gift';
 
 defineProps<{

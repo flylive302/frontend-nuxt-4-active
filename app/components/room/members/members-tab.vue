@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// ========================================
-// Members Tab
-// ========================================
 // Member list + invite button + kick/promote/demote actions (owner/admin
 // only). INTENT-only: binds to useRoomMembers / useRoomMemberManagement.
 
@@ -9,10 +6,6 @@ import { useInfiniteScroll } from "@vueuse/core";
 import type { RoomMember } from "~/types/room/room";
 import type { BlockDurationValue } from "~/constants/room";
 import KickDurationPopover from "~/components/room/kick-duration-popover.vue";
-
-// ========================================
-// Props
-// ========================================
 
 const props = defineProps<{
   roomId: number;
@@ -23,16 +16,8 @@ const props = defineProps<{
   demoteMember: (roomId: number, member: RoomMember) => Promise<void>;
 }>();
 
-// ========================================
-// State
-// ========================================
-
 const showInviteModal = ref(false);
 const membersListRef = ref<HTMLElement | null>(null);
-
-// ========================================
-// Composables
-// ========================================
 
 const { members, loading: membersLoading, fetchMembers } = useRoomMembers();
 
@@ -48,10 +33,6 @@ useInfiniteScroll(
   },
   { distance: 200 },
 );
-
-// ========================================
-// Handlers
-// ========================================
 
 async function handleKickMember(member: RoomMember, duration: BlockDurationValue) {
   await props.kickMember(props.roomId, member, duration);

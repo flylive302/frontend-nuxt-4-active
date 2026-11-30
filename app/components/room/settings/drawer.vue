@@ -1,28 +1,9 @@
 <script setup lang="ts">
 import type { FxMutePreference } from '~/utils/fx-tier-defaults'
-// ========================================
-// Room Settings Drawer (Hub)
-// ========================================
-//
-// Grid of role-filtered buttons opening sub-drawers:
-// - Members   → RoomMembersPanel (everyone)
-// - Theme     → RoomSettingsThemeDrawer (owner/admin)
-// - Privacy   → RoomSettingsPrivacyDrawer (owner only)
-// - Block List→ RoomBlockListDrawer (owner/admin)
-// - Music     → RoomAudioPlayerUploader (owner/admin; force-take owner only)
-// - Audio     → RoomSettingsAudioDrawer (everyone; mic noise-filter mode)
-// - Gift Mute / Entry Mute → in-place per-device FX toggles (everyone)
 // - Frames    → animated seat avatar frames switch (everyone; still by
-//               default on ≤ 4 GB phones — android-client-performance/16)
+//               default on ≤ 4 GB phones)
 // - Names     → VIP name glint + scrolling name/badge marquees switch (everyone;
-//               still by default below the `high` tier — android-client-performance/17)
-// - Video Collapsed → "Always start video collapsed" switch (everyone; per-device,
-//               the Room Video panel opens as the 40 px bar — room-video-player 09)
-// ========================================
-
-// ========================================
-// State
-// ========================================
+//               still by default below the `high` tier)
 
 const open = defineModel<boolean>('open', { default: false })
 
@@ -32,10 +13,6 @@ const showPrivacy = ref(false)
 const showBlockList = ref(false)
 const showAudio = ref(false)
 const showVideo = ref(false)
-
-// ========================================
-// Stores & Composables
-// ========================================
 
 const roomStore = useRoomStore()
 const roomVideoStore = useRoomVideoStore()
@@ -59,33 +36,21 @@ const {
   handleFilesSelected: handleMusicFilesSelected,
 } = useRoomMusicLaunch(socket)
 
-// ========================================
-// Computed
-// ========================================
-
 const thisRoom = computed(() => roomStore.currentRoom)
 
 /** Music button is unusable only for non-owner editors while another DJ holds the slot. */
 const isMusicLocked = computed(() => !canPlayMusic.value && !canForceTakeMusic.value)
-
-// ========================================
-// Handlers
-// ========================================
 
 function handleMusicClick(): void {
   if (isMusicLocked.value) return
   openMusicPicker(canForceTakeMusic.value)
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
 // Mount-time: own role only (one request, skipped for owners). It is the
 // only thing that loads `myMembership` at join, and useRoomHierarchy's
 // `myRank` (seat drawer, profile modal, lucky number moderation) reads it —
 // so it cannot be dropped, only trimmed. Invitations / join requests are
-// fetched by the full `refresh()` on open (room-page-runtime-audit 05).
+// fetched by the full `refresh()` on open.
 onMounted(() => {
   refreshOwnRole()
 })
@@ -108,7 +73,6 @@ watch(open, (isOpen) => {
     <template #content>
       <div class="px-3 mt-3 flex flex-col gap-3 pb-4 max-h-[80vh] overflow-y-auto">
         <div class="grid grid-cols-3 gap-3">
-          <!-- Members (everyone) -->
           <button
             type="button"
             class="aspect-square rounded-xl bg-neutral-800 hover:bg-neutral-700 transition-colors cursor-pointer flex flex-col items-center justify-center gap-2"
@@ -118,7 +82,6 @@ watch(open, (isOpen) => {
             <span class="text-xs text-neutral-200">Members</span>
           </button>
 
-          <!-- Theme (owner / admin) -->
           <button
             v-if="canEdit"
             type="button"
@@ -129,7 +92,6 @@ watch(open, (isOpen) => {
             <span class="text-xs text-neutral-200">Theme</span>
           </button>
 
-          <!-- Privacy (owner only) -->
           <button
             v-if="isRoomOwner"
             type="button"
@@ -140,7 +102,6 @@ watch(open, (isOpen) => {
             <span class="text-xs text-neutral-200">Privacy</span>
           </button>
 
-          <!-- Block List (owner / admin) -->
           <button
             v-if="canEdit"
             type="button"
@@ -151,7 +112,6 @@ watch(open, (isOpen) => {
             <span class="text-xs text-neutral-200">Block List</span>
           </button>
 
-          <!-- Music (owner / admin; disabled for admins while another DJ is live) -->
           <button
             v-if="canEdit"
             type="button"
@@ -170,7 +130,6 @@ watch(open, (isOpen) => {
             </span>
           </button>
 
-          <!-- Video (owner / admin; only when the server has the Room Video feature on) -->
           <button
             v-if="canEdit && roomVideoStore.enabled"
             type="button"
@@ -181,7 +140,6 @@ watch(open, (isOpen) => {
             <span class="text-xs text-neutral-200">Video</span>
           </button>
 
-          <!-- Audio (everyone) -->
           <button
             type="button"
             class="aspect-square rounded-xl bg-neutral-800 hover:bg-neutral-700 transition-colors cursor-pointer flex flex-col items-center justify-center gap-2"
@@ -274,7 +232,6 @@ watch(open, (isOpen) => {
             </span>
           </button>
 
-          <!-- Always start video collapsed (everyone, only when the server has Room Video on; per-device toggle) -->
           <button
             v-if="roomVideoStore.enabled"
             type="button"
@@ -301,7 +258,6 @@ watch(open, (isOpen) => {
           </button>
         </div>
 
-        <!-- Sub-drawers -->
         <RoomMembersPanel
           v-model:open="showMembers"
           :room-id="thisRoom?.id ?? 0"

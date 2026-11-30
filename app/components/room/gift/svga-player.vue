@@ -1,10 +1,4 @@
 <script setup lang="ts">
-/**
- * Gift SVGA Player
- *
- * Plays SVGA animation gift assets with completion callback. A personalized
- * playback (e.g. the CP bind FX) also fills the file's image and text slots.
- */
 import { useSvgaPlayer } from '~/composables/gift/useSvgaPlayer';
 import {
   GIFT_SVGA_TEXT_COLOR,
@@ -76,7 +70,7 @@ const { restart, isPlaying } = useSvgaPlayer(canvas, {
     emit('progress');
   },
   // One-shot playback whose `complete` gates the gift queue — must never be
-  // frozen by the global motion-pause (room-battery-perf/03).
+  // frozen by the global motion-pause.
   motionPause: false,
 });
 

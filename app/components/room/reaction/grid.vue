@@ -39,9 +39,6 @@ function scrollToRow(index: number): void {
 
 defineExpose({ scrollToRow });
 
-// ========================================
-// Sticky section header overlay
-// ========================================
 // DynamicScroller absolutely-positions each row (transform: translateY), so
 // a `position: sticky` element *inside* a row only sticks within that row's
 // own box — it scrolls away with it. Real sticky-to-viewport behavior needs

@@ -27,16 +27,11 @@ const {
   toggleMinimize,
 } = useGiftPlayback();
 
-// ========================================
 // Draggable (active only when minimized)
-// ========================================
 
 const { dragEl, position, winW, winH, isDragging } = useBoundedDrag();
 const isPositioned = ref(false);
 
-/**
- * Wrap toggleMinimize to handle drag positioning
- */
 function onToggleMinimize() {
   toggleMinimize();
 
@@ -56,7 +51,6 @@ function onToggleMinimize() {
   }
 }
 
-// Set initial position
 onMounted(() => {
   nextTick(() => {
     nextTick(() => {
@@ -90,14 +84,12 @@ onMounted(() => {
     @click="onToggleMinimize"
   >
     <template v-if="currentPlayback">
-      <!-- Video Player -->
       <RoomGiftVideoPlayer
 v-if="currentPlayback.gift.asset_type === 'video'" :key="`video-${currentPlayback.id}`" class="w-full"
         :src="resolveVideoUrl(currentPlayback.gift.animation_url ?? '')"
         :poster="giftThumbnailSrc(currentPlayback.gift.thumbnail_url)" @ended="handleComplete"
         @progress="handleProgress" />
 
-      <!-- SVGA Player -->
       <RoomGiftSvgaPlayer
 v-else-if="currentPlayback.gift.asset_type === 'svga'" :key="`svga-${currentPlayback.id}`"
         class="w-full object-contain"
@@ -105,20 +97,18 @@ v-else-if="currentPlayback.gift.asset_type === 'svga'" :key="`svga-${currentPlay
         :replace-elements="currentPlayback.svgaFills?.images" :texts="currentPlayback.svgaFills?.texts"
         @complete="handleComplete" @progress="handleProgress" />
 
-      <!-- VAP Player (MP4 + alpha via WebGL) -->
       <VapPlayer
 v-else-if="currentPlayback.gift.asset_type === 'vap'" :key="`vap-${currentPlayback.id}`" class="w-full"
         :name="currentPlayback.gift.animation_url ?? ''" :loop="1" :muted="false" @complete="handleComplete"
         @progress="handleProgress" />
 
-      <!-- Static Image -->
       <RoomGiftStaticDisplay
 v-else :key="`static-${currentPlayback.id}`" class="w-full" :src="currentPlayback.gift.thumbnail_url"
         @timeout="handleComplete" />
     </template>
   </div>
 
-  <!-- Side lanes (gift-backlog-and-lag 06): lighter gifts (image/svga — see
+  <!-- Side lanes: lighter gifts (image/svga — see
        laneFor() in the gift store), up to SIDE_LANES concurrent small
        players. Sibling of the center container (not nested inside it) so it
        never sits under the center's fullscreen click-catcher, and keeps
@@ -152,13 +142,11 @@ v-else :key="`static-${currentPlayback.id}`" class="w-full" :src="currentPlaybac
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Fullscreen state */
 .gift-playback--fullscreen {
   inset: 0;
   background: hsl(var(--color-info) / 0.1);
 }
 
-/* Minimized draggable pip */
 .gift-playback--minimized {
   top: 0;
   left: 0;
@@ -171,7 +159,7 @@ v-else :key="`static-${currentPlayback.id}`" class="w-full" :src="currentPlaybac
 }
 
 /*
- * Side lanes (gift-backlog-and-lag 06): fixed column of SIDE_LANES small
+ * Side lanes: fixed column of SIDE_LANES small
  * players, pinned to the top-right so it never overlaps the center player
  * (which is either fullscreen or a bottom-right pip). Mobile-first: small
  * enough (~64px) to stay out of the way on a phone screen.

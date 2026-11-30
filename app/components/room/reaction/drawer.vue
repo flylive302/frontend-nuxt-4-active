@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Reaction Drawer (ADR 0015 / seat-reactions slice 03)
+ * Reaction Drawer (ADR 0015)
  *
  * WhatsApp-style bottom drawer over the full Reaction Manifest: category
  * tabs + jump-to-section, sticky section headers, search-by-name/tag. All
@@ -51,7 +51,7 @@ function handleSelectReaction(code: string): void {
   isOpen.value = false;
 }
 
-// Room-covered signal (room-battery-perf/03): pause seat/frame animation
+// Room-covered signal: pause seat/frame animation
 // behind the drawer while it's open. Auto-released on unmount.
 const { cover, uncover } = useRoomCovered();
 
@@ -81,7 +81,6 @@ watch(isOpen, (open) => {
     }"
     description="Send a reaction from your Seat"
   >
-    <!-- Trigger Button — only while seated, disabled while own reaction plays -->
     <UButton
       v-if="isSelfSeated"
       size="xl"

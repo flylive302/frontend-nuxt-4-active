@@ -3,19 +3,10 @@ import { ROOM_LOGO_ASPECT_RATIO, ROOM_THEME_COLORS } from '~/constants/room'
 import { MAX_GIF_UPLOAD_MB } from '~/constants/upload'
 import type { SeatPickerOption } from '~/composables/room/useSeatPickerOptions'
 
-// ========================================
-// Room Theme Sub-Drawer
-// ========================================
-//
 // Owner/admin: logo, background, theme color, seat count.
 // Owner only: room name.
-// ========================================
 
 const open = defineModel<boolean>('open', { default: false })
-
-// ========================================
-// Composables
-// ========================================
 
 const { isRoomOwner } = useRoomPermissions()
 const {
@@ -38,10 +29,6 @@ const {
 } = useRoomSettingsForm()
 
 const { seatOptions } = useSeatPickerOptions(thisRoom)
-
-// ========================================
-// Lifecycle
-// ========================================
 
 watch(open, (isOpen) => {
   if (isOpen) syncFromRoom()
@@ -104,7 +91,6 @@ onBeforeUnmount(releasePreviews)
             <UProgress :value="bgUpload.state.value.progress" size="xs" color="primary" />
           </div>
 
-          <!-- Theme Color -->
           <UFormField label="Theme Color">
             <div class="flex flex-wrap gap-2">
               <button
@@ -120,7 +106,6 @@ onBeforeUnmount(releasePreviews)
             </div>
           </UFormField>
 
-          <!-- Room Name (Owner Only) -->
           <UFormField v-if="isRoomOwner" label="Room Name">
             <UInput v-model="editName" placeholder="Enter room name" icon="i-lucide-type" size="lg" class="w-full" />
           </UFormField>
@@ -139,7 +124,6 @@ onBeforeUnmount(releasePreviews)
             </USelect>
           </UFormField>
 
-          <!-- Save -->
           <UButton
             icon="i-lucide-save"
             color="primary"

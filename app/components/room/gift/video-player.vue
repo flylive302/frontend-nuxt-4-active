@@ -1,8 +1,5 @@
 <script setup lang="ts">
 /**
- * Gift Video Player
- *
- * Plays video gift assets with proper ended event handling.
  * The <video> element is only mounted once the playback URL is fully
  * resolved (L1 blob / L2 Cache Storage / network) — `src` sits directly
  * on the element so the resolved URL is what actually loads.
@@ -56,7 +53,6 @@ if (syncUrl !== props.src) {
 }
 
 /**
- * Safely call play() on the video element.
  * - AbortError (element removed mid-play, e.g. :key remount) is suppressed.
  * - NotAllowedError (autoplay policy) retries muted, mirroring the VAP player.
  * - Any other failure — or a failed muted retry — emits 'ended' immediately
@@ -127,9 +123,6 @@ function restart() {
   }
 }
 
-/**
- * Handle video error
- */
 function handleError(event: Event) {
   if (isDestroyed) return;
   emit('error', event);
@@ -137,7 +130,6 @@ function handleError(event: Event) {
   emit('ended');
 }
 
-// Expose restart method for parent component
 defineExpose({ restart });
 </script>
 

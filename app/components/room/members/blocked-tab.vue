@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// ========================================
-// Blocked Tab
-// ========================================
 // Blocked users list + unblock. INTENT-only: state comes from the parent
 // (single shared useRoomBlocking() instance — its state is a local ref, not
 // store-backed, so ownership must stay with one caller); unblock is

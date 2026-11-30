@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { ROOM_VIDEO_SEEK_STEP_SEC } from '~/constants/room'
 
-// ========================================
-// Room Video panel (room-video-player 06)
-// ========================================
-//
 // Mounted by the room page only while a Room Video is live. Expanded = 16:9
 // player; collapsed = 40 px bar. Collapse and mute are this Watcher's own
 // choices; Stop and the transport row (play / pause, seek, change link) are the
@@ -14,26 +10,17 @@ import { ROOM_VIDEO_SEEK_STEP_SEC } from '~/constants/room'
 // `useRoomVideoSync` (attached to `playerSlot`), so collapsing only hides it —
 // the audio keeps playing, which is what the bar's mute button is for.
 //
-// YouTube (ticket 08): where the platform cannot embed it (iOS) the player area
+// YouTube: where the platform cannot embed it (iOS) the player area
 // shows an "Open on YouTube" card at the room's current second instead; the
 // room's Snapshot keeps running. On Capacitor a Watcher's collapsed YouTube
 // iframe is destroyed by the sync (decoder freed), so there the bar is silent.
 //
 // Chrome rules (ADR 0040): translucent fills, no backdrop-blur, transitions on
 // transform / opacity only.
-// ========================================
-
-// ========================================
-// Constants
-// ========================================
 
 const TAP_TO_WATCH_LABEL = 'Tap to watch'
 const ROOM_VIDEO_TITLE = 'Room video'
 const YOUTUBE_VIDEO_TITLE = 'YouTube video'
-
-// ========================================
-// State
-// ========================================
 
 const playerSlot = ref<HTMLElement | null>(null)
 const stopping = ref(false)
@@ -43,10 +30,6 @@ const showSourceDrawer = ref(false)
 /** While the finger is on the seek bar: show this, do not follow the store. */
 const dragging = ref(false)
 const dragValue = ref(0)
-
-// ========================================
-// Composables
-// ========================================
 
 const store = useRoomVideoStore()
 const sync = useRoomVideoSync()
@@ -76,10 +59,6 @@ const seekValue = computed(() => (dragging.value ? dragValue.value : store.posit
 const muteIcon = computed(() => (store.muted ? 'i-lucide-volume-x' : 'i-lucide-volume-2'))
 const muteLabel = computed(() => (store.muted ? 'Unmute video' : 'Mute video'))
 
-// ========================================
-// Lifecycle
-// ========================================
-
 onMounted(() => {
   if (playerSlot.value) sync.attach(playerSlot.value)
   void nextTick(invalidateSeatPositions)
@@ -101,10 +80,6 @@ watch(
     void nextTick(invalidateSeatPositions)
   },
 )
-
-// ========================================
-// Handlers
-// ========================================
 
 async function handleStop(): Promise<void> {
   if (stopping.value) return
@@ -164,10 +139,6 @@ function handleOpenOnYouTube(): void {
   const videoId = youTubeId.value
   if (videoId !== null) void openOnYouTube(videoId, sync.currentPosition())
 }
-
-// ========================================
-// Helpers
-// ========================================
 
 function seekValueOf(event: Event): number {
   return Number((event.target as HTMLInputElement).value)
@@ -248,7 +219,6 @@ function seekValueOf(event: Event): number {
       </div>
     </div>
 
-    <!-- Controller transport (expanded only). Nobody else sees controls they cannot use. -->
     <div
       v-if="store.isController"
       v-show="!store.collapsed"
@@ -285,7 +255,6 @@ function seekValueOf(event: Event): number {
       </button>
     </div>
 
-    <!-- Owner who is not the Controller: take the video over. -->
     <div v-else-if="showTakeover" v-show="!store.collapsed" class="mt-2 flex justify-end">
       <button type="button" class="room-video-pill" @click="openSourceDrawer">
         <UIcon name="i-lucide-arrow-right-left" class="size-4" />
@@ -293,7 +262,6 @@ function seekValueOf(event: Event): number {
       </button>
     </div>
 
-    <!-- Collapsed: a 40 px bar. -->
     <div
       v-show="store.collapsed"
       class="flex h-10 items-center gap-2 rounded-xl bg-white/10 px-3 text-white"

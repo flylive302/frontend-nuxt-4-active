@@ -1,18 +1,9 @@
 <script setup lang="ts">
-// ========================================
 // Room Privacy Sub-Drawer (Owner Only)
-// ========================================
-//
-// Public/private toggle + password protection.
-// ========================================
 
 const open = defineModel<boolean>('open', { default: false })
 
 const showPassword = ref(false)
-
-// ========================================
-// Composables
-// ========================================
 
 const {
   thisRoom,
@@ -24,18 +15,10 @@ const {
   removePassword,
 } = useRoomSettingsForm()
 
-// ========================================
-// Constants
-// ========================================
-
 const typeOptions = [
   { label: 'Public', value: 'public' },
   { label: 'Private', value: 'private' },
 ]
-
-// ========================================
-// Lifecycle
-// ========================================
 
 watch(open, (isOpen) => {
   if (isOpen) syncFromRoom()
@@ -52,12 +35,10 @@ watch(open, (isOpen) => {
     <template #content>
       <div class="px-3 mt-3 flex flex-col gap-3 pb-4 max-h-[80vh] overflow-y-auto">
         <div class="bg-neutral-800 rounded-lg p-3 space-y-4">
-          <!-- Room Type -->
           <UFormField label="Room Type">
             <USelect v-model="editType" :items="typeOptions" value-key="value" size="lg" class="w-full" />
           </UFormField>
 
-          <!-- Password -->
           <UFormField label="Set / Change Password">
             <UInput
               v-model="editPassword"
@@ -81,7 +62,6 @@ watch(open, (isOpen) => {
             </UInput>
           </UFormField>
 
-          <!-- Remove Password -->
           <UButton
             v-if="thisRoom?.is_password_protected"
             icon="i-lucide-unlock"
@@ -95,7 +75,6 @@ watch(open, (isOpen) => {
             Remove Password
           </UButton>
 
-          <!-- Save -->
           <UButton
             icon="i-lucide-save"
             color="primary"
