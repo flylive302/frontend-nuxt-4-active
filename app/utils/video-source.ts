@@ -1,6 +1,4 @@
 /**
- * Room video source parser — pure, framework-agnostic.
- *
  * Turns whatever the controller pasted into a normalised `RoomVideoSource`, or
  * says precisely why it cannot be played. No Vue, store, socket or Nuxt imports.
  *
@@ -130,8 +128,6 @@ function parseYouTubeUrl(url: URL): VideoSourceParseResult {
 }
 
 /**
- * Parse pasted text into a playable room video source.
- *
  * @param input     Raw text from the controller (trimmed here).
  * @param container Optional explicit container for a direct URL whose path has no
  *                  `.mp4` / `.m3u8` extension. Ignored for YouTube links.

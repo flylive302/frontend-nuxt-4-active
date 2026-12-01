@@ -1,6 +1,4 @@
 /**
- * Seat retention (realtime-22) — pure decision for the FE re-claim path.
- *
  * When MSAB holds a speaker's seat through a reconnect grace window, the join
  * snapshot still lists them as an occupant even though their mic producer died
  * with the old socket. On rejoin we must re-establish audio so they return as a
@@ -33,15 +31,11 @@ export function shouldReproduceOnReclaim(
   return (seats ?? []).some((seat) => seat.userId === userId)
 }
 
-// ============================================================
-// mic-fgs-crash 02 — visibility-gated re-claim
-// ============================================================
-//
 // `shouldReproduceOnReclaim` above answers "is a re-claim owed at all". It says
 // nothing about WHEN, and the re-claim path runs from a socket callback — so it
 // fired while the app was backgrounded. Re-opening the mic there starts a
 // `microphone`-typed foreground service from the background, which fails
-// Android's while-in-use check and kills the process (the F6 crash cluster).
+// Android's while-in-use check and kills the process.
 //
 // The two functions below split that single answer into "now or later":
 //
@@ -53,7 +47,7 @@ export function shouldReproduceOnReclaim(
 //                                         ├─▶ 'seat-lost'  tell the user
 //                                         └─▶ 'none'       nothing to settle
 //
-// ⛔ The gate is on the RE-PRODUCE, never on the foreground service (spec D1).
+// ⛔ The gate is on the RE-PRODUCE, never on the foreground service.
 // Suppressing only the service while the mic goes live is strictly worse than
 // the crash: Android revokes capture on background and the Speaker is silently
 // muted while the UI, the server and every other participant still show them
@@ -61,7 +55,7 @@ export function shouldReproduceOnReclaim(
 //
 // Both are pure — no Vue, no Nuxt, no Capacitor. Visibility is passed IN as a
 // plain boolean rather than read here, which keeps them runnable in the suite's
-// DOM-less environment and keeps one source of truth for visibility (spec D2).
+// DOM-less environment and keeps one source of truth for visibility.
 
 /** What a (re)join should do about the user's retained Seat. */
 export type SeatReclaimAction = 'reproduce' | 'defer' | 'none'
@@ -88,7 +82,7 @@ export interface SeatReclaimInput {
  *
  * `'defer'` costs a SILENT Seat, not a lost one: MSAB clears the retention
  * timestamp on the re-join itself, with no producer or mic term anywhere in the
- * reclaim script or the expiry sweep (spec D6, verified in the server source).
+ * reclaim script or the expiry sweep (verified in the server source).
  * The user therefore keeps their position for as long as they stay connected,
  * however long the app stays backgrounded.
  *
@@ -115,7 +109,7 @@ export interface PendingDrainInput {
 /**
  * Decide what a resume owes a re-claim that was deferred while hidden.
  *
- * `'seat-lost'` is the RARE branch, not the main path (spec D6). It cannot be
+ * `'seat-lost'` is the RARE branch, not the main path. It cannot be
  * reached by the retention window expiring: if the reconnect outruns the grace
  * window the Seat is already swept, so the user is absent from the join
  * snapshot, so `decideSeatReclaim` returns `'none'` and nothing is ever

@@ -1,8 +1,6 @@
 /**
- * Owner Income Window Utilities
- *
  * Pure helpers shared by the owner-income store, its actions composable and
- * the Custom dates picker (agency-member-income-runs epic, Phase 2). A
+ * the Custom dates picker. A
  * reporting window is either one "Run N" preset or a custom range of UTC
  * calendar days; these functions turn a selection into the cache key, the
  * request URL and the display label, and validate a range against the bounds
@@ -21,10 +19,6 @@ import type {
   OwnerIncomeRangeLimits,
   OwnerIncomeWindowSelection,
 } from '~/types/income/ownerIncome'
-
-// ========================================
-// Constants
-// ========================================
 
 const API_BASE = '/user/agency/income'
 
@@ -51,22 +45,12 @@ const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
 /** The en dash + spaces the server's range label uses. */
 const RANGE_SEPARATOR = ' – '
 
-// ========================================
-// Types
-// ========================================
-
-/** A range that may be shown to the API, or the reason it may not. */
 export type OwnerIncomeRangeCheck = { valid: true } | { valid: false; message: string }
-
-// ========================================
-// Helpers
-// ========================================
 
 export function isOwnerIncomeDay(value: string): boolean {
   return DAY_PATTERN.test(value)
 }
 
-/** Midnight UTC for a `YYYY-MM-DD` day, or `NaN` for anything else. */
 function dayToUtcMs(day: string): number {
   if (!isOwnerIncomeDay(day)) return Number.NaN
 
@@ -91,12 +75,10 @@ export function ownerIncomeRangeSpanDays(from: string, to: string): number {
   return Math.round((toMs - fromMs) / MS_PER_DAY) + 1
 }
 
-/** `YYYY-MM-DD` for a UTC millisecond instant. */
 function utcMsToDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10)
 }
 
-/** `day` moved by `deltaDays` UTC days. Returns the input unchanged if it is not a day. */
 export function shiftOwnerIncomeDay(day: string, deltaDays: number): string {
   const ms = dayToUtcMs(day)
 
@@ -105,7 +87,6 @@ export function shiftOwnerIncomeDay(day: string, deltaDays: number): string {
   return utcMsToDay(ms + deltaDays * MS_PER_DAY)
 }
 
-/** "2026-09-01" → "1 Sep 2026". Returns the input unchanged if it is not a day. */
 export function ownerIncomeDayLabel(day: string): string {
   if (!isOwnerIncomeDay(day)) return day
 
@@ -126,10 +107,6 @@ export function ownerIncomeRangeLabel(from: string, to: string): string {
   return `${short(from)}${RANGE_SEPARATOR}${short(to)}`
 }
 
-// ========================================
-// Window identity
-// ========================================
-
 /**
  * The cache key for a selection: `run:5` or `range:2026-09-01|2026-09-15`.
  * Mirrors the backend's `IncomeWindow::key()`. Always built from the
@@ -142,7 +119,6 @@ export function ownerIncomeWindowKey(selection: OwnerIncomeWindowSelection): str
     : `range:${selection.from}|${selection.to}`
 }
 
-/** The sheet cache key for one member inside one window. */
 export function ownerIncomeSheetKey(windowKey: string, userId: number): string {
   return `${windowKey}:${userId}`
 }
@@ -165,9 +141,7 @@ export function ownerIncomeWindowEndpoint(
   return { url: `${API_BASE}/range${suffix}`, query: { from: selection.from, to: selection.to } }
 }
 
-// ========================================
 // Range validation (GATE)
-// ========================================
 
 /**
  * The client half of the API's range rules, checked against the limits the

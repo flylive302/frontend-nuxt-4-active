@@ -1,7 +1,3 @@
-// ========================================
-// Room share — pure helpers
-// ========================================
-
 import {
   PLAY_STORE_URL,
   ROOM_SHARE_DIALOG_TITLE,
@@ -9,7 +5,6 @@ import {
   ROOM_SHARE_TITLE_TEMPLATE,
 } from '~/constants/share';
 
-/** A room reduced to the fields a share payload needs. */
 export interface ShareableRoom {
   id: number;
   name: string;
@@ -24,8 +19,6 @@ export interface RoomSharePayload {
 }
 
 /**
- * Build the share payload for a room.
- *
  * Pure: no platform lookups, no reactivity — the transport decides how to use it.
  */
 export function buildRoomSharePayload(room: ShareableRoom): RoomSharePayload {
@@ -39,7 +32,6 @@ export function buildRoomSharePayload(room: ShareableRoom): RoomSharePayload {
   };
 }
 
-/** Flatten a payload into a single string for the clipboard fallback. */
 export function formatShareForClipboard(payload: RoomSharePayload): string {
   return `${payload.text}\n${payload.url}`;
 }

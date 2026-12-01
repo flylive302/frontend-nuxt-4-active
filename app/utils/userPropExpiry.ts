@@ -1,6 +1,3 @@
-// ========================================
-// User Prop Expiry Display Helpers (pure)
-// ========================================
 // Shared by MyPropCard and MyPropDetailModal (My Props).
 // ADR 0051: a signature prop may be permanent — the backend sends
 // `expires_at: null`, `days_remaining: null`, `is_valid: true` for it.

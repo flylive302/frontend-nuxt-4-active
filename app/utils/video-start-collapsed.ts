@@ -1,6 +1,4 @@
 /**
- * Room Video start state (room-video-player 09)
- *
  * Pure decision: should the Room Video panel open collapsed? A weak phone
  * (`low` / `unknown` tier) starts collapsed so the video is not decoded while
  * hidden behind the 40 px bar; `mid` / `high` phones start expanded. The user's

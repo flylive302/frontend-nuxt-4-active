@@ -1,7 +1,3 @@
-// ========================================
-// Pretty ID — Rare Auction API refusal
-// ========================================
-//
 // The one error type that crosses the auction seam (`PrettyIdAuctionApi`).
 // An HTTP 404 (unknown id, or the auction switch is off) maps to `not_found`;
 // the contract gives no `error_code` on it, so the STATUS decides. The refusals
@@ -20,7 +16,7 @@ const UNKNOWN_MESSAGE = 'Something went wrong. Please try again.'
 /** The one line every disqualified viewer reads (page note and refusal toast). The entry fee is kept. */
 export const PRETTY_ID_DISQUALIFIED_MESSAGE = 'You were disqualified from this auction. Your entry fee is not returned.'
 
-/** Live, nobody leads, yet bids remain: the top bidder was removed (pretty-id-step2 11). */
+/** Live, nobody leads, yet bids remain: the top bidder was removed. */
 export const PRETTY_ID_TOP_BID_REMOVED_MESSAGE = 'Top bid removed — bid again to lead.'
 
 const MESSAGES: Record<PrettyIdAuctionErrorCode, string> = {
@@ -65,14 +61,12 @@ export class PrettyIdAuctionApiError extends Error {
   }
 }
 
-/** `errors.min_next_bid` of a refusal body when it is a positive whole number. */
 function readMinNextBid(normalized: NormalizedError): number | undefined {
   const raw = (normalized.raw as { response?: { _data?: { errors?: { min_next_bid?: unknown } } } } | undefined)
     ?.response?._data?.errors?.min_next_bid
   return typeof raw === 'number' && Number.isSafeInteger(raw) && raw > 0 ? raw : undefined
 }
 
-/** Normalise anything caught at the auction seam into a `PrettyIdAuctionApiError`. */
 export function toPrettyIdAuctionError(error: unknown): PrettyIdAuctionApiError {
   if (error instanceof PrettyIdAuctionApiError) return error
 

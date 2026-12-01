@@ -8,14 +8,12 @@
 
 import { isStaleBundleError } from '~/utils/stale-bundle-error';
 
-/** The subset of a Sentry event this policy reads or writes. */
 export interface SentryEventLike {
   user?: { id?: string | number } | null;
   tags?: Record<string, string | number | boolean | bigint | symbol | null | undefined>;
   exception?: { values?: Array<{ value?: string }> };
 }
 
-/** The subset of Sentry's `EventHint` this policy reads. */
 export interface SentryHintLike {
   originalException?: unknown;
 }

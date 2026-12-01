@@ -31,14 +31,12 @@ export function fitSlideText(
   const trimmed = text.trim().replace(/\s+/g, ' ')
   if (!trimmed) return { fontSize: options.maxFontSize, lines: [] }
 
-  // Largest size where the whole text fits on a single line.
   for (let size = options.maxFontSize; size >= options.minFontSize; size--) {
     if (measure(trimmed, size) <= options.maxWidth) {
       return { fontSize: size, lines: [trimmed] }
     }
   }
 
-  // Largest size where a greedy wrap fits within maxLines and maxHeight.
   for (let size = options.maxFontSize; size >= options.minFontSize; size--) {
     if (size * options.lineHeight * options.maxLines > options.maxHeight) continue
     const lines = wrapGreedy(trimmed, size, options.maxWidth, measure)
@@ -50,7 +48,6 @@ export function fitSlideText(
     }
   }
 
-  // Nothing fits: wrap at the minimum size, keep maxLines, ellipsize the last.
   const size = options.minFontSize
   const wrapped = wrapGreedy(trimmed, size, options.maxWidth, measure)
   const lines = wrapped.slice(0, options.maxLines)

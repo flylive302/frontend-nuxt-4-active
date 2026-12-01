@@ -1,10 +1,10 @@
 /**
- * OTA live-update gate — pure, framework-agnostic (capacitor-07 / ADR 0010).
+ * OTA live-update gate — pure, framework-agnostic (ADR 0010).
  *
  * The Capacitor shell BUNDLES the web app inside the APK, so without OTA every
  * web change forces a Play Store resubmission. Capgo (`@capgo/capacitor-updater`)
  * is the **transport only**; this pure gate makes every swap decision, which is
- * the whole reason it is unit-testable independent of a device (closes AC #1).
+ * the whole reason it is unit-testable independent of a device.
  *
  * The gate takes three already-resolved inputs and returns a verdict:
  *
@@ -20,10 +20,6 @@
  *   - `manifest` — the raw, UNTRUSTED `manifest.json` fetched from R2. The gate is
  *     the single validation point: a malformed/partial manifest yields a safe
  *     no-swap, never a throw.
- *
- * Verdict is a discriminated union: a swap carries exactly the validated fields
- * the EXECUTE layer (`useOtaUpdate`) needs to call `download({ url, version,
- * checksum })`; a skip carries a `reason` for logging and test assertions.
  *
  * `applyOn` is always `'next-launch'`: the executor stages with Capgo `next()`,
  * never `set()` (which is a terminal immediate reload). NOTE: Capgo applies a
@@ -57,19 +53,16 @@ export type OtaSkipReason =
   /** Remote bundle requires a newer native shell than is installed. */
   | 'native-incompatible';
 
-/** The bundle coordinates the executor needs to download + stage. */
 export interface OtaSwapBundle {
   version: string;
   url: string;
   checksum: string;
 }
 
-/** The gate's decision. */
 export type OtaVerdict =
   | { shouldSwap: false; reason: OtaSkipReason }
   | { shouldSwap: true; applyOn: 'next-launch'; bundle: OtaSwapBundle };
 
-/** The gate's only input — all three already resolved by the caller. */
 export interface OtaGateInput {
   /** Version of the bundle currently running (Capgo `current()`); may be a non-semver sentinel. */
   installedBundleVersion: string;
@@ -79,14 +72,6 @@ export interface OtaGateInput {
   manifest: unknown;
 }
 
-/**
- * Pure: decide whether to swap to the remote bundle.
- *
- *   newer + native-compatible → swap (apply on next launch)
- *   native-incompatible       → skip ('native-incompatible')
- *   equal / downgrade         → skip ('not-newer')
- *   malformed manifest        → skip ('malformed-manifest')
- */
 export function evaluateOtaUpdate({
   installedBundleVersion,
   nativeShellVersion,
@@ -115,7 +100,6 @@ export function evaluateOtaUpdate({
   };
 }
 
-/** Validate the untrusted manifest into a typed shape, or `null` if malformed. */
 function parseManifest(manifest: unknown): OtaManifest | null {
   if (manifest === null || typeof manifest !== 'object') return null;
   const m = manifest as Record<string, unknown>;
@@ -151,9 +135,7 @@ function compareSemver(a: string, b: string): number {
   return 0;
 }
 
-/** Parse the `major.minor.patch` core into a 3-tuple of non-negative ints. */
 function parseCore(version: string): [number, number, number] {
-  // Drop any leading `v` and trailing prerelease/build (`-`/`+`) before splitting.
   const core = version.replace(/^v/, '').split(/[-+]/)[0] ?? '';
   const parts = core.split('.');
   const seg = (i: number): number => {

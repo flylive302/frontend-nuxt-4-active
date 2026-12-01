@@ -1,5 +1,3 @@
-// Renders a string onto an offscreen canvas sized to an SVGA text placeholder.
-//
 // SVGA files bake a fixed-size layer for each text slot, so the canvas
 // dimensions are dictated by the artwork, not the content — text is auto-fitted
 // (shrink, then wrap, then ellipsize) inside that box by `fitSlideText`.
@@ -23,10 +21,6 @@ export interface SvgaTextCanvasOptions {
   paddingX: number
 }
 
-/**
- * Draw `text` centred on a canvas of the requested size.
- * Returns null for blank text or when a 2D context can't be acquired.
- */
 export function renderSvgaTextCanvas(
   text: string,
   options: SvgaTextCanvasOptions,

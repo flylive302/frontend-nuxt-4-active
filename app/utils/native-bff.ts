@@ -2,9 +2,6 @@ import { Capacitor } from '@capacitor/core'
 import { NATIVE_BFF_BANNERS_PATH, NATIVE_BFF_ROOMS_PATH } from '~/constants/nativeBff'
 
 /**
- * Resolves a same-origin Nitro BFF route to the URL a caller should actually
- * request, for the current platform.
- *
  * WHY this exists: the native shell (Capacitor) bundles a static build with no
  * Nitro server, so the relative `/api/rooms` and `/api/banners` BFF routes
  * have nothing to answer them there. This used to be patched by globally

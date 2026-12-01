@@ -1,15 +1,6 @@
-// ========================================
-// Platform Detection Utilities
-// ========================================
-
-/**
- * Cached iOS detection result.
- * Evaluated once on first call, memoized thereafter.
- */
 let _isIOS: boolean | null = null
 
 /**
- * Detect if the current device is running iOS (iPhone, iPad, iPod).
  * Handles iPad desktop mode (reports as Mac with touch support).
  * SSR-safe — returns false on server.
  */
@@ -30,9 +21,7 @@ export function isIOSDevice(): boolean {
 }
 
 /**
- * Resolve a video asset URL for the current platform.
  * On iOS, swaps `.webm` extension to `.mov` (HEVC).
- * On all other platforms, returns the URL unchanged.
  *
  * @param url - Original video URL (e.g. `https://cdn.example.com/gift.webm`)
  * @returns Platform-appropriate URL

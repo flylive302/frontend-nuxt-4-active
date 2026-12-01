@@ -1,8 +1,4 @@
-// ========================================
-// Pretty ID — display formatters
-// ========================================
-//
-// Pure formatters for the event screens. Whole-coin amounts with thousands
+// Whole-coin amounts with thousands
 // separators are NOT here: use `formatCoins` from `~/utils/currency`.
 
 import {
@@ -14,7 +10,6 @@ import {
 
 const MILLION = 1_000_000
 const THOUSAND = 1_000
-/** Trailing zeros (and a bare trailing dot) of a fixed-point number. */
 const TRAILING_ZEROS = /\.?0+$/
 
 function pad2(value: number): string {
@@ -42,7 +37,6 @@ export function formatPrettyIdDuration(ms: number): string {
   return days > 0 ? `${days}D ${clock}` : clock
 }
 
-/** `1 day` / `7 days`. */
 export function formatPrettyIdDays(days: number): string {
   return days === 1 ? '1 day' : `${days} days`
 }

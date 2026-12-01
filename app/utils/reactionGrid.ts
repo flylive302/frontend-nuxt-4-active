@@ -1,5 +1,5 @@
 /**
- * Reaction Grid Utils (ADR 0015 / seat-reactions slice 03)
+ * Reaction Grid Utils (ADR 0015)
  *
  * Pure functions that chunk manifest entries into fixed-column rows for the
  * virtualized Reaction Drawer grid, interleaving sticky section-header rows

@@ -1,6 +1,4 @@
 /**
- * Stale-bundle error matcher — pure, framework-agnostic.
- *
  * Cloudflare Pages serves content-hashed chunks, so a deploy invalidates the
  * hashes an already-open tab knows about. The failure surfaces in more than one
  * shape, and the wording differs per engine, so the only reliable signal is the
@@ -27,7 +25,7 @@ const STALE_BUNDLE_MESSAGES = [
   // Nuxt's route-MIDDLEWARE loader, not a component: it does
   // `await Vf[name]?.().then(E => E.default || E)`, so a stale import that
   // resolves `undefined` throws on `.default` instead of producing any of the
-  // phrasings above (Sentry JAVASCRIPT-VUE-6G, iOS Safari + Chromium).
+  // phrasings above (iOS Safari + Chromium).
   //
   // Matching `.default` is deliberately narrow rather than fuzzy: `.default` is
   // an ES-module interop artifact that application code essentially never reads,

@@ -1,4 +1,3 @@
-// ~/utils/toFormData.ts
 export type ToFormDataInput = {
     number: number
     message?: string

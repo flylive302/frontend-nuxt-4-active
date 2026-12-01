@@ -1,6 +1,4 @@
 /**
- * Slide overlap engine — pure, framework-agnostic.
- *
  * Buckets triggered slides by **vertical-band collision** so overlapping slides
  * queue and play sequentially while disjoint bands play concurrently. This is
  * the isolation boundary the PRD calls for (mirrors `utils/playlist-queue.ts`):
@@ -46,7 +44,7 @@ export interface SlideEnqueueInput extends SlidePlayPayload {
   senderId: number | null;
   /**
    * Trigger recipient. Part of the coalesce key. Currently always `null` — the
-   * S1 wire payload carries no recipient id; the backend resolver supplies it in
+   * wire payload carries no recipient id; the backend resolver supplies it in
    * a later slice (documented gap, ADR 0009). Until then coalesce is effectively
    * **sender-scoped**: one sender firing within the window collapses into a
    * single banner (showing the first send's resolved text) with a count, even if
@@ -84,7 +82,6 @@ function isExempt(item: QueuedSlide): boolean {
   return item.priority > 0;
 }
 
-/** Same trigger identity → candidates for combo-coalesce. */
 function sameTrigger(a: QueuedSlide, b: SlideEnqueueInput): boolean {
   return a.slideId === b.slideId && a.senderId === b.senderId && a.recipientId === b.recipientId;
 }
@@ -115,7 +112,6 @@ export class SlideQueue {
    * queue (priority-ordered, depth-capped). Returns the new playing snapshot.
    */
   enqueue(input: SlideEnqueueInput, now: number): readonly QueuedSlide[] {
-    // Combo-coalesce: a recent identical trigger absorbs this one.
     const existing = this.findCoalesceTarget(input, now);
     if (existing) {
       existing.count += 1;
@@ -193,15 +189,12 @@ export class SlideQueue {
     return this.playing;
   }
 
-  // ---- helpers ----
-
   private findCoalesceTarget(input: SlideEnqueueInput, now: number): QueuedSlide | null {
     const within = (s: QueuedSlide) =>
       sameTrigger(s, input) && now - s.lastSeenAt <= this.config.coalesceWindowMs;
     return this.playingItems.find(within) ?? this.waitingItems.find(within) ?? null;
   }
 
-  /** A slide may play now if the cap allows and no playing band collides with it. */
   private canPlayNow(item: QueuedSlide): boolean {
     if (this.playingItems.length >= this.config.globalCap) return false;
     return !this.playingItems.some((p) => bandsIntersect(p, item));
@@ -228,14 +221,12 @@ export class SlideQueue {
     for (let i = 0; i < this.waitingItems.length; i++) {
       const item = this.waitingItems[i] as QueuedSlide;
 
-      // Drop stale non-exempt waiters as we scan.
       if (!isExempt(item) && now - item.enqueuedAt > this.config.ttlMs) {
         this.waitingItems.splice(i, 1);
         i--;
         continue;
       }
 
-      // Eligible only if its band collides with nothing currently playing.
       if (this.playingItems.some((p) => bandsIntersect(p, item))) continue;
 
       if (best === null || this.outranks(item, best)) {
@@ -248,7 +239,6 @@ export class SlideQueue {
     return this.waitingItems.splice(bestIndex, 1)[0] as QueuedSlide;
   }
 
-  /** Queue order: higher priority first, then oldest (FIFO) within equal priority. */
   private outranks(a: QueuedSlide, b: QueuedSlide): boolean {
     if (a.priority !== b.priority) return a.priority > b.priority;
     return a.enqueuedAt < b.enqueuedAt;
@@ -271,7 +261,6 @@ export class SlideQueue {
     return this.waitingItems.reduce((n, s) => (bandKey(s) === key ? n + 1 : n), 0);
   }
 
-  /** Index of the oldest lowest-priority non-exempt item in the band, or -1. */
   private dropCandidate(key: string): number {
     let index = -1;
     let worst: QueuedSlide | null = null;
@@ -280,7 +269,6 @@ export class SlideQueue {
       const item = this.waitingItems[i] as QueuedSlide;
       if (bandKey(item) !== key || isExempt(item)) continue;
 
-      // "Worst" = lowest priority, then oldest (earliest enqueued).
       const worseThanBest =
         worst === null ||
         item.priority < worst.priority ||

@@ -1,9 +1,7 @@
 /**
- * Room Video platform rules (room-video-player 08)
- *
  * Pure decisions that depend on where the app runs:
- * - may this platform embed the YouTube iframe at all (ticket 01 decision row,
- *   `ROOM_VIDEO_YOUTUBE_EMBED`), or does it show the "Open on YouTube" card;
+ * - may this platform embed the YouTube iframe at all
+ *   (`ROOM_VIDEO_YOUTUBE_EMBED`), or does it show the "Open on YouTube" card;
  * - should a player be mounted right now — on Capacitor a collapsed YouTube
  *   iframe is unmounted (not hidden) to free the decoder, except for the
  *   Controller, whose player drives the heartbeat and `ended`;

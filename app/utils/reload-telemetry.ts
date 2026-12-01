@@ -1,7 +1,3 @@
-// ========================================
-// Reload cause telemetry
-// ========================================
-//
 // The dominant reload path deliberately suppresses its own error reporting:
 // `plugins/chunk-reload.client.ts` calls `event.preventDefault()` on
 // `vite:preloadError` so Vite does not rethrow into Sentry as an unhandled
@@ -36,7 +32,6 @@
 // to help separate an OS reclaim of a backgrounded app from a renderer kill
 // during active use. A user-initiated close is excluded a different way: it
 // fires `pagehide`, which clears the snapshot.
-// ========================================
 
 import {
   IN_ROOM_SNAPSHOT_TTL_MS,
@@ -104,10 +99,6 @@ export interface PendingReload {
   sessionAgeMs: number | null;
 }
 
-// ========================================
-// Page session clock
-// ========================================
-
 /**
  * Age of the current page session. `performance.now()` is monotonic from page
  * origin, so unlike a wall-clock delta it cannot be corrupted by a clock step.
@@ -121,10 +112,6 @@ export function pageSessionAgeMs(): number {
 export function pageSessionStartedAt(): number {
   return Date.now() - pageSessionAgeMs();
 }
-
-// ========================================
-// Storage
-// ========================================
 
 function readJson<T>(storage: Storage | undefined, key: string): T | null {
   try {
@@ -159,7 +146,6 @@ const sessionStore = (): Storage | undefined =>
 const localStore = (): Storage | undefined =>
   typeof localStorage === 'undefined' ? undefined : localStorage;
 
-/** Record why the reload about to happen is happening. */
 export function markReloadCause(
   cause: RecordableReloadCause,
   detail: string,
@@ -176,7 +162,6 @@ export function markReloadCause(
   writeJson(sessionStore(), RELOAD_CAUSE_KEY, marker);
 }
 
-/** Refresh the evidence that this session is in a room right now. */
 export function writeInRoomSnapshot(
   snapshot: Omit<InRoomSnapshot, 'at' | 'startedAt'>,
 ): void {
@@ -188,8 +173,6 @@ export function writeInRoomSnapshot(
 }
 
 /**
- * Drop the in-room evidence.
- *
  * Called on a genuine leave and on a genuine close. Without it, a user who
  * leaves a room and closes the app 30s later would boot into a false
  * `no-js-cause` record — the snapshot would still be inside its TTL.
@@ -198,11 +181,6 @@ export function clearInRoomSnapshot(): void {
   remove(localStore(), IN_ROOM_SNAPSHOT_KEY);
 }
 
-// ========================================
-// Resolution
-// ========================================
-
-/** Whether `at` is in the past and within `ttlMs` of `now`. */
 function isFresh(at: number, now: number, ttlMs: number): boolean {
   const age = now - at;
   // The lower bound matters: a clock step backwards yields a negative age,
@@ -263,8 +241,6 @@ export function resolvePendingReload(input: {
 }
 
 /**
- * Read and clear both markers, returning what should be reported.
- *
  * **Consumption is the point.** This must run before the in-room heartbeat can
  * overwrite the snapshot with the *new* session's state, and clearing is what
  * stops one reload being reported on every subsequent boot.
@@ -279,10 +255,6 @@ export function consumePendingReload(now: number = Date.now()): PendingReload | 
   return resolvePendingReload({ marker, snapshot, now });
 }
 
-// ========================================
-// Tag shaping
-// ========================================
-
 /**
  * Bucket a session age for use as a Sentry tag. Raw milliseconds would give the
  * tag unbounded cardinality, which makes it useless for grouping.
@@ -296,7 +268,6 @@ export function sessionAgeBucket(ageMs: number | null): string {
   );
 }
 
-/** Path segments, query string and empty segments removed. */
 function segmentsOf(path: string): string[] {
   return (path.split('?')[0] ?? '').split('/').filter(Boolean);
 }

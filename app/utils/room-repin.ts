@@ -1,8 +1,6 @@
 /**
- * Re-pin planner (aws-production 21).
- *
- * When a Room is moved to a different MSAB instance (a drain, ticket 20, or a
- * health failure re-pin, ticket 18), the client must follow it. The DECISION —
+ * When a Room is moved to a different MSAB instance (a drain, or a
+ * health failure re-pin), the client must follow it. The DECISION —
  * re-pin or not, to which address, within what audio-gap budget — lives here as
  * a pure function, alongside the other transport planners: no sockets, no
  * WebRTC, no Vue reactivity. The lifecycle composable executes the returned
@@ -44,7 +42,7 @@ export type RepinPlan =
   | { repin: false; reason: 'trigger-not-permitted' | 'no-target' | 'address-unchanged' };
 
 /**
- * Budget per speaker count, against the post-affinity-04 CONCURRENT consume
+ * Budget per speaker count, against the CONCURRENT consume
  * shape: base + one round-trip window per batch of ROOM_RECONSUME_CONCURRENCY.
  * See the constants' doc block for the derivation.
  */

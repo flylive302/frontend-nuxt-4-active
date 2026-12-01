@@ -1,7 +1,3 @@
-// ========================================
-// Reload intent marker
-// ========================================
-//
 // `pagehide` cannot tell a reload from a tab close, but the two need opposite
 // seat handling:
 //
@@ -15,7 +11,6 @@
 //
 // sessionStorage is the right store: it is per-tab and survives a reload, so one
 // tab's intent can never leak into another's.
-// ========================================
 
 const RELOAD_INTENT_KEY = 'reload-intent-at'
 
@@ -26,7 +21,6 @@ const RELOAD_INTENT_KEY = 'reload-intent-at'
  */
 const RELOAD_INTENT_TTL_MS = 10_000
 
-/** Record that the unload about to happen is a deliberate reload, not a close. */
 export function markReloadIntent(): void {
   try {
     sessionStorage.setItem(RELOAD_INTENT_KEY, String(Date.now()))

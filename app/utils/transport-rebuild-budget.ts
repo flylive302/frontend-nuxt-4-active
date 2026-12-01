@@ -1,6 +1,4 @@
 /**
- * Transport-exhaustion auto-rebuild budget (audio-pipe-observability 10).
- *
  * Pure decision helper for the loop guard around terminal transport failure.
  * A transport rebuild resolves on transport *creation* while the consumer
  * connects ICE lazily, so a client with a genuinely broken audio path
@@ -30,8 +28,6 @@ export interface TransportRebuildDecision {
 }
 
 /**
- * Decide whether this exhaustion gets an auto-rebuild.
- *
  * @param budget  current attempt count + last-handled timestamp
  * @param now     current time (ms)
  * @param cooldownMs  window of health that resets the budget

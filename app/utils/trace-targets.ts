@@ -1,6 +1,4 @@
 /**
- * Distributed-tracing propagation targets (observability-audio-quality/12).
- *
  * Sentry only attaches `sentry-trace` / `baggage` / `traceparent` to requests
  * whose URL matches `tracePropagationTargets`. Its default is
  * `['localhost', /^\//]` — relative URLs only, i.e. same-origin. Our API is on a
@@ -21,8 +19,6 @@
 const SAME_ORIGIN_TARGETS: readonly (string | RegExp)[] = ['localhost', /^\//]
 
 /**
- * Builds the propagation allow-list from the configured API base URL.
- *
  * Returns the same-origin defaults plus the API's origin. An absent or
  * unparseable `apiBase` yields the defaults alone — degrading to today's
  * behaviour rather than throwing during `Sentry.init`, which would take

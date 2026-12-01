@@ -1,7 +1,3 @@
-// ========================================
-// Pretty ID — API refusal
-// ========================================
-//
 // The one error type that crosses the Pretty ID API seam (`PrettyIdApi`).
 // The seam maps a failed HTTP call onto it, so composables branch on `code`.
 
@@ -31,7 +27,6 @@ export class PrettyIdApiError extends Error {
   }
 }
 
-/** Normalise anything caught at the seam into a `PrettyIdApiError`. */
 export function toPrettyIdError(error: unknown): PrettyIdApiError {
   if (error instanceof PrettyIdApiError) return error
 

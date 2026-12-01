@@ -1,7 +1,3 @@
-// ========================================
-// Silent-join detection
-// ========================================
-//
 // A room join reports success on transport *creation*. The recovery engine
 // (`useTransportRecovery.ts`) only fires on an explicit `connectionstatechange`
 // to `disconnected`/`failed` — and a silent join is not a failure by that
@@ -19,7 +15,6 @@
 // Same split as `utils/reload-telemetry.ts`, and for the same reason: the whole
 // truth table has to be unit-testable, and the web client has no composable
 // test infrastructure.
-// ========================================
 
 /**
  * What a join's first seconds turned out to be.

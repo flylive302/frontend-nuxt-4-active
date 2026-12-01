@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 
 /**
- * True only inside the native iOS shell (Capacitor). Impure: reads the bridge.
+ * Impure: reads the bridge.
  * Used to hide flows Apple's review treats as out-of-store purchases
  * (coin requests). Web + Android unaffected.
  */
@@ -9,7 +9,6 @@ export function isIosNative(): boolean {
   return Capacitor.getPlatform() === 'ios'
 }
 
-/** True only inside the native Android shell (Capacitor). Web + iOS unaffected. */
 export function isAndroidNative(): boolean {
   return Capacitor.getPlatform() === 'android'
 }

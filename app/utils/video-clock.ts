@@ -1,6 +1,4 @@
 /**
- * Room video sync clock — pure, framework-agnostic.
- *
  * The server stamps every `RoomVideoSnapshot` with its own clock (`serverTs`).
  * A listener turns that into "where should the video be right now" with
  * `expectedPosition`, decides whether its player has drifted far enough to seek

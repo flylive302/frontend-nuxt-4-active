@@ -1,7 +1,3 @@
-// ========================================
-// Pretty ID — Rare Auction pure helpers
-// ========================================
-//
 // No Vue, no stores. The polling cadence rule lives here so it can be tested
 // without timers: callers pass SERVER time (`Date.now() + clockOffsetMs`).
 
@@ -30,14 +26,12 @@ export interface PrettyIdAuctionTiming {
   ends_at: string
 }
 
-/** The auction id in a `/pretty-id/auction/:id` URL segment, or `null` when it is not plain digits. */
 export function parsePrettyIdAuctionId(raw: unknown): number | null {
   if (typeof raw !== 'string' || !/^\d+$/.test(raw)) return null
   const id = Number(raw)
   return Number.isSafeInteger(id) ? id : null
 }
 
-/** The page of one auction. */
 export function prettyIdAuctionRoute(id: number): string {
   return `${PRETTY_ID_ROUTES.auction}/${id}`
 }
@@ -121,7 +115,6 @@ export function prettyIdRareFontPx(rareId: string, sizes: { max: number; min: nu
   return Math.max(sizes.min, Math.round(sizes.max * (1 - SHRINK_PER_CHAR * extra)))
 }
 
-/** A user's profile page, or `null` when they have no Signature to open it by. */
 export function prettyIdProfileRoute(signature: string | null): string | null {
   return signature ? `/profile/${encodeURIComponent(signature)}` : null
 }
@@ -131,11 +124,6 @@ export function prettyIdWinnerProfileRoute(winner: Pick<PrettyIdAuctionHistoryWi
   return winner.id === null ? null : prettyIdProfileRoute(winner.signature)
 }
 
-// ========================================
-// Bid amounts
-// ========================================
-
-/** What a typed bid keeps: digits only, no leading zeros, capped in length. `''` when nothing usable is left. */
 export function sanitizePrettyIdBidText(raw: string): string {
   return raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, PRETTY_ID_AUCTION_BID_MAX_DIGITS)
 }
@@ -152,10 +140,6 @@ export function isPrettyIdBidSuspicious(amount: number, minNextBid: number): boo
   return amount > minNextBid * PRETTY_ID_AUCTION_BID_WARN_MULTIPLE
 }
 
-// ========================================
-// Win celebration copy
-// ========================================
-
 export interface PrettyIdRareWinView {
   title: string
   /** "You won Rare ID 777". */
@@ -168,7 +152,6 @@ export interface PrettyIdRareWinView {
   idLabel: string
 }
 
-/** The words of the win celebration for one unseen win. */
 export function prettyIdRareWinView(win: Pick<PrettyIdAuctionUnseenWin, 'rare_id' | 'keep_days'>): PrettyIdRareWinView {
   return {
     title: 'Congratulations!',

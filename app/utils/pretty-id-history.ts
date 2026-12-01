@@ -1,7 +1,3 @@
-// ========================================
-// Pretty ID — Big Winners / Weekly Record pure helpers
-// ========================================
-//
 // No Vue, no stores. The server buckets finished auctions by month and week in PKT
 // (Asia/Karachi, UTC+5, no DST), so every date these pages show is a PKT date.
 // `month` is `YYYY-MM`; a week's `starts_on` / `ends_on` are `YYYY-MM-DD` PKT dates.
@@ -33,20 +29,17 @@ export function parsePrettyIdHistoryMonth(raw: unknown): string | null {
   return typeof raw === 'string' && MONTH_PATTERN.test(raw) ? raw : null
 }
 
-/** The history page, optionally on one month. */
 export function prettyIdHistoryRoute(kind: PrettyIdHistoryKind, month?: string | null): { path: string; query?: { month: string } } {
   const path = PRETTY_ID_ROUTES[kind]
   return month ? { path, query: { month } } : { path }
 }
 
-/** The PKT `YYYY-MM` of an instant, or `null` when it is not a date. */
 export function prettyIdPktMonth(iso: string): string | null {
   const ms = Date.parse(iso)
   if (Number.isNaN(ms)) return null
   return new Date(ms + PKT_OFFSET_MS).toISOString().slice(0, 7)
 }
 
-/** `November 2026`; an unrecognised value is returned as is. */
 export function prettyIdMonthLabel(month: string): string {
   if (!MONTH_PATTERN.test(month)) return month
   const name = MONTH_NAMES[Number(month.slice(5, 7)) - 1]
@@ -64,7 +57,6 @@ export function prettyIdMonthNeighbours(months: readonly string[], month: string
   return { older, newer }
 }
 
-/** `26 Nov 2026, 3:00 PM` — an instant on the PKT clock. */
 export function formatPrettyIdPktDateTime(iso: string): string {
   const ms = Date.parse(iso)
   if (Number.isNaN(ms)) return ''

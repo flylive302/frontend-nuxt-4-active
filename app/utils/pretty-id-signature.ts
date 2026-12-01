@@ -1,6 +1,4 @@
 /**
- * Pretty ID / Rare ID signature text rules (pretty-id-step2 17).
- *
  * A signature is letters A–Z and digits 0–9 only. Input is case-insensitive and
  * always handled UPPERCASE ("abc" = "ABC"). Leading zeros are significant.
  */

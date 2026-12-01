@@ -1,17 +1,8 @@
-/**
- * Socket Utilities
- *
- * Shared utilities for Socket.IO communication.
- * Extracted to avoid duplication across composables.
- */
 import type { Ref } from 'vue';
 import type { AudioSocket } from '~/types/room/audio';
 import { SOCKET_TIMEOUT_MS } from '~/constants/room';
 
 /**
- * Creates a promise-based emit function for socket communication.
- * Wraps socket.emit with timeout and error handling.
- *
  * @param socket - Ref to the socket instance
  * @returns A function that emits events and returns a promise
  *

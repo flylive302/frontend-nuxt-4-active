@@ -1,8 +1,5 @@
 /**
- * Saved-Playlist eviction planner — pure (room-music-playlist/01).
- *
- * Decides which saved songs to delete so `incomingBytes` fits under the byte
- * budget. Eviction order: least-recently-played first (`lastPlayedAt`, falling
+ * Eviction order: least-recently-played first (`lastPlayedAt`, falling
  * back to `addedAt` for never-played songs). Songs in `protectedKeys` (the live
  * queue) are never evicted — evicting them would make a song the DJ can see
  * silently vanish after the next app kill.
@@ -22,14 +19,11 @@ export interface EvictionPlan {
   fits: boolean;
 }
 
-/** Recency used for eviction ordering: last play, else the time it was saved. */
 function recency(record: EvictableRecord): number {
   return record.lastPlayedAt ?? record.addedAt;
 }
 
 /**
- * Plan the evictions needed to admit `incomingBytes` under `capBytes`.
- *
  * When even evicting every unprotected record cannot make room, returns
  * `fits: false` with **no** evictions — never delete songs for a save that will
  * not happen anyway.

@@ -75,8 +75,6 @@ export interface StallContainerLike {
 }
 
 /**
- * Resolve the reportable threshold for a device tier.
- *
  * See `constants/telemetry.ts` for why these are tiered rather than flat.
  */
 export function stallThresholdFor(deviceClass: DeviceClass): number {
@@ -236,7 +234,6 @@ export function stallDurationBucket(durationMs: number): string {
   return STALL_DURATION_OVERFLOW_LABEL;
 }
 
-/** Last path segment of a URL, without query or hash. Empty string when absent. */
 function fileNameOf(url: string | undefined): string {
   if (!url) return '';
   const withoutQuery = url.split(/[?#]/)[0] ?? '';

@@ -1,7 +1,3 @@
-// ========================================
-// Room Hierarchy
-// ========================================
-//
 // Pure rank rules for `owner > admin > member`, shared by every surface that
 // offers a moderation action (seat drawer, participant profile, members tab).
 //
@@ -9,7 +5,6 @@
 // `RoomPolicy` enforce the same rules and reject anything that slips past.
 // These functions exist so the UI never *offers* an action the server will
 // refuse.
-// ========================================
 
 import type { RoomMemberRole } from '~/types/room/room'
 

@@ -1,6 +1,4 @@
 /**
- * Playlist queue model — pure, framework-agnostic.
- *
  * Owns the DJ's ordered track list and every queue operation. This is the
  * isolation boundary the PRD calls for: **no Vue reactivity, no Web Audio, no
  * socket dependencies** — just data and operations, fully unit-testable. The
@@ -25,7 +23,6 @@ import type { Track } from '~/types/room/audio-player';
 /** Module-level monotonic counter — guarantees ids are unique across instances. */
 let trackIdCounter = 0;
 
-/** Derive a display title from a filename: drop the directory and last extension. */
 function deriveTitle(fileName: string): string {
   const base = fileName.split(/[\\/]/).pop() ?? fileName;
   const dot = base.lastIndexOf('.');
@@ -49,12 +46,10 @@ export class PlaylistQueue {
   /** Index of the current track, or -1 when the queue is empty. */
   private index = -1;
 
-  /** Read-only snapshot of the queue in order. */
   get tracks(): readonly Track[] {
     return this.items.slice();
   }
 
-  /** The currently playing/selected track, or `null` when the queue is empty. */
   get current(): Track | null {
     return this.index >= 0 ? (this.items[this.index] ?? null) : null;
   }
@@ -69,7 +64,6 @@ export class PlaylistQueue {
     return this.index > 0;
   }
 
-  /** Number of tracks currently queued. */
   get length(): number {
     return this.items.length;
   }
@@ -101,7 +95,7 @@ export class PlaylistQueue {
   /**
    * Drop every track (well-defined empty queue, `current === null`). Used when
    * the signed-in account changes: one account's Playlist must never surface
-   * under another (room-music-playlist/01).
+   * under another.
    */
   clear(): void {
     this.items.length = 0;

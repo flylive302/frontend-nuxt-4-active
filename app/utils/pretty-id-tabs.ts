@@ -22,7 +22,6 @@ export function prettyIdTabs(auctionEnabled: boolean): readonly PrettyIdTab[] {
   return auctionEnabled ? [AUCTION_TAB, CHOOSE_TAB] : [CHOOSE_TAB, AUCTION_TAB]
 }
 
-/** The tab entering the event lands on. */
 export function prettyIdDefaultRoute(auctionEnabled: boolean): string {
   return auctionEnabled ? PRETTY_ID_ROUTES.auction : PRETTY_ID_ROUTES.choose
 }

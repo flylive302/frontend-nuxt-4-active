@@ -1,6 +1,3 @@
-// ========================================
-// Entry slide resolver — pure
-// ========================================
 // Client-side mirror of the backend SlideResolver for the trivial *entry*
 // vocabulary (`user`, `room`). Gift/lucky slides are resolved server-side and
 // pushed over `slide:play`; entry banners are resolved here from the Slide
@@ -19,7 +16,6 @@ const ROLE_TEXT = 'text'
 const ROLE_STATIC = 'static'
 const ROLE_USER_AVATAR = 'user_avatar'
 
-/** Replace `{token}` occurrences; unknown tokens collapse to '' (never throws). */
 function interpolate(message: string, variables: Record<string, string>): string {
   return message.replace(/\{(\w+)\}/g, (_, key: string) => variables[key] ?? '')
 }
@@ -70,7 +66,6 @@ export function resolveEntrySlide(
   }
 }
 
-/** Resolve a non-text role to a URL: static from the slide, user_avatar from context. */
 function resolveUrl(role: string, staticUrl: string | null | undefined, userAvatar: string | null): string | null {
   if (role === ROLE_STATIC) return staticUrl ?? null
   if (role === ROLE_USER_AVATAR) return userAvatar

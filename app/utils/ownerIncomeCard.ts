@@ -1,8 +1,6 @@
 /**
- * Owner Income Card Helpers
- *
  * Pure helpers for the owner/admin Member Income card, list and sheet
- * components (agency-member-income-runs epic, Phase 2). Extracted so the
+ * components. Extracted so the
  * mode-driven decisions — tappability, the Gift-coins source, milestone row
  * keys — are unit-testable without mounting a component (this repo has no DOM
  * test environment).
@@ -14,10 +12,6 @@
 
 import type { OwnerIncomeSheetMilestone, OwnerIncomeWindowKind } from '~/types/income/ownerIncome'
 
-// ========================================
-// Tappability
-// ========================================
-
 /**
  * Whether a member row opens the sheet. Run mode: only rows with a run this
  * cycle (`run_id !== null`). Range mode: always — a range spans several runs,
@@ -26,10 +20,6 @@ import type { OwnerIncomeSheetMilestone, OwnerIncomeWindowKind } from '~/types/i
 export function isOwnerIncomeMemberTappable(windowKind: OwnerIncomeWindowKind, runId: number | null): boolean {
   return windowKind === 'range' ? true : runId !== null
 }
-
-// ========================================
-// Gift coins source
-// ========================================
 
 /**
  * Where the Gift coins figure for a member sheet comes from: run mode reads
@@ -44,10 +34,6 @@ export function ownerIncomeSheetGiftCoins(
   if (windowKind === 'run') return runAccumulatedXp ?? 0
   return totalsGiftCoins ?? 0
 }
-
-// ========================================
-// Milestone row keys
-// ========================================
 
 /**
  * A unique `:key` for a milestone row. In range mode tiers repeat across the
