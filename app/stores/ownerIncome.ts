@@ -1,6 +1,3 @@
-// ========================================
-// Owner Income Store
-// ========================================
 // State + computed + setters ONLY — useOwnerIncomeActions for API.
 // Window-centric owner/admin "Member Income" page: overview (agency + cycles +
 // the custom-range gate), the selected window, and — all keyed by that
@@ -67,7 +64,6 @@ export const useOwnerIncomeStore = defineStore('ownerIncome', () => {
 
   const isRangeSelected = computed(() => selectedWindow.value?.kind === 'range')
 
-  /** The selected run number, or null when a range (or nothing) is selected. */
   const selectedCycle = computed<number | null>(() =>
     selectedWindow.value?.kind === 'run' ? selectedWindow.value.number : null
   )
@@ -76,7 +72,6 @@ export const useOwnerIncomeStore = defineStore('ownerIncome', () => {
     selectedWindowKey.value !== null ? (summaries.value[selectedWindowKey.value] ?? null) : null
   )
 
-  /** The server's description of the loaded window — null until its summary lands. */
   const selectedWindowInfo = computed<OwnerIncomeWindow | null>(() => selectedSummary.value?.window ?? null)
 
   /**
@@ -247,7 +242,6 @@ export const useOwnerIncomeStore = defineStore('ownerIncome', () => {
     memberSheetError.value = null
   }
 
-  /** Cache a loaded sheet for `windowKey` and end the request. */
   function setMemberSheet(windowKey: string, sheet: OwnerIncomeMemberSheet): void {
     memberSheets.value = {
       ...memberSheets.value,

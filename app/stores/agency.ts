@@ -1,10 +1,5 @@
-// ========================================
-// Agency Store (Slimmed Down)
-// ========================================
-// 
 // This store contains STATE and COMPUTED ONLY.
 // All actions are in composables: app/composables/agency/
-// ========================================
 
 import { defineStore } from 'pinia'
 import type {
@@ -15,10 +10,6 @@ import type {
   AgencyLeaveRequest,
   AgencyListFilters,
 } from '~/types/agency/agency'
-
-// ========================================
-// Types
-// ========================================
 
 interface PaginatedState<T> {
   items: T[]
@@ -44,16 +35,7 @@ interface SingleItemState<T> {
   error: string | null
 }
 
-// ========================================
-// Store Definition
-// ========================================
-
 export const useAgencyStore = defineStore('agency', () => {
-  // ========================================
-  // State
-  // ========================================
-
-  // User's agency context
   const userAgency = ref<UserAgencyState>({
     agency: null,
     membership: null,
@@ -62,7 +44,6 @@ export const useAgencyStore = defineStore('agency', () => {
     error: null,
   })
 
-  // Browsing agencies list
   const agencies = ref<PaginatedState<Agency> & { filters: AgencyListFilters }>({
     items: [],
     loading: false,
@@ -72,7 +53,6 @@ export const useAgencyStore = defineStore('agency', () => {
     filters: { search: '', country: '' },
   })
 
-  // Current viewed agency (detail page)
   const currentAgency = ref<{
     agency: Agency | null
     members: AgencyMember[]
@@ -118,7 +98,6 @@ export const useAgencyStore = defineStore('agency', () => {
     cursor: null,
   })
 
-  // User's own join requests
   const myJoinRequests = ref<PaginatedState<AgencyJoinRequest>>({
     items: [],
     loading: false,
@@ -143,10 +122,6 @@ export const useAgencyStore = defineStore('agency', () => {
     cursor: null,
   })
 
-  // ========================================
-  // Computed
-  // ========================================
-
   const isAgencyMember = computed(() => userAgency.value.agency !== null)
   const isAgencyOwner = computed(() => userAgency.value.isOwner)
   const isAgencyAdmin = computed(() => 
@@ -156,14 +131,9 @@ export const useAgencyStore = defineStore('agency', () => {
   const canLeaveAgency = computed(() => 
     isAgencyMember.value && !userAgency.value.isOwner
   )
-  /** Count of the viewer's own join requests still awaiting a decision (nav badge). */
   const pendingJoinRequestCount = computed(() =>
     myJoinRequests.value.items.filter(r => r.status === 'pending').length
   )
-
-  // ========================================
-  // Reset
-  // ========================================
 
   function $reset(): void {
     userAgency.value = {
@@ -232,12 +202,7 @@ export const useAgencyStore = defineStore('agency', () => {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     userAgency,
     agencies,
     currentAgency,
@@ -248,7 +213,6 @@ export const useAgencyStore = defineStore('agency', () => {
     myLeaveRequest,
     leaveRequests,
 
-    // Computed
     isAgencyMember,
     isAgencyOwner,
     isAgencyAdmin,
@@ -256,7 +220,6 @@ export const useAgencyStore = defineStore('agency', () => {
     canLeaveAgency,
     pendingJoinRequestCount,
 
-    // Reset
     $reset,
   }
 })

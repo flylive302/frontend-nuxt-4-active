@@ -15,7 +15,7 @@ export const useRoomAudioStore = defineStore('roomAudioStore', () => {
   const messages = ref<ChatMessageEvent[]>([]);
 
   /**
-   * room-page-runtime-audit 02 — monotonic count of `addMessage()` calls.
+   * monotonic count of `addMessage()` calls.
    *
    * The chat panel must NOT watch `messages.length` for "a message arrived":
    * once the buffer is at `MAX_CHAT_MESSAGES`, every append is a splice+push
@@ -27,7 +27,7 @@ export const useRoomAudioStore = defineStore('roomAudioStore', () => {
   const appendSeq = ref(0);
 
   /**
-   * mic-fgs-crash 02 — a mic re-claim that was owed but deliberately NOT taken.
+   * a mic re-claim that was owed but deliberately NOT taken.
    *
    * Set when a (re)join finds us still seated while the app is hidden: opening
    * the mic there starts a `microphone` foreground service from the background,
@@ -38,7 +38,7 @@ export const useRoomAudioStore = defineStore('roomAudioStore', () => {
    * Deliberately its own ref rather than a field on `audioState`: that object is
    * the audio session's observable shape, and an "I owe you a producer" marker
    * is not part of it. `clearAudioState()` still clears it, so leaving the Room
-   * drops any pending re-claim through the single existing reset path (spec D3)
+   * drops any pending re-claim through the single existing reset path
    * and it can never fire later in an unrelated Room.
    */
   const pendingMicReclaim = ref(false);

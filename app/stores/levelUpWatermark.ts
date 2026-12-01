@@ -1,24 +1,16 @@
 /**
- * Level-Up Watermark Store
- *
- * Per-device "seen" watermark for page-gated celebration modals
- * (level-up-celebrations epic, ticket 04). Replaces the old app-wide
+ * Per-device "seen" watermark for page-gated celebration modals.
+ * Replaces the old app-wide
  * level-up queue: the wealth/charm level pages compare the level derived
  * from in-memory XP against these watermarks to decide what's new.
  *
  * `milestoneSeen` (agency-run id → highest tier seen) is included now,
  * unused by this ticket, for a sibling agency-milestone ticket — keeps
  * this store above the "never fewer than ~3 refs" splitting threshold.
- *
- * Stores = ref + computed + setters ONLY (no API, no toast, no cross-store calls).
  */
 import { defineStore } from 'pinia'
 
 export const useLevelUpWatermarkStore = defineStore('levelUpWatermarkStore', () => {
-  // ========================================
-  // State
-  // ========================================
-
   /**
    * Highest wealth level already shown to this device.
    * `null` means "never drained on this device" — distinct from 0 ("drained
@@ -32,10 +24,6 @@ export const useLevelUpWatermarkStore = defineStore('levelUpWatermarkStore', () 
 
   /** Highest agency-milestone tier already shown, keyed by agency run id. */
   const milestoneSeen = ref<Record<string, number>>({})
-
-  // ========================================
-  // Setters
-  // ========================================
 
   function setWealthLevelSeen(level: number): void {
     wealthLevelSeen.value = level
@@ -65,10 +53,6 @@ export const useLevelUpWatermarkStore = defineStore('levelUpWatermarkStore', () 
     milestoneSeen.value = {}
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
     wealthLevelSeen,
     charmLevelSeen,
@@ -81,7 +65,7 @@ export const useLevelUpWatermarkStore = defineStore('levelUpWatermarkStore', () 
   }
 }, {
   // storage: localStorage, from the nuxt.config default. This was an implicit
-  // COOKIE until 2026-08-22 — see that file's note before changing it.
+  // COOKIE — see that file's note before changing it.
   persist: {
     pick: ['wealthLevelSeen', 'charmLevelSeen', 'milestoneSeen'],
   },

@@ -1,10 +1,6 @@
-// ========================================
-// Mall Store
-// ========================================
 // State + computed + setters ONLY.
 // All API calls, toasts, socket emissions, and business logic
 // live in composables: useMallCatalog, useMallActions, useMallUserProps.
-// ========================================
 
 import { defineStore } from 'pinia'
 import type {
@@ -21,15 +17,7 @@ import type {
 import type { BootstrapProp } from '~/types/user/bootstrap'
 import { PROP_TYPE_ORDER, MALL_STALE_TIME } from '~/constants/mall'
 
-// ========================================
-// Store Definition
-// ========================================
-
 export const useMallStore = defineStore('mall', () => {
-  // ========================================
-  // State
-  // ========================================
-
   const catalog = ref<CatalogState>({
     items: [],
     loading: false,
@@ -66,7 +54,6 @@ export const useMallStore = defineStore('mall', () => {
   const selectedProp = ref<Prop | null>(null)
   const selectedUserProp = ref<UserProp | null>(null)
 
-  /** Timestamp of last successful data fetch */
   const lastFetchedAt = ref<number | null>(null)
 
   /**
@@ -76,38 +63,26 @@ export const useMallStore = defineStore('mall', () => {
   const propIndex = ref<Record<number, BootstrapProp>>({})
 
 
-  // ========================================
-  // Computed
-  // ========================================
-
-  /** Ordered prop types for UI tabs. */
   const orderedTypes = computed(() => {
     return PROP_TYPE_ORDER
       .map(type => types.value.find(t => t.type === type))
       .filter((t): t is PropTypeInfo => t !== undefined)
   })
 
-  /** Props of currently equipped type. */
   const currentEquipped = computed(() => {
     if (!currentType.value) return null
     return equipped.value[currentType.value]
   })
 
-  /** User props filtered by current type. */
   const filteredUserProps = computed(() => {
     if (!currentType.value) return userProps.value.items
     return userProps.value.items.filter(p => p.type === currentType.value)
   })
 
-  /** Whether cached data needs refreshing. */
   const needsRefresh = computed<boolean>(() => {
     if (!lastFetchedAt.value) return true
     return Date.now() - lastFetchedAt.value > MALL_STALE_TIME
   })
-
-  // ========================================
-  // Setters — Catalog
-  // ========================================
 
   function setTypes(value: PropTypeInfo[]): void {
     types.value = value
@@ -148,10 +123,6 @@ export const useMallStore = defineStore('mall', () => {
     catalog.value.hasMore = true
   }
 
-  // ========================================
-  // Setters — User Props
-  // ========================================
-
   function setUserPropsItems(items: UserProp[]): void {
     userProps.value.items = items
   }
@@ -179,17 +150,12 @@ export const useMallStore = defineStore('mall', () => {
     userProps.value.hasMore = true
   }
 
-  /** Update is_equipped flag on a specific user prop item. */
   function setUserPropEquipped(userPropId: number, value: boolean): void {
     const prop = userProps.value.items.find(p => p.id === userPropId)
     if (prop) {
       prop.is_equipped = value
     }
   }
-
-  // ========================================
-  // Setters — Equipped
-  // ========================================
 
   function setEquipped(value: EquippedPropsMap): void {
     equipped.value = value
@@ -202,10 +168,6 @@ export const useMallStore = defineStore('mall', () => {
   function setEquippedForType(type: PropType, value: EquippedProp | null): void {
     equipped.value[type] = value
   }
-
-  // ========================================
-  // Setters — Filters & Selection
-  // ========================================
 
   function setCurrentType(type: PropType | undefined): void {
     currentType.value = type
@@ -222,10 +184,6 @@ export const useMallStore = defineStore('mall', () => {
   function selectUserProp(userProp: UserProp | null): void {
     selectedUserProp.value = userProp
   }
-
-  // ========================================
-  // Setters — Prop Index (O(1) lookups)
-  // ========================================
 
   /**
    * Seed the prop index from bootstrap manifest (array → id-keyed object).
@@ -245,10 +203,6 @@ export const useMallStore = defineStore('mall', () => {
   function addToPropIndex(prop: BootstrapProp): void {
     propIndex.value[prop.id] = prop
   }
-
-  // ========================================
-  // Reset
-  // ========================================
 
   function reset(): void {
     catalog.value = {
@@ -284,12 +238,7 @@ export const useMallStore = defineStore('mall', () => {
     propIndex.value = {}
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     catalog,
     types,
     typesLoading,
@@ -302,13 +251,11 @@ export const useMallStore = defineStore('mall', () => {
     selectedUserProp,
     lastFetchedAt,
 
-    // Computed
     orderedTypes,
     currentEquipped,
     filteredUserProps,
     needsRefresh,
 
-    // Setters — Catalog
     setTypes,
     setTypesLoading,
     setLastFetchedAt,
@@ -319,7 +266,6 @@ export const useMallStore = defineStore('mall', () => {
     setCatalogPagination,
     resetCatalog,
 
-    // Setters — User Props
     setUserPropsItems,
     appendUserPropsItems,
     setUserPropsLoading,
@@ -328,21 +274,17 @@ export const useMallStore = defineStore('mall', () => {
     resetUserProps,
     setUserPropEquipped,
 
-    // Setters — Equipped
     setEquipped,
     setEquippedLoading,
     setEquippedForType,
 
-    // Setters — Filters & Selection
     setCurrentType,
     setCurrentStatus,
     selectProp,
     selectUserProp,
 
-    // Reset
     reset,
 
-    // Prop Index (O(1) lookups)
     propIndex,
     seedPropIndex,
     addToPropIndex,
@@ -350,7 +292,7 @@ export const useMallStore = defineStore('mall', () => {
 }, {
   // Persist equipped state to avoid flicker on navigation
   // storage: localStorage, from the nuxt.config default. This was an implicit
-  // COOKIE until 2026-08-22 — see that file's note before changing it.
+  // COOKIE — see that file's note before changing it.
   persist: {
     pick: ['equipped', 'types', 'propIndex'],
   },

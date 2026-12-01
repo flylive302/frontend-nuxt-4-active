@@ -3,23 +3,14 @@ import { HOME_FEED_STORAGE_KEY } from '~/constants/persistence';
 import { legacyCookieSeed, seededLocalStorage } from '~/services/seededLocalStorage';
 
 /**
- * Home Feed Store
- *
- * Small browse-state store for the home page's country chip row. Tracks which
- * chip is selected and the shared rooms rate-limit window.
- *
  * Deliberately NOT here: a mirror of the response's `meta.active_countries`.
  * The chip row and the stale-country reset both read it straight off the
  * payload (`syncCountryFromPayload` in `pages/(home)/index.vue`). A mirror
  * used to live here and cost a persisted-state cookie write per payload
  * (`$subscribe` fires on every mutation, `pick` only filters what is
- * serialised) — see docs/issues/home-page-runtime-audit step 4.
+ * serialised).
  */
 export const useHomeFeedStore = defineStore('homeFeed', () => {
-  // ========================================
-  // State
-  // ========================================
-
   /** The chip the user has tapped. `''` means "All". */
   const selectedCountry = ref<string>('');
 
@@ -33,16 +24,12 @@ export const useHomeFeedStore = defineStore('homeFeed', () => {
 
   /**
    * The ms-epoch timestamp rooms requests stay blocked until, set from a 429's
-   * `Retry-After` (home-room-feed/12). `null` = not rate-limited. Shared across
+   * `Retry-After`. `null` = not rate-limited. Shared across
    * the page-1 load and the grid's page 2+ fetcher so a 429 on either one blocks
    * both — see `isRateLimitActive` / `remainingRateLimitSeconds` in
    * `~/utils/api/retry-policy`.
    */
   const rateLimitedUntil = ref<number | null>(null);
-
-  // ========================================
-  // Setters
-  // ========================================
 
   function setCountry(code: string): void {
     selectedCountry.value = code;
@@ -76,7 +63,7 @@ export const useHomeFeedStore = defineStore('homeFeed', () => {
   };
 }, {
   // localStorage, seeded ONCE from the legacy `homeFeed` cookie
-  // (cost-and-speed-tuning 15, ADR 0048). It was a cookie for a hypothetical
+  // (ADR 0048). It was a cookie for a hypothetical
   // SSR switch (a server can read a cookie, not localStorage) — but
   // `piniaPluginPersistedstate.cookies()` calls Nuxt's `useCookie()` on every
   // store write, and outside an effect scope each call leaks a cookieStore

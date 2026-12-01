@@ -1,10 +1,5 @@
-// ========================================
-// Room Membership Store
-// ========================================
-//
 // State + primitive setters only. Conditional and event-routing logic lives
 // in app/events/room-membership.events.ts (REACT layer).
-// ========================================
 
 import { defineStore } from 'pinia'
 import type {
@@ -16,21 +11,7 @@ import type {
 import type { PaginatedList } from '~/types/shared'
 import { createPaginatedList } from '~/types/shared'
 
-// ========================================
-// Types
-// ========================================
-
-// PaginatedList<T> is imported from ~/types/shared
-
-// ========================================
-// Store Definition
-// ========================================
-
 export const useRoomMembershipStore = defineStore('roomMembership', () => {
-  // ========================================
-  // State
-  // ========================================
-
   const currentRoomId = ref<number | null>(null)
   const levelProgress = ref<RoomLevelProgress | null>(null)
   const levelLoading = ref(false)
@@ -46,9 +27,6 @@ export const useRoomMembershipStore = defineStore('roomMembership', () => {
 
   const sentInvitations = ref<PaginatedList<RoomInvitation>>(createPaginatedList())
 
-  /**
-   * Current user's room membership (null if not a member).
-   */
   const myMembership = ref<RoomMember | null>(null)
 
   /**
@@ -61,17 +39,9 @@ export const useRoomMembershipStore = defineStore('roomMembership', () => {
   /** Roster already fetched for `currentRoomId` (prevents refetch per drawer). */
   const adminsLoaded = ref(false)
 
-  // ========================================
-  // Computed
-  // ========================================
-
   const pendingRequestCount = computed(() => 
     joinRequests.value.items.filter(r => r.status === 'pending').length
   )
-
-  // ========================================
-  // Actions
-  // ========================================
 
   function setRoom(roomId: number): void {
     if (currentRoomId.value !== roomId) {
@@ -98,10 +68,6 @@ export const useRoomMembershipStore = defineStore('roomMembership', () => {
     resetLists()
   }
 
-  // ========================================
-  // Setter Methods (for composable use)
-  // ========================================
-
   function resetMembers(): void {
     members.value.items = []
     members.value.cursor = null
@@ -116,16 +82,10 @@ export const useRoomMembershipStore = defineStore('roomMembership', () => {
     members.value.error = error
   }
 
-  // ========================================
-  // Primitive Setters (called by REACT layer in events/)
-  // ========================================
-
-  /** True when the given roomId matches the room currently being viewed. */
   function isCurrentRoom(roomId: number): boolean {
     return roomId === currentRoomId.value
   }
 
-  /** Add a member to the list if not already present. */
   function addMember(member: RoomMember): void {
     const exists = members.value.items.some(m => m.user_id === member.user_id)
     if (!exists) {
@@ -133,7 +93,6 @@ export const useRoomMembershipStore = defineStore('roomMembership', () => {
     }
   }
 
-  /** Remove a member by user id. */
   function removeMember(userId: number): void {
     members.value.items = members.value.items.filter(m => m.user_id !== userId)
   }
@@ -167,12 +126,10 @@ export const useRoomMembershipStore = defineStore('roomMembership', () => {
     adminIds.value = nextAdmins
   }
 
-  /** Replace myMembership directly. */
   function setMyMembership(member: RoomMember | null): void {
     myMembership.value = member
   }
 
-  /** Drop a pending join request from "my requests" list by room id. */
   function clearMyJoinRequest(roomId: number): void {
     myJoinRequests.value.items = myJoinRequests.value.items.filter(r => r && r.room_id !== roomId)
   }
@@ -189,29 +146,21 @@ export const useRoomMembershipStore = defineStore('roomMembership', () => {
     }
   }
 
-  /** Drop a received invitation by invitation id. */
   function removeReceivedInvitation(invitationId: number): void {
     receivedInvitations.value.items = receivedInvitations.value.items.filter(i => i.id !== invitationId)
   }
 
-  /** Insert a received invitation at the front of the list (no duplicates). */
   function addReceivedInvitation(invitation: RoomInvitation): void {
     if (!receivedInvitations.value.items.some(i => i.id === invitation.id)) {
       receivedInvitations.value.items.unshift(invitation)
     }
   }
 
-  /** Drop a sent invitation by invitation id (e.g. after the invitee declines it). */
   function removeSentInvitation(invitationId: number): void {
     sentInvitations.value.items = sentInvitations.value.items.filter(i => i.id !== invitationId)
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     currentRoomId,
     levelProgress,
     levelLoading,
@@ -225,10 +174,8 @@ export const useRoomMembershipStore = defineStore('roomMembership', () => {
     adminIds,
     adminsLoaded,
 
-    // Computed
     pendingRequestCount,
 
-    // Setters
     setRoom,
     resetLists,
     reset,

@@ -1,8 +1,3 @@
-// ========================================
-// Bootstrap Store
-// ========================================
-// Stores = ref + computed + setters ONLY (no API, no toast, no cross-store calls)
-
 import { defineStore } from 'pinia'
 import type {
   BootstrapConfig,
@@ -15,19 +10,9 @@ import type { Gift } from '~/types/gift/gift'
 import type { Badge } from "~/types/progression/badge";
 import { BOOTSTRAP_SHAPE_VERSION, CP_BOOTSTRAP_DEFAULTS, PRETTY_ID_BOOTSTRAP_DEFAULTS } from '~/constants/bootstrap'
 
-// ========================================
-// Store Definition
-// ========================================
-
 export const useBootstrapStore = defineStore('bootstrap', () => {
-  // ========================================
-  // State
-  // ========================================
-
-  /** Bootstrap phase */
   const phase = ref<'idle' | 'loading' | 'complete' | 'error'>('idle')
 
-  /** Error message if bootstrap failed */
   const error = ref<string | null>(null)
 
   const apiVersion = ref<string | null>('v1');
@@ -65,25 +50,14 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   /** Gift catalog (accumulates as user scrolls) */
   const giftCatalog = ref<Gift[]>([])
 
-  /** Total gift count from the server */
   const giftTotal = ref<number>(0)
 
-  // ========================================
-  // Getters
-  // ========================================
-
-  /**
-   * Whether bootstrap has completed and config is available.
-   */
   const isReady = computed(() => phase.value === 'complete')
 
-  /** Whether the CP Event is switched on. */
   const cpEnabled = computed(() => cpConfig.value.enabled === true)
 
-  /** Whether the Pretty ID event is switched on. */
   const prettyIdEnabled = computed(() => prettyIdConfig.value.enabled === true)
 
-  /** Whether the Rare Auction is live: needs the event itself AND its own switch on. */
   const prettyIdAuctionEnabled = computed(
     () => prettyIdConfig.value.enabled === true && prettyIdConfig.value.auction_enabled === true,
   )
@@ -99,9 +73,6 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
     && Boolean(wealthLevels.value?.length || charmLevels.value?.length)
   )
 
-  /**
-   * Badge map for O(1) lookup by ID.
-   */
   const badgeMap = computed(() => {
     const map = new Map<number, Badge>()
     if (badges.value) {
@@ -112,30 +83,18 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
     return map
   })
 
-  /**
-   * Wealth levels sorted by level (ascending). Cached by Vue reactivity.
-   */
   const sortedWealthLevels = computed(() =>
     [...(wealthLevels.value ?? [])].sort((a, b) => a.level - b.level)
   )
 
-  /**
-   * Charm levels sorted by level (ascending). Cached by Vue reactivity.
-   */
   const sortedCharmLevels = computed(() =>
     [...(charmLevels.value ?? [])].sort((a, b) => a.level - b.level)
   )
 
-  /**
-   * Room levels sorted by level (ascending). Cached by Vue reactivity.
-   */
   const sortedRoomLevels = computed(() =>
     [...(roomLevels.value ?? [])].sort((a, b) => a.level - b.level)
   )
 
-  /**
-   * VIP levels sorted by level ascending.
-   */
   const sortedVipLevels = computed(() =>
     [...vipLevels.value].sort((a, b) => a.level - b.level)
   )
@@ -158,13 +117,6 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
    */
   const giftIdSet = computed(() => new Set(giftCatalog.value.map(g => g.id)))
 
-  // ========================================
-  // Setters
-  // ========================================
-
-  /**
-   * Set the bootstrap phase.
-   */
   function setPhase(newPhase: typeof phase.value): void {
     phase.value = newPhase
   }
@@ -181,16 +133,10 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
     phase.value = 'complete'
   }
 
-  /**
-   * Set the error message.
-   */
   function setError(message: string | null): void {
     error.value = message
   }
 
-  /**
-   * Set config and level badges from bootstrap response.
-   */
   function setConfig(newConfig: BootstrapConfig): void {
     apiVersion.value = newConfig.api_version
     roomOwnerPercentage.value = newConfig.room_owner_percentage
@@ -216,33 +162,21 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
     etag.value = tag
   }
 
-  /**
-   * Set gift catalog and total from bootstrap response.
-   */
   function setGifts(catalog: Gift[], total: number): void {
     giftCatalog.value = catalog
     giftTotal.value = total
   }
 
-  /**
-   * Append gifts to catalog (for pagination).
-   */
   function appendGifts(gifts: Gift[]): void {
     const currentIds = giftIdSet.value
     const newGifts = gifts.filter(g => !currentIds.has(g.id))
     giftCatalog.value.push(...newGifts)
   }
 
-  /**
-   * Get badge by ID.
-   */
   function getBadgeById(id: number): Badge | null {
     return badgeMap.value?.get(id) ?? null
   }
 
-  /**
-   * Clear all bootstrap configuration fields.
-   */
   function clearBootstrapConfig(): void {
     apiVersion.value = null
     roomOwnerPercentage.value = null
@@ -262,7 +196,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   }
 
   /**
-   * Invalidate config. `all` discards the persisted catalog and its validator,
+   * `all` discards the persisted catalog and its validator,
    * so the next fetch is unconditional.
    */
   function invalidateConfig(type: 'levels' | 'badges' | 'gifts' | 'all'): void {
@@ -274,9 +208,6 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
     }
   }
 
-  /**
-   * Reset store state.
-   */
   function reset(): void {
     phase.value = 'idle'
     error.value = null
@@ -286,12 +217,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
     badges.value = []
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     error,
     apiVersion,
     gifts,
@@ -311,7 +237,6 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
     etag,
     shapeVersion,
 
-    // Getters
     phase,
     isReady,
     cpEnabled,
@@ -325,7 +250,6 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
     sortedVipLevels,
     vipColorByLevel,
 
-    // Setters
     setPhase,
     markReadyFromCache,
     setError,
@@ -339,7 +263,7 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   }
 }, {
   // storage: localStorage, from the nuxt.config default. This was an implicit
-  // COOKIE until 2026-08-22 — see that file's note before changing it.
+  // COOKIE — see that file's note before changing it.
   persist: {
     pick: [
       'gifts',

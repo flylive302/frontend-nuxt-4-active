@@ -1,6 +1,4 @@
 /**
- * Slide Overlay Store
- *
  * Ephemeral container for the triggered slide overlays currently on screen.
  * State + setter only — no socket, no API, no business logic. The collision-band
  * `SlideQueue` (priority, TTL, concurrency caps, coalescing) is the source of

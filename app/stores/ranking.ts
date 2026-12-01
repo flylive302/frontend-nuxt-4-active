@@ -1,9 +1,5 @@
-// ========================================
-// Ranking Store
-// ========================================
 // State + setters ONLY. All API calls and business logic live in
 // useRankingData. Per architecture rules, stores never call the API.
-// ========================================
 
 import { defineStore } from 'pinia'
 import type { RankingEntry, CurrentUserRank } from '~/types/ranking'
@@ -18,10 +14,6 @@ interface SliceMeta {
 }
 
 export const useRankingStore = defineStore('ranking', () => {
-  // ========================================
-  // State
-  // ========================================
-
   const entriesByKey = ref<Record<string, RankingEntry[]>>({})
   const currentUserByKey = ref<Record<string, CurrentUserRank | null>>({})
   const metaByKey = ref<Record<string, SliceMeta>>({})
@@ -30,10 +22,6 @@ export const useRankingStore = defineStore('ranking', () => {
   const loadingKeys = ref<Set<string>>(new Set())
   /** Last error per slice; cleared on a successful fetch. */
   const errorByKey = ref<Record<string, string | null>>({})
-
-  // ========================================
-  // Getters
-  // ========================================
 
   function getEntries(category: RankingCategory, period: RankingPeriod): RankingEntry[] {
     return entriesByKey.value[rankingKey(category, period)] ?? []
@@ -54,10 +42,6 @@ export const useRankingStore = defineStore('ranking', () => {
   function getError(category: RankingCategory, period: RankingPeriod): string | null {
     return errorByKey.value[rankingKey(category, period)] ?? null
   }
-
-  // ========================================
-  // Setters
-  // ========================================
 
   function setSlice(
     category: RankingCategory,
@@ -96,26 +80,19 @@ export const useRankingStore = defineStore('ranking', () => {
     errorByKey.value = {}
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     entriesByKey,
     currentUserByKey,
     metaByKey,
     loadingKeys,
     errorByKey,
 
-    // Getters
     getEntries,
     getCurrentUser,
     getMeta,
     isLoading,
     getError,
 
-    // Setters
     setSlice,
     setLoading,
     setError,

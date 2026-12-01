@@ -1,18 +1,9 @@
-// ========================================
-// Mission Store
-// ========================================
-// State + setters ONLY. API calls live in composables.
 // Keyed by timeframe so daily/weekly/monthly share one store.
-// ========================================
 
 import { defineStore } from 'pinia'
 import type { MilestoneState, MissionProgressResponse, LeaderboardResponse, HonorWallSection } from '~/types/mission/recharge'
 
 export const useMissionStore = defineStore('mission', () => {
-  // ========================================
-  // State
-  // ========================================
-
   const isLoading = ref(false)
   const error = ref<string | null>(null)
   const progressByTimeframe = ref<Record<string, MissionProgressResponse>>({})
@@ -20,15 +11,7 @@ export const useMissionStore = defineStore('mission', () => {
   const finaleSnapshotByTimeframe = ref<Record<string, HonorWallSection>>({})
   const finaleReadyByTimeframe = ref<Record<string, boolean>>({})
 
-  // ========================================
-  // Computed
-  // ========================================
-
   const dailyProgress = computed(() => progressByTimeframe.value['daily'] ?? null)
-
-  // ========================================
-  // Setters
-  // ========================================
 
   function setLoading(value: boolean): void {
     isLoading.value = value

@@ -1,6 +1,3 @@
-// ========================================
-// Income Store
-// ========================================
 // State + computed + setters ONLY — useIncomeActions for API.
 // Agency-XP per-run milestone model (native XP, no multiplier).
 // Run-centric page: overview + selected run id + per-run detail cache.

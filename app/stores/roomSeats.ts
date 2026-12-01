@@ -3,9 +3,6 @@ import type { Seat, SeatWithUser } from '~/types/room/audio';
 import { useRoomParticipantsStore } from '~/stores/roomParticipants';
 import { DEFAULT_SEAT_COUNT } from '~/constants/room';
 
-// ============================================
-// Helpers
-// ============================================
 function createEmptySeats(count: number = DEFAULT_SEAT_COUNT): Seat[] {
   return Array.from({ length: count }, (_, i) => ({
     index: i,
@@ -16,13 +13,7 @@ function createEmptySeats(count: number = DEFAULT_SEAT_COUNT): Seat[] {
   }));
 }
 
-// ============================================
-// Store
-// ============================================
 export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
-  // ========================================
-  // Seats (15 speaker seats)
-  // ========================================
   const seats = ref<Seat[]>(createEmptySeats());
   /**
    * True once the join snapshot has been applied, false again on reset — lets
@@ -30,14 +21,9 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
    */
   const seatsHydrated = ref(false);
 
-  // ========================================
   // Seat Gift Totals (ephemeral per-session)
-  // ========================================
   const seatGiftTotals = ref<Map<number, number>>(new Map());
 
-  // ========================================
-  // Seat UI State
-  // ========================================
   const activeSeat = ref<number | null>(null);
   const inviteModeSeat = ref<number | null>(null);
 
@@ -52,17 +38,12 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
   // layers on top rather than replacing the seat drawer's own content).
   const chatDrawerUserId = ref<number | null>(null);
 
-  // ========================================
   // Seat Reactions (ephemeral, ADR 0015)
-  // ========================================
   // Keyed by userId — the sender's own broadcast (incl. sender) is the
   // source of truth for who's reacting; deep vacate-path clearing (leave,
   // removal, disconnect beyond `clearSeat`) is covered in a later slice.
   const activeReactions = ref<Map<number, { code: string; startedAt: number }>>(new Map());
 
-  // ========================================
-  // Lucky Number (ephemeral, lucky-number/01)
-  // ========================================
   // Same lifetime rules as `activeReactions`: set from broadcasts, cleared on
   // room leave. MSAB owns the round; this slice only mirrors what it said.
   const luckyNumberEnabled = ref(false);
@@ -76,17 +57,11 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
   } | null>(null);
   /** Epoch ms until which the start button stays disabled after a round. */
   const luckyNumberCooldownUntil = ref(0);
-  /** Users who locked in a pick this round (lucky-number/02). Numbers stay hidden until reveal. */
+  /** Users who locked in a pick this round. Numbers stay hidden until reveal. */
   const luckyNumberPickedUserIds = ref<Set<number>>(new Set());
 
-  // ========================================
-  // Participants store (for seatsWithUsers join)
-  // ========================================
   const participantsStore = useRoomParticipantsStore();
 
-  // ========================================
-  // Computed
-  // ========================================
   const speakersCount = computed(() => seats.value.filter((s) => s.occupantId !== null).length);
 
   // Identity-stable derived seats: a seat whose fields and user reference did
@@ -129,16 +104,12 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     return ids;
   });
 
-  // ========================================
-  // Seat Actions
-  // ========================================
-
   function updateSeat(seatIndex: number, occupantId: number | null, isMuted: boolean): void {
     if (seatIndex < 0 || seatIndex >= seats.value.length) return;
 
     // Single-occupancy invariant: clear the same occupant from any other seat
     // before placing them here, so observers self-correct even if the
-    // compensating `seat:cleared` is reordered or suppressed (F-24 guard).
+    // compensating `seat:cleared` is reordered or suppressed.
     if (occupantId !== null) {
       seats.value.forEach((s, i) => {
         if (i !== seatIndex && s.occupantId === occupantId) {
@@ -149,7 +120,7 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
 
     const currentSeat = seats.value[seatIndex];
 
-    // Reassignment guard (04 — lifecycle hardening): if this seat is being
+    // Reassignment guard: if this seat is being
     // handed to a DIFFERENT occupant without an intervening `clearSeat` (e.g.
     // reconcileSeats replacing an occupant seatIndex-for-seatIndex), the
     // vacated occupant's reaction must still be cleared here — otherwise a
@@ -197,7 +168,6 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     activeReactions.value.set(userId, { code, startedAt: Date.now() });
   }
 
-  /** Clear `userId`'s active reaction (playback finished, or seat vacated). */
   function clearReaction(userId: number): void {
     activeReactions.value.delete(userId);
   }
@@ -241,7 +211,7 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     }
   }
 
-  /** lucky-number/03: `room:join` ack — hydrate a live round for a late joiner/reconnect. Stale snapshots (endsAt already passed) are ignored. */
+  /** `room:join` ack — hydrate a live round for a late joiner/reconnect. Stale snapshots (endsAt already passed) are ignored. */
   function hydrateLuckyNumber(snapshot: {
     roundId: string;
     endsAt: number;
@@ -265,7 +235,7 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     luckyNumberPickedUserIds.value = next;
   }
 
-  /** lucky-number/03: `luckyNumber:result` never arrived (MSAB instance restart) — end quietly, no reveal/cooldown. */
+  /** `luckyNumber:result` never arrived (MSAB instance restart) — end quietly, no reveal/cooldown. */
   function endLuckyNumberRoundWithoutResult(roundId: string): void {
     if (luckyNumberRound.value?.roundId !== roundId) return;
     luckyNumberRound.value = null;
@@ -296,10 +266,6 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     const seat = seats.value.find((s) => s.occupantId === userId);
     if (seat) seat.isMuted = isMuted;
   }
-
-  // ========================================
-  // Seat UI Actions
-  // ========================================
 
   function startInviteMode(seatIndex: number): void {
     inviteModeSeat.value = seatIndex;
@@ -335,7 +301,6 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     profileUserId.value = null;
   }
 
-  /** Open the in-room chat drawer for `userId`'s DM thread. */
   function openChat(userId: number): void {
     chatDrawerUserId.value = userId;
   }
@@ -344,11 +309,6 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     chatDrawerUserId.value = null;
   }
 
-  // ========================================
-  // Cross-Store Helpers (called by roomAudio)
-  // ========================================
-
-  /** Sync seat isActive state with active speaker IDs. */
   function syncActiveSpeakers(userIds: number[]): void {
     seats.value.forEach((seat) => {
       const shouldBeActive = seat.occupantId !== null && userIds.includes(seat.occupantId);
@@ -358,7 +318,6 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     });
   }
 
-  /** Reset all seats and gift totals. */
   function resetSeats(): void {
     seatGiftTotals.value.clear();
     activeReactions.value.clear();
@@ -373,7 +332,7 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
   }
 
   /**
-   * Resize the seat array to the room's authoritative `max_seats` (realtime-12).
+   * Resize the seat array to the room's authoritative `max_seats`.
    *
    * Called by the join orchestrator (before the snapshot is reconciled) and on
    * live `room.updated`, so seats beyond the old fixed count (e.g. 16–20) exist
@@ -408,7 +367,7 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
    * occupant is ABSENT from the snapshot are cleared. Locks are preserved.
    * This is diff-based — an occupied seat that stays occupied is updated in
    * place rather than emptied-then-refilled, so there is no "seat blinks
-   * empty" flicker (the §13.8 / F-24 regression that banned a blanket
+   * empty" flicker (the regression that banned a blanket
    * resetSeats() on reconnect).
    */
   function reconcileSeats(
@@ -427,7 +386,6 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     }
   }
 
-  /** Clear a participant from their seat (on leave/disconnect). */
   function clearParticipantFromSeat(userId: number): void {
     seatGiftTotals.value.delete(userId);
     clearReaction(userId);
@@ -440,11 +398,7 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
   return {
-    // Seats
     seats,
     seatsWithUsers,
     speakersCount,
@@ -453,11 +407,9 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     clearSeat,
     setSeatLocked,
 
-    // Seat gift totals
     seatGiftTotals,
     addSeatGiftValue,
 
-    // Seat UI
     activeSeat,
     inviteModeSeat,
     profileUserId,
@@ -471,7 +423,6 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     openChat,
     closeChat,
 
-    // Cross-store helpers
     syncActiveSpeakers,
     resetSeats,
     setSeatCount,
@@ -481,12 +432,10 @@ export const useRoomSeatsStore = defineStore('roomSeatsStore', () => {
     clearParticipantFromSeat,
     setSeatMutedByUserId,
 
-    // Seat reactions
     activeReactions,
     setReaction,
     clearReaction,
 
-    // Lucky Number
     luckyNumberEnabled,
     luckyNumberRound,
     luckyNumberReveal,

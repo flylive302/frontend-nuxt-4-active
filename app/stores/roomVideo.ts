@@ -4,17 +4,13 @@ import { estimateOffset } from '~/utils/video-clock'
 import type { RoomVideoSnapshot } from '~/types/room/video'
 
 /**
- * Room Video — ephemeral, per-room state (room-video-player 06).
+ * Room Video — ephemeral, per-room state.
  *
  * NOT persisted: the Snapshot changes on every transport action and is
  * re-delivered by the `room:join` ack. Written only by the video composables
  * (listeners on socket events, the room join/leave hook, panel actions).
  */
 export const useRoomVideoStore = defineStore('roomVideoStore', () => {
-  // ========================================
-  // State
-  // ========================================
-
   /** Room this state belongs to; socket events for any other room are dropped. */
   const roomId = ref<string | null>(null)
 
@@ -28,12 +24,12 @@ export const useRoomVideoStore = defineStore('roomVideoStore', () => {
   const collapsed = ref(false)
 
   /**
-   * The Watcher tapped collapse / expand this session (room-video-player 09). Once
+   * The Watcher tapped collapse / expand this session. Once
    * true, the tier / preference default never overrides `collapsed` again.
    */
   const collapsedByUser = ref(false)
 
-  /** Local player position (s), refreshed by the sync tick — feeds the Controller's seek bar (07). */
+  /** Local player position (s), refreshed by the sync tick — feeds the Controller's seek bar. */
   const positionSec = ref(0)
 
   /** Local player duration (s); 0 = unknown or live (no seek bar). */
@@ -51,10 +47,6 @@ export const useRoomVideoStore = defineStore('roomVideoStore', () => {
   /** Recent `serverClock - localClock` samples (ms), oldest first. */
   const clockSamples = ref<number[]>([])
 
-  // ========================================
-  // Computed
-  // ========================================
-
   const isActive = computed<boolean>(() => enabled.value && snapshot.value !== null)
 
   const isController = computed<boolean>(() => {
@@ -64,10 +56,6 @@ export const useRoomVideoStore = defineStore('roomVideoStore', () => {
 
   /** Best `serverClock - localClock` estimate (ms); 0 until a sample exists. */
   const clockOffsetMs = computed<number>(() => estimateOffset(clockSamples.value) ?? 0)
-
-  // ========================================
-  // Setters
-  // ========================================
 
   /** Bind to a room from its join ack. Replaces any previous room's state. */
   function startSession(nextRoomId: string, nextEnabled: boolean): void {
@@ -148,10 +136,6 @@ export const useRoomVideoStore = defineStore('roomVideoStore', () => {
     playbackFailed.value = value
   }
 
-  // ========================================
-  // Reset
-  // ========================================
-
   /** Leaving the room: drop everything, including the Watcher-local choices. */
   function $reset(): void {
     roomId.value = null
@@ -166,10 +150,6 @@ export const useRoomVideoStore = defineStore('roomVideoStore', () => {
     playbackFailed.value = false
     clockSamples.value = []
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     roomId,

@@ -1,9 +1,5 @@
-// ========================================
-// Pretty ID Store — "me" + Choose browse / search / claim flow
-// ========================================
 // State + setters ONLY. API calls, toasts and navigation live in
 // composables/pretty-id. Not persisted.
-// ========================================
 
 import { defineStore } from 'pinia'
 import type { Ref } from 'vue'
@@ -30,10 +26,6 @@ function exposeReadonly<T>(source: Ref<T>): Readonly<Ref<T>> {
 }
 
 export const usePrettyIdStore = defineStore('prettyId', () => {
-  // ========================================
-  // State
-  // ========================================
-
   const me = ref<PrettyIdMe | null>(null)
   const isMeLoading = ref(false)
   /** The last `me` load failed and there is still nothing to show — the event cannot render. */
@@ -60,10 +52,6 @@ export const usePrettyIdStore = defineStore('prettyId', () => {
   const raceConflict = ref<PrettyIdRaceConflict | null>(null)
   const celebration = ref<PrettyIdCelebration | null>(null)
 
-  // ========================================
-  // Computed
-  // ========================================
-
   const wealthLevel = computed(() => me.value?.wealth_level ?? 0)
 
   const activeTierState = computed<PrettyIdTierState | null>(
@@ -78,14 +66,9 @@ export const usePrettyIdStore = defineStore('prettyId', () => {
     return state.unlocked ? 'browse' : 'locked'
   })
 
-  /** The tier being browsed, or `null` while the active tier is loading / locked / claimed. */
   const browseTier = computed<PrettyIdTier | null>(() => (tierMode.value === 'browse' ? activeTier.value : null))
 
   const hasMore = computed(() => nextCursor.value !== null)
-
-  // ========================================
-  // Setters
-  // ========================================
 
   function setMe(value: PrettyIdMe | null): void {
     me.value = value

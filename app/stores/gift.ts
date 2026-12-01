@@ -1,10 +1,7 @@
 /**
- * Gift Store
- *
- * Centralized state management for gift selection, sending, and playback.
  * Side-effects (preload watch/debounce) have been extracted to useGiftPreload composable (SRP).
  *
- * Playback lanes (gift-backlog-and-lag 06): heavy/critical gifts (see
+ * Playback lanes: heavy/critical gifts (see
  * `laneFor()` below) play full-screen, one at a time, in the CENTER lane.
  * Everything else fills up to SIDE_LANES concurrent small SIDE lanes so
  * interleaved senders don't wait behind a single FIFO.
@@ -28,7 +25,7 @@ import type { GIFT_QUANTITY_OPTIONS } from '~/constants/gift';
 type Lane = 'center' | 'side';
 
 /**
- * gift-backlog-and-lag 06 — which lane a gift plays in. NOT simply
+ * which lane a gift plays in. NOT simply
  * `is_critical`: in the prod catalog no gift is flagged `is_critical`, so
  * that alone would send everything to the 64px side lanes and nothing would
  * ever play full screen. The catalog splits cleanly on `asset_type` instead —
@@ -43,24 +40,15 @@ function laneFor(gift: Gift): Lane {
 }
 
 export const useGiftStore = defineStore('giftStore', () => {
-  // ========================================
-  // Selection State
-  // ========================================
   const selectedGift = ref<Gift | null>(null);
   const selectedRecipients = ref<number[]>([]);
   const selectedQuantity = ref<(typeof GIFT_QUANTITY_OPTIONS)[number]>(1);
   const lockedRecipientId = ref<number | null>(null);
 
-  // ========================================
-  // Playback State
-  // ========================================
-
-  /** Center lane: full-screen, one item at a time. */
   const isPlaying = ref(false);
   const currentCenter = ref<GiftPlaybackItem | null>(null);
   const centerQueue = ref<GiftPlaybackItem[]>([]);
 
-  /** Side lanes: up to SIDE_LANES concurrent small players. */
   const currentSides = ref<(GiftPlaybackItem | null)[]>(Array.from({ length: SIDE_LANES }, () => null));
   const sideQueue = ref<GiftPlaybackItem[]>([]);
 
@@ -70,24 +58,12 @@ export const useGiftStore = defineStore('giftStore', () => {
 
   const comboCount = ref(0);
 
-  // ========================================
-  // Computed: Cost Calculation
-  // ========================================
-
-  /**
-   * Total cost = gift price × recipients × quantity
-   */
   const totalCost = computed(() => {
     if (!selectedGift.value) return 0;
     return selectedGift.value.price * selectedRecipients.value.length * selectedQuantity.value;
   });
 
-  // ========================================
-  // Selection Actions
-  // ========================================
-
   /**
-   * Select a gift for sending.
    * @param gift - Gift object to select
    */
   function selectGift(gift: Gift) {
@@ -110,7 +86,6 @@ export const useGiftStore = defineStore('giftStore', () => {
   }
 
   /**
-   * Toggle recipient selection.
    * @param userId - User ID to toggle
    */
   function toggleRecipient(userId: number) {
@@ -138,17 +113,12 @@ export const useGiftStore = defineStore('giftStore', () => {
   }
 
   /**
-   * Set gift quantity.
    * @param qty - Quantity to send (1, 10, 66, 188, 520, 1314)
    */
   function setQuantity(qty: number) {
     selectedQuantity.value = qty as (typeof GIFT_QUANTITY_OPTIONS)[number];
   }
 
-
-  // ========================================
-  // Playback Actions
-  // ========================================
 
   /** Flag to prevent race condition when processing the center queue */
   const isProcessingQueue = ref(false);
@@ -168,7 +138,7 @@ export const useGiftStore = defineStore('giftStore', () => {
   }
 
   /**
-   * gift-backlog-and-lag 06 — search the newest MERGE_LOOKBACK items of a
+   * search the newest MERGE_LOOKBACK items of a
    * lane's queue (tail-backward) for a matching (gift, sender) entry to bump
    * repeats onto, instead of only checking the last item. Interleaved
    * senders (A(X) A(Y) B(Y) A(X)) now merge the two A(X) plays even though
@@ -187,7 +157,6 @@ export const useGiftStore = defineStore('giftStore', () => {
     return undefined;
   }
 
-  /** The item currently playing in a lane — center's single slot or a matching side slot. */
   function findPlayingMatch(lane: Lane, giftId: number, senderId: number): GiftPlaybackItem | undefined {
     if (lane === 'center') {
       const current = currentCenter.value;
@@ -202,7 +171,7 @@ export const useGiftStore = defineStore('giftStore', () => {
   }
 
   /**
-   * Add a gift to the playback queue. Items carrying a batchId already seen are
+   * Items carrying a batchId already seen are
    * coalesced (skipped) so a multi-recipient send plays exactly once.
    * @param item - Gift playback item (without id, timestamp and lane)
    */
@@ -216,7 +185,7 @@ export const useGiftStore = defineStore('giftStore', () => {
     const fxPrefs = useFxPreferencesStore();
     if (item.isEntryAnimation ? fxPrefs.entryAnimationsMuted : fxPrefs.giftAnimationsMuted) return;
 
-    // GATE (gift-backlog-and-lag 01): nobody is watching — app backgrounded or
+    // GATE: nobody is watching — app backgrounded or
     // tab hidden. Balances/XP/chat are already booked by the caller; queuing
     // the visual would only replay it as a pile when the viewer returns.
     if (isAway()) return;
@@ -230,7 +199,7 @@ export const useGiftStore = defineStore('giftStore', () => {
       }
     }
 
-    // gift-backlog-and-lag 06: heavy/critical gifts play full-screen in the
+    // heavy/critical gifts play full-screen in the
     // center lane, one at a time; everything else fills the side lanes. See
     // laneFor() for why this isn't just `is_critical`.
     const lane: Lane = laneFor(item.gift);
@@ -258,7 +227,7 @@ export const useGiftStore = defineStore('giftStore', () => {
 
     const queue = laneQueue(lane);
 
-    // GATE: burst-mode load shedding (msab-load-stability 11). Once a lane's
+    // GATE: burst-mode load shedding. Once a lane's
     // backlog reaches BURST_SHED_QUEUE_DEPTH, stop admitting non-critical
     // gifts — the caller already booked balance/XP before enqueueing, so a
     // shed item only skips its animation. This keeps the queue (and the
@@ -271,7 +240,6 @@ export const useGiftStore = defineStore('giftStore', () => {
     }
 
     if (queue.length >= MAX_PLAYBACK_QUEUE_SIZE) {
-      // Drop the oldest if queue is full
       queue.shift();
     }
 
@@ -295,11 +263,8 @@ export const useGiftStore = defineStore('giftStore', () => {
     }
   }
 
-  /**
-   * Start playing the next item in the center queue.
-   */
   function playNextCenter() {
-    // gift-backlog-and-lag 01: skip items that waited past their max age —
+    // skip items that waited past their max age —
     // the viewer has moved on; only a fresh item is worth a full-screen play.
     const cutoff = Date.now() - GIFT_PLAYBACK_MAX_AGE_MS;
     while (centerQueue.value.length > 0 && centerQueue.value[0]!.timestamp < cutoff) {
@@ -322,7 +287,7 @@ export const useGiftStore = defineStore('giftStore', () => {
   const playNext = playNextCenter;
 
   /**
-   * gift-backlog-and-lag 06 — fill any empty side lane slots from the side
+   * fill any empty side lane slots from the side
    * queue. A lane pulls its next item as soon as it frees up; up to
    * SIDE_LANES items play concurrently, the rest wait.
    */
@@ -350,7 +315,7 @@ export const useGiftStore = defineStore('giftStore', () => {
   }
 
   /**
-   * gift-backlog-and-lag 01: drop everything still waiting (the viewer went
+   * drop everything still waiting (the viewer went
    * away or just came back), in both lanes. Items already on screen are left
    * to the motion-pause registry, which already pauses/resumes the player
    * itself.
@@ -361,7 +326,6 @@ export const useGiftStore = defineStore('giftStore', () => {
   }
 
   /**
-   * Called when a center or side lane's active item completes.
    * A coalesced item with repeats left replays under a fresh id (the player is
    * keyed by id, so this remounts and plays again — cheap now that resolved
    * URLs hit the L1 blob cache) before the lane advances.
@@ -401,9 +365,6 @@ export const useGiftStore = defineStore('giftStore', () => {
     fillSideLanes();
   }
 
-  /**
-   * Clear all playback state
-   */
   function clearPlayback() {
     currentCenter.value = null;
     centerQueue.value = [];
@@ -414,35 +375,20 @@ export const useGiftStore = defineStore('giftStore', () => {
     seenBatchIds.clear();
   }
 
-  // ========================================
-  // Combo Actions
-  // ========================================
-
-  /**
-   * Increment combo count (called on combo button click).
-   */
   function incrementCombo() {
     comboCount.value++;
   }
 
-  /**
-   * Reset combo state
-   */
   function resetCombo() {
     comboCount.value = 0;
   }
 
-  // ========================================
-  // Return
-  // ========================================
   return {
-    // Selection state
     selectedGift,
     selectedRecipients,
     selectedQuantity,
     lockedRecipientId,
 
-    // Playback state
     isPlaying,
     currentPlayback,
     playbackQueue,
@@ -452,10 +398,8 @@ export const useGiftStore = defineStore('giftStore', () => {
     sideQueue,
     comboCount,
 
-    // Computed
     totalCost,
 
-    // Selection actions
     selectGift,
     clearSelection,
     setLockedRecipient,
@@ -466,7 +410,6 @@ export const useGiftStore = defineStore('giftStore', () => {
     removeRecipient,
     setQuantity,
 
-    // Playback actions
     enqueuePlayback,
     playNext,
     playNextCenter,
@@ -475,7 +418,6 @@ export const useGiftStore = defineStore('giftStore', () => {
     clearPlayback,
     dropQueuedPlayback,
 
-    // Combo actions
     incrementCombo,
     resetCombo,
   };

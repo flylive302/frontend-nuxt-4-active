@@ -3,12 +3,8 @@ import type { BootstrapRoom as Room } from '~/types/user/bootstrap';
 import { ROOM_SESSION_STORAGE_KEY } from '~/constants/persistence';
 import { legacyCookieSeed, seededLocalStorage } from '~/services/seededLocalStorage';
 
-// ============================================
-// Store
-// ============================================
 /**
- * The PERSISTED half of room state, split out of `roomStore` by lifecycle
- * (ticket 12, android-client-performance).
+ * The PERSISTED half of room state, split out of `roomStore` by lifecycle.
  *
  * Why a separate store: Pinia's `$subscribe` is `{ deep: true }` over the whole
  * store, so while these keys lived next to `currentRoom` every gift (which
@@ -68,7 +64,7 @@ export const useRoomSessionStore = defineStore('roomSession', () => {
   };
 }, {
   // localStorage, seeded ONCE from the legacy `roomStore` cookie
-  // (cost-and-speed-tuning 15, ADR 0048).
+  // (ADR 0048).
   //
   // `useRoomLifecycle`'s heartbeat calls `setActiveRoom` every
   // ACTIVE_ROOM_HEARTBEAT_MS, and every write used to go through

@@ -12,9 +12,9 @@ export const useMediasoupSessionStore = defineStore('mediasoupSession', () => {
   const currentVolume = ref(1);
   const audioElements = ref<Map<string, HTMLAudioElement>>(new Map());
   // Keyed by `${userId}:${source}` (e.g. "42:mic") so a user's mic and music
-  // producers are tracked independently — see docs/issues/dj-talk-over/01.
+  // producers are tracked independently.
   const consumerProducerByKey = ref<Map<string, string>>(new Map());
-  // observability-audio-quality 13: how many remote producers this client has
+  // how many remote producers this client has
   // been told about. Counted rather than derived, because the number that
   // matters is announcements — `consumers` only ever holds the ones that were
   // consumed SUCCESSFULLY, and an announcement that never became a consumer is

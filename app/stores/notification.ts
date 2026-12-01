@@ -1,6 +1,3 @@
-// ========================================
-// Notification Store
-// ========================================
 // State + computed + setters ONLY — useNotificationActions for API/toast.
 
 import { defineStore } from 'pinia'

@@ -1,9 +1,5 @@
-// ========================================
-// Pretty ID Auction Store — tab list, per-auction snapshots, server clock offset
-// ========================================
 // State + setters ONLY. API calls, toasts and polling live in
 // composables/pretty-id. Not persisted. "Me" and the Choose flow are in prettyId.ts.
-// ========================================
 
 import { defineStore } from 'pinia'
 import type { Ref } from 'vue'
@@ -27,10 +23,6 @@ function exposeReadonly<T>(source: Ref<T>): Readonly<Ref<T>> {
 }
 
 export const usePrettyIdAuctionStore = defineStore('prettyIdAuction', () => {
-  // ========================================
-  // State
-  // ========================================
-
   /** The tab list, in the server's order. */
   const auctions = ref<PrettyIdAuctionCard[]>([])
   /** The first tab load is in flight. Poll ticks never flip it. */
@@ -40,7 +32,6 @@ export const usePrettyIdAuctionStore = defineStore('prettyIdAuction', () => {
   /** The last tab load failed and there is still nothing to show. */
   const isAuctionsFailed = ref(false)
 
-  /** Latest snapshot per auction id. */
   const snapshots = ref<Record<number, PrettyIdAuctionSnapshot>>({})
   /** The viewer's own standing per auction id, from `/me` (fetched on page open only). */
   const myStanding = ref<Record<number, PrettyIdAuctionMe>>({})
@@ -63,10 +54,6 @@ export const usePrettyIdAuctionStore = defineStore('prettyIdAuction', () => {
   /** Weekly Record of the month last loaded; `null` until the first load. */
   const weekly = ref<PrettyIdAuctionWeeklyRecord | null>(null)
   const isWeeklyLoading = ref(false)
-
-  // ========================================
-  // Setters
-  // ========================================
 
   function setAuctions(next: PrettyIdAuctionCard[]): void {
     auctions.value = next

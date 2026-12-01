@@ -1,8 +1,5 @@
 import { defineStore } from 'pinia';
 
-// ========================================
-// User Blocks Store
-// ========================================
 // Pure state: which user ids the current user has blocked (profile-level
 // block, `/profile/blocks`). Ref + computed + setters ONLY — no API calls
 // here. See `app/composables/user/useUserBlocking.ts` for the pipeline.

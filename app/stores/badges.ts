@@ -1,9 +1,3 @@
-// ========================================
-// Badges Store
-// ========================================
-// State-only store: refs + computed + setters.
-// API calls, toasts, and business logic live in composables.
-
 import { defineStore } from 'pinia'
 import type {
   Badge,
@@ -11,10 +5,6 @@ import type {
   BadgeStats,
   EquippedBadge,
 } from '~/types/progression/badge'
-
-// ========================================
-// Types
-// ========================================
 
 interface BadgeListState {
   items: Badge[]
@@ -30,15 +20,7 @@ interface UserBadgeListState {
   hasMore: boolean
 }
 
-// ========================================
-// Store Definition
-// ========================================
-
 export const useBadgesStore = defineStore('badges', () => {
-  // ========================================
-  // State
-  // ========================================
-
   const catalog = ref<BadgeListState>({
     items: [],
     loading: false,
@@ -57,19 +39,9 @@ export const useBadgesStore = defineStore('badges', () => {
   const badgeSlotLimit = ref<number>(6)
   const stats = ref<BadgeStats | null>(null)
 
-  /** Timestamp of last successful data fetch */
   const lastFetchedAt = ref<number | null>(null)
 
-  // ========================================
-  // Constants
-  // ========================================
-
-  /** Data is considered stale after 5 minutes */
   const STALE_TIME = 5 * 60 * 1000
-
-  // ========================================
-  // Computed
-  // ========================================
 
   const needsRefresh = computed<boolean>(() => {
     if (!lastFetchedAt.value) return true
@@ -81,14 +53,9 @@ export const useBadgesStore = defineStore('badges', () => {
     userBadges.value.items.filter(b => b.status === 'active'),
   )
 
-  /** Sum of active_count across all valid (status === 'active') user badges. */
   const totalActiveBadgeCount = computed<number>(() =>
     validUserBadges.value.reduce((sum, b) => sum + b.active_count, 0),
   )
-
-  // ========================================
-  // Pure Lookups
-  // ========================================
 
   function hasUserBadge(badgeId: number): boolean {
     return userBadges.value.items.some(b => b.badge.id === badgeId)
@@ -102,10 +69,6 @@ export const useBadgesStore = defineStore('badges', () => {
   function getActiveCount(badgeId: number): number {
     return userBadges.value.items.find(b => b.badge.id === badgeId)?.active_count ?? 0
   }
-
-  // ========================================
-  // Catalog Setters
-  // ========================================
 
   function setCatalog(items: Badge[]): void {
     catalog.value.items = items
@@ -125,10 +88,6 @@ export const useBadgesStore = defineStore('badges', () => {
     catalog.value.hasMore = true
     catalog.value.error = null
   }
-
-  // ========================================
-  // User Badges Setters
-  // ========================================
 
   function setUserBadges(items: UserBadge[]): void {
     userBadges.value.items = items
@@ -153,10 +112,6 @@ export const useBadgesStore = defineStore('badges', () => {
     userBadges.value.items.unshift(userBadge)
   }
 
-  // ========================================
-  // Other Setters
-  // ========================================
-
   function setEquippedBadges(items: EquippedBadge[]): void {
     equippedBadges.value = items
   }
@@ -179,10 +134,6 @@ export const useBadgesStore = defineStore('badges', () => {
     lastFetchedAt.value = timestamp
   }
 
-  // ========================================
-  // Reset
-  // ========================================
-
   function reset(): void {
     catalog.value = {
       items: [],
@@ -202,10 +153,6 @@ export const useBadgesStore = defineStore('badges', () => {
     lastFetchedAt.value = null
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
     // State (read-only for components)
     catalog,
@@ -215,42 +162,36 @@ export const useBadgesStore = defineStore('badges', () => {
     stats,
     lastFetchedAt,
 
-    // Computed
     needsRefresh,
     validUserBadges,
     totalActiveBadgeCount,
 
-    // Pure lookups
     hasUserBadge,
     isUserBadgeValid,
     getActiveCount,
 
-    // Catalog setters
     setCatalog,
     setCatalogLoading,
     setCatalogError,
     resetCatalog,
 
-    // User badges setters
     setUserBadges,
     setUserBadgesLoading,
     setUserBadgesError,
     resetUserBadges,
     addUserBadge,
 
-    // Other setters
     setEquippedBadges,
     setBadgeSlotLimit,
     setStats,
     incrementStatsTotal,
     setLastFetchedAt,
 
-    // Reset
     reset,
   }
 }, {
   // storage: localStorage, from the nuxt.config default. This was an implicit
-  // COOKIE until 2026-08-22 — see that file's note before changing it.
+  // COOKIE — see that file's note before changing it.
   //
   // ⚠️ `userBadges.items`, NOT `userBadges`. The whole object also carries
   // `loading` / `error` / `hasMore`, which are transient UI state. The cookie

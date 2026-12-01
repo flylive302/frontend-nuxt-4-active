@@ -1,15 +1,8 @@
-// ========================================
-// Inbox Store
-// ========================================
-// Reactive state for thread list and per-thread messages.
-// No API calls — all mutations triggered by composables.
-
 import { defineStore } from 'pinia'
 import type { Thread, ThreadMessage } from '~/types/inbox'
 import { dmMessagePreview } from '~/utils/dm-message-preview'
 
 export const useInboxStore = defineStore('inbox', () => {
-  // ── Thread sections ──────────────────────────────────
   const officialUnreadCount = ref(0)
   const dmThreads = ref<Thread[]>([])
   const dmNextCursor = ref<string | null>(null)
@@ -17,14 +10,12 @@ export const useInboxStore = defineStore('inbox', () => {
   const threadsLoaded = ref(false)
   const threadsLoading = ref(false)
 
-  // ── Active thread messages ────────────────────────────
   const activeThreadId = ref<string | null>(null)
   const messages = ref<ThreadMessage[]>([])
   const messagesLoading = ref(false)
   const messagesCursor = ref<string | null>(null)
   const messagesHasMore = ref(true)
 
-  // ── Computed ─────────────────────────────────────────
   const totalUnread = computed(
     () => officialUnreadCount.value
       + dmThreads.value.reduce((s, t) => s + t.unreadCount, 0)
@@ -43,7 +34,6 @@ export const useInboxStore = defineStore('inbox', () => {
     return dmThreads.value.find(t => String(t.id) === sid) ?? requestThreads.value.find(t => String(t.id) === sid)
   }
 
-  // ── Setters ───────────────────────────────────────────
   function setThreadsLoading(v: boolean): void {
     threadsLoading.value = v
   }
@@ -203,7 +193,6 @@ export const useInboxStore = defineStore('inbox', () => {
     }
   }
 
-  // ── Private helpers ───────────────────────────────────
   function bumpThread(threadId: string | number, msg: ThreadMessage): void {
     const sid = String(threadId)
     const thread = threadById(sid)

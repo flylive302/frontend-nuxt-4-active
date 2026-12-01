@@ -1,32 +1,19 @@
 import { defineStore } from 'pinia';
 import type { BootstrapRoom as Room } from '~/types/user/bootstrap';
 
-// ============================================
-// Types
-// ============================================
 type StatusType = 'idle' | 'loading' | 'error';
 
-// ============================================
-// Store
-// ============================================
 export const useRoomStore = defineStore('roomStore', () => {
-  // ========================================
   // Core Room State — IN-MEMORY ONLY
-  // ========================================
   // 🔴 This store must never get a `persist:` block. `currentRoom` mutates on
   // every gift (`room_xp`, `daily_xp`) and every participant-count update, and
   // Pinia's persistence watcher is `{ deep: true }` over the WHOLE store — so
   // any persisted key here makes every gift deep-walk, serialise and re-write
   // storage. The persisted half lives in `roomSessionStore`; cross-store
   // transitions go through `useRoomSession()`.
-  // See docs/issues/android-client-performance/12-split-room-store-persistence.md
   const currentRoom = ref<Room | null>(null);
   const isMinimized = ref(false);
   const status = ref<StatusType>('idle');
-
-  // ========================================
-  // Actions
-  // ========================================
 
   function updateStatus(newStatus: StatusType) {
     status.value = newStatus;
@@ -36,7 +23,7 @@ export const useRoomStore = defineStore('roomStore', () => {
     isMinimized.value = value;
   }
 
-  /** Set the current room. Always un-minimizes. */
+  /** Always un-minimizes. */
   function setCurrentRoom(room: Room | null) {
     currentRoom.value = room;
     isMinimized.value = false;
@@ -72,12 +59,10 @@ export const useRoomStore = defineStore('roomStore', () => {
   }
 
   return {
-    // State
     currentRoom,
     isMinimized,
     status,
 
-    // Actions
     updateStatus,
     setMinimized,
     setCurrentRoom,

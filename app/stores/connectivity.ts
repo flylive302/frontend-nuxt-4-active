@@ -1,6 +1,3 @@
-// ========================================
-// Connectivity Store (frontend-offline-resilience/01 — ADR 0026)
-// ========================================
 // State only: no probing, no listeners, no API calls. The pipeline that decides
 // WHEN to flip these lives in `useConnectivityMonitor`.
 //
@@ -21,12 +18,8 @@ import { defineStore } from 'pinia'
 export const OFFLINE_FAILURE_THRESHOLD = 2
 
 export const useConnectivityStore = defineStore('connectivity', () => {
-  // ── State ─────────────────────────────────────────────
-
-  /** True while the app believes it cannot reach the API. Drives the banner. */
   const isOffline = ref(false)
 
-  /** True while a `probeHealth()` call is in flight (banner shows a spinner). */
   const isProbing = ref(false)
 
   /**
@@ -44,14 +37,9 @@ export const useConnectivityStore = defineStore('connectivity', () => {
    */
   const consecutiveFailures = ref(0)
 
-  // ── Computed ──────────────────────────────────────────
-
-  /** True once enough consecutive failures have accumulated to declare offline. */
   const failureThresholdReached = computed(
     () => consecutiveFailures.value >= OFFLINE_FAILURE_THRESHOLD,
   )
-
-  // ── Setters ───────────────────────────────────────────
 
   function goOffline(): void {
     if (isOffline.value) return

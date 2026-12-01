@@ -1,7 +1,3 @@
-// ========================================
-// Auth Store
-// ========================================
-
 import { defineStore } from 'pinia'
 import type { BootstrapUser } from '~/types/user/bootstrap'
 import type { BlockInfo } from '~/types/user/block'
@@ -10,35 +6,20 @@ import { legacyAuthTokenSeed, mirrorLegacyTokenCookie } from '~/services/legacyA
 import { seededLocalStorage } from '~/services/seededLocalStorage'
 
 export const useAuthStore = defineStore('auth', () => {
-  // ========================================
-  // State
-  // ========================================
-
   const user = ref<BootstrapUser | null>(null)
   const token = ref<string | null>(null) // Sanctum Laravel token
-  const msabToken = ref<string | null>(null) // MSAB token
+  const msabToken = ref<string | null>(null)
   const status = ref<'idle' | 'loading' | 'authenticated' | 'unauthenticated'>('idle')
   /**
    * Set when the API (or the socket) says this account, network or device is
    * blocked; consumed by the /blocked page. Persisted, so the app reopens on
    * /blocked after a kill + relaunch. Cleared by logout and by a successful
-   * "Try again" (account-bans 03).
+   * "Try again".
    */
   const blockInfo = ref<BlockInfo | null>(null)
 
-  // ========================================
-  // Getters
-  // ========================================
-
   const isAuthenticated = computed(() => !!token.value && !!user.value)
 
-  // ========================================
-  // Actions
-  // ========================================
-
-  /**
-   * Update the authenticated user.
-   */
   function setUser(newUser: BootstrapUser | null) {
     // The balance fields on `newUser` (coins/diamonds/XP) are a SNAPSHOT only.
     // Live balance lives in `useBalanceStore()`; a user-identity change here
@@ -49,7 +30,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /**
-   * Set the authentication token. Persisted to localStorage by the `persist`
+   * Persisted to localStorage by the `persist`
    * entry below; the legacy `sanctum_token` cookie is mirrored for the welcome
    * page's pre-paint guard and OTA rollback (see `mirrorLegacyTokenCookie`).
    *
@@ -61,15 +42,11 @@ export const useAuthStore = defineStore('auth', () => {
     mirrorLegacyTokenCookie(newToken)
   }
 
-  /**
-   * Set the MSAB audio server JWT.
-   */
   function setMsabToken(newToken: string | null) {
     msabToken.value = newToken
   }
 
   /**
-   * Log out the current user.
    * State-only — navigation belongs in the composable REACT stage.
    */
   function logout() {
@@ -124,10 +101,6 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
     user,
     token,
@@ -151,7 +124,7 @@ export const useAuthStore = defineStore('auth', () => {
   // token → localStorage under its OWN key (`auth-token`). It used to persist
   // through `piniaPluginPersistedstate.cookies()`, whose `setItem` calls Nuxt's
   // `useCookie()` on every auth-store write and leaks a cookieStore listener
-  // each time (ADR 0048, cost-and-speed-tuning 15). Durable across restarts
+  // each time (ADR 0048). Durable across restarts
   // like the 90-day cookie was. The first boot after the move adopts the token
   // from the old `sanctum_token` / `auth` cookies once (`legacyAuthTokenSeed`),
   // so nobody is signed out by the update; the `auth` route middleware and
@@ -162,7 +135,7 @@ export const useAuthStore = defineStore('auth', () => {
   // call. useUserSync().syncUser() re-fetches it on each boot (and on socket
   // reconnect), so a miss self-heals.
   //
-  // F-69: msabToken stays on per-tab sessionStorage so a logout / user-switch
+  // msabToken stays on per-tab sessionStorage so a logout / user-switch
   // in one tab can't clear another tab's in-use MSAB session. A fresh tab with
   // empty sessionStorage transparently re-fetches its own msabToken on first
   // connect (useAudioSocket.connect → refreshMsabToken, using the shared token).
@@ -173,7 +146,7 @@ export const useAuthStore = defineStore('auth', () => {
       storage: seededLocalStorage(legacyAuthTokenSeed),
     },
     { pick: ['user'], storage: piniaPluginPersistedstate.localStorage() },
-    // account-bans 03: /blocked must survive a kill + relaunch.
+    // /blocked must survive a kill + relaunch.
     // ⚠️ Own `key`: without one every entry defaults to the store id (`auth`),
     // and two localStorage entries under one key overwrite each other — `user`
     // would never persist again.

@@ -1,19 +1,11 @@
-// ========================================
-// Pretty ID Auction Bid Store — the bid field and the "Confirm bid" dialog
-// ========================================
 // State + setters ONLY. The pipeline (gate, API call, toasts) lives in
 // composables/pretty-id/usePrettyIdAuctionBidActions. Not persisted.
 // Whether the viewer leads is NOT stored: it is derived from the snapshot's
 // leader id (see `isLeading` in the bid actions).
-// ========================================
 
 import { defineStore } from 'pinia'
 
 export const usePrettyIdAuctionBidStore = defineStore('prettyIdAuctionBid', () => {
-  // ========================================
-  // State
-  // ========================================
-
   /** What the bid field holds: digits only, `''` while empty. */
   const draft = ref('')
   /** The auction the draft belongs to; `null` = no draft yet. A different auction starts from its own minimum. */
@@ -26,10 +18,6 @@ export const usePrettyIdAuctionBidStore = defineStore('prettyIdAuctionBid', () =
   const isBidding = ref(false)
   /** The server said `insufficient_coins`: the dialog offers "Top up" instead of "Place bid". */
   const isShortOnCoins = ref(false)
-
-  // ========================================
-  // Setters
-  // ========================================
 
   function setDraft(auctionId: number, value: string): void {
     draftAuctionId.value = auctionId

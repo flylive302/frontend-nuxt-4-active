@@ -6,10 +6,6 @@ import type { GiftComboContext } from '~/types/gift/gift';
 const PENDING_REFUNDS_CAP = 100;
 
 export const useGiftComboStore = defineStore('giftComboStore', () => {
-  // ========================================
-  // State
-  // ========================================
-
   /**
    * Refundable coin amount per in-flight send, keyed by batchId. Replaces the
    * old scalar `pendingRefund` — a single shared number let overlapping sends
@@ -28,7 +24,7 @@ export const useGiftComboStore = defineStore('giftComboStore', () => {
   const luckyComboWonCoins = ref(0);
   /**
    * True while the floating lucky combo button is paused after a server
-   * refusal (gift-cashback-latency 06). The composable owns the timer that
+   * refusal. The composable owns the timer that
    * clears it; this is just the flag the button renders `disabled` from.
    */
   const isLuckyComboPaused = ref(false);
@@ -37,10 +33,6 @@ export const useGiftComboStore = defineStore('giftComboStore', () => {
    * gift rather than whatever the playback queue happens to show now.
    */
   const lastNormalContext = ref<GiftComboContext | null>(null);
-
-  // ========================================
-  // Setters
-  // ========================================
 
   /** Record the full amount debited for a send, keyed by its batchId. */
   function setPendingRefund(batchId: string, amount: number): void {
@@ -94,10 +86,6 @@ export const useGiftComboStore = defineStore('giftComboStore', () => {
     lastNormalContext.value = null;
   }
 
-  // ========================================
-  // Reset
-  // ========================================
-
   function $reset(): void {
     pendingRefunds.value.clear();
     lastLuckyContext.value = null;
@@ -106,10 +94,6 @@ export const useGiftComboStore = defineStore('giftComboStore', () => {
     isLuckyComboPaused.value = false;
     lastNormalContext.value = null;
   }
-
-  // ========================================
-  // Return
-  // ========================================
 
   return {
     pendingRefunds,

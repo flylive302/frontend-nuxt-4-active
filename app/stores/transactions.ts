@@ -1,9 +1,5 @@
-// ========================================
-// Transaction Store (State Only)
-// ========================================
 // Holds reactive state, computed derivations, and simple setters.
 // NO API calls, NO toasts — all orchestration is in useTransactionData.
-// ========================================
 
 import { defineStore } from 'pinia'
 import type {
@@ -11,10 +7,6 @@ import type {
   TransactionSummary,
   TransactionTypeFilter,
 } from '~/types/economy/wallet'
-
-// ========================================
-// Types
-// ========================================
 
 interface TransactionState {
   transactionsByDate: TransactionsByDate[]
@@ -25,15 +17,7 @@ interface TransactionState {
   currentPage: number
 }
 
-// ========================================
-// Store Definition
-// ========================================
-
 export const useTransactionStore = defineStore('transactions', () => {
-  // ========================================
-  // State
-  // ========================================
-
   const transactions = ref<TransactionState>({
     transactionsByDate: [],
     loading: false,
@@ -46,10 +30,6 @@ export const useTransactionStore = defineStore('transactions', () => {
   const summary = ref<TransactionSummary | null>(null)
   const currentFilter = ref<TransactionTypeFilter>('all')
   const summaryLoading = ref(false)
-
-  // ========================================
-  // Computed
-  // ========================================
 
   const totalTransactions = computed(() =>
     transactions.value.transactionsByDate.reduce(
@@ -68,10 +48,6 @@ export const useTransactionStore = defineStore('transactions', () => {
   const allTransactions = computed(() =>
     transactions.value.transactionsByDate.flatMap(day => day.transactions),
   )
-
-  // ========================================
-  // Setters
-  // ========================================
 
   function setTransactions(data: TransactionsByDate[]): void {
     transactions.value.transactionsByDate = data
@@ -122,23 +98,16 @@ export const useTransactionStore = defineStore('transactions', () => {
     summary.value = null
   }
 
-  // ========================================
-  // Return
-  // ========================================
-
   return {
-    // State
     transactions,
     summary,
     currentFilter,
     summaryLoading,
 
-    // Computed
     totalTransactions,
     isEmpty,
     allTransactions,
 
-    // Setters
     setTransactions,
     setLoading,
     setError,

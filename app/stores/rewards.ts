@@ -1,6 +1,3 @@
-// ========================================
-// Rewards Store
-// ========================================
 // State + computed + setters ONLY — orchestration in useRewardsActions.
 
 import { defineStore } from 'pinia'

@@ -1,6 +1,4 @@
-// ========================================
 // Balance Store — IN-MEMORY ONLY
-// ========================================
 // The authenticated user's spendable balance and XP: `coins`, `diamonds`,
 // `wealth_xp`, `charm_xp`, plus the per-user ledger `seq` watermark.
 //
@@ -11,7 +9,7 @@
 // `{ deep: true }` over the WHOLE store and ignores `pick`, so every tap
 // deep-walked, serialised and re-wrote storage on the main thread — the
 // documented root cause of low-end Android freezing under lucky combos
-// (docs/issues/lucky-tap-balance-store/, gotchas/frontend.md § "Pinia
+// (gotchas/frontend.md § "Pinia
 // persistence is a hidden per-mutation tax").
 //
 // Lifecycle: the server owns these numbers. On cold start the store is seeded
@@ -33,15 +31,13 @@ export interface BalanceSnapshot {
 export type BalancePatch = Partial<BalanceSnapshot>
 
 export const useBalanceStore = defineStore('balance', () => {
-  // ========================================
   // State — integers as strings, same as the API. `null` = never seeded.
-  // ========================================
   const coins = ref<string | null>(null)
   const diamonds = ref<string | null>(null)
   const wealthXp = ref<string | null>(null)
   const charmXp = ref<string | null>(null)
   /**
-   * High watermark for `apply` (gift-authority-tick-fanout ticket 13).
+   * High watermark for `apply`.
    * The `seq` is a monotonic per-user ledger counter minted server-side in
    * Redis (MSAB `domains/gift/ledger.lua-scripts.ts`) — durable across a
    * socket reconnect, so this is reset only on logout / user switch
@@ -49,18 +45,11 @@ export const useBalanceStore = defineStore('balance', () => {
    */
   const seq = ref(0)
 
-  // ========================================
-  // Getters
-  // ========================================
   const isSeeded = computed(() => coins.value !== null)
   const coinsNumber = computed(() => Number(coins.value ?? 0))
   const diamondsNumber = computed(() => Number(diamonds.value ?? 0))
   const wealthXpNumber = computed(() => Number(wealthXp.value ?? 0))
   const charmXpNumber = computed(() => Number(charmXp.value ?? 0))
-
-  // ========================================
-  // Setters
-  // ========================================
 
   /**
    * Unconditional snapshot (boot from persisted user, login, `/auth/user`
@@ -75,7 +64,7 @@ export const useBalanceStore = defineStore('balance', () => {
   }
 
   /**
-   * Sequence-guarded setter (gift-authority-tick-fanout ticket 13).
+   * Sequence-guarded setter.
    * A no-op when `seq` is not strictly newer than the last applied one — this
    * is what makes ack-then-push and push-then-ack converge on the same
    * number instead of the later-arriving (but possibly older) message

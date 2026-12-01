@@ -1,18 +1,10 @@
-// ========================================
-// CP Event Store
-// ========================================
 // State + setters ONLY. API calls live in composables/cp. No persistence.
-// ========================================
 
 import { defineStore } from 'pinia'
 import type { CpPairCard, CpProfileResponse, CpWeekMeta } from '~/types/cp'
 import { excludeExistingPairs } from '~/utils/cp'
 
 export const useCpStore = defineStore('cp', () => {
-  // ========================================
-  // State
-  // ========================================
-
   const podium = ref<CpPairCard[]>([])
   const rows = ref<CpPairCard[]>([])
   const nextOffset = ref<number | null>(null)
@@ -35,20 +27,11 @@ export const useCpStore = defineStore('cp', () => {
    */
   const roomBindingGiftSignal = ref(0)
 
-  // ========================================
-  // Computed
-  // ========================================
-
   const weekKey = computed(() => week.value?.week_key ?? null)
   const closesAt = computed(() => week.value?.closes_at ?? null)
   const serverTime = computed(() => week.value?.server_time ?? null)
   const isEmpty = computed(() => hasLoaded.value && podium.value.length === 0 && rows.value.length === 0)
 
-  // ========================================
-  // Setters
-  // ========================================
-
-  /** Replaces the whole list (cp/list): podium + first page + paging cursor + week. */
   function setList(top: CpPairCard[], page: CpPairCard[], next: number | null, meta: CpWeekMeta): void {
     podium.value = top
     rows.value = excludeExistingPairs([], page)
@@ -71,7 +54,6 @@ export const useCpStore = defineStore('cp', () => {
     hasLoaded.value = true
   }
 
-  /** Appends a later page, dropping pairs already shown. */
   function appendRows(page: CpPairCard[], next: number | null): void {
     rows.value = [...rows.value, ...excludeExistingPairs(rows.value, page)]
     nextOffset.value = next
