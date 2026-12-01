@@ -1,6 +1,3 @@
-/**
- * CP event — pure helpers (no Vue, no stores).
- */
 import type { CpPairCard, CpUserCard, CpWinnerCard } from '~/types/cp'
 import { ASSETS } from '~/constants/assets'
 import type { CpBootstrapConfig } from '~/types/user/bootstrap'
@@ -22,7 +19,6 @@ export function cpFrameId(user: Pick<CpUserCard, 'gender'>, config: FrameConfig)
   return isFemale(user.gender) ? config.frame_female : config.frame_male
 }
 
-/** Route of a user's CP profile page. */
 export function cpProfilePath(signature: string): string {
   return `/cp-event/${signature}-cp`
 }
@@ -32,7 +28,6 @@ export function splitCountdownHours(totalHours: number): { days: number; hours: 
   return { days: Math.floor(totalHours / CP_HOURS_PER_DAY), hours: totalHours % CP_HOURS_PER_DAY }
 }
 
-/** Two-digit zero pad for countdown boxes. */
 export function padTwo(value: number): string {
   return String(Math.max(0, value)).padStart(2, '0')
 }

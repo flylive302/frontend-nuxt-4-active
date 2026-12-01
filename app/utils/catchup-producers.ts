@@ -76,7 +76,7 @@ export type ConsumeProducerFn = (
 
 /**
  * Restore every speaker already producing when we joined — deduped, then
- * consumed with bounded concurrency (aws-app-affinity/04).
+ * consumed with bounded concurrency.
  *
  * Lives here rather than inline in `useRoomAudio` so the loop's mechanics —
  * dedup, ceiling, per-producer failure tolerance — are testable without

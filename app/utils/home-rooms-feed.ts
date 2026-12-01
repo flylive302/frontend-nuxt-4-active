@@ -40,7 +40,7 @@ export interface HomeRoomsPayload {
   liveOnly?: boolean
   res: RoomsResponse
   /**
-   * Epoch ms when this payload resolved (home-room-feed/15). Optional so an
+   * Epoch ms when this payload resolved. Optional so an
    * older cached payload without the tag reads as "age unknown" → refresh.
    */
   fetchedAt?: number
@@ -85,7 +85,7 @@ interface HomeRoomsListDeps {
   /** Transport for page 2 and beyond. */
   fetchRooms: (params: { page: number; country?: string; per_page?: number }) => Promise<RoomsResponse>
   /**
-   * True while an earlier 429 is still being honoured (home-room-feed/12). When set,
+   * True while an earlier 429 is still being honoured. When set,
    * page 2+ requests no-op with `RoomsRateLimitedError` instead of touching the
    * network — "block further rooms requests until it elapses."
    */
@@ -95,8 +95,6 @@ interface HomeRoomsListDeps {
 }
 
 /**
- * Builds the home grid's page fetcher.
- *
  * Both pages read their country from the payload on screen, never from the
  * chip the user just tapped:
  *
@@ -118,13 +116,13 @@ export function createHomeRoomsListFetcher(
       }
     }
 
-    // home-room-feed/12: a 429 blocks further requests until `Retry-After`
+    // a 429 blocks further requests until `Retry-After`
     // elapses — no-op rather than fire another request into the same limiter.
     if (deps.isRateLimited?.()) {
       throw new RoomsRateLimitedError()
     }
 
-    // home-room-feed/10: page size is sent explicitly so the offset arithmetic
+    // page size is sent explicitly so the offset arithmetic
     // is anchored to the frontend's constant, same as page 1's request.
     const params: { page: number; country?: string; per_page: number; live_only?: 1 } = {
       page,
@@ -142,9 +140,9 @@ export function createHomeRoomsListFetcher(
       const res = await deps.fetchRooms(params)
       return { data: res.data, meta: toScrollMeta(res.meta) }
     } catch (err) {
-      // home-room-feed/13: propagate rather than swallow, so `InfiniteScroll`'s
+      // propagate rather than swallow, so `InfiniteScroll`'s
       // existing `fetchError` branch fires instead of rendering a false "no
-      // results" page. home-room-feed/12: on a 429, also record the wait.
+      // results" page. on a 429, also record the wait.
       if (isTooManyRequestsError(err)) {
         deps.onRateLimited?.(getRetryAfterSeconds(err))
       }
@@ -215,7 +213,7 @@ export function isHomeFeedSettling(
 }
 
 /**
- * Whether the mount-time silent refresh should fire (home-room-feed/15).
+ * Whether the mount-time silent refresh should fire.
  *
  * Every home mount used to pay two identical `/api/rooms?page=1` requests:
  * the `useAsyncData` fetch (or its cached replay) plus an unconditional

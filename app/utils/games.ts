@@ -1,9 +1,3 @@
-/**
- * Games (JoyPlay and Fly) — pure layout, placement and URL decisions.
- *
- * No Vue, no stores: the composable and the components both read these, and the
- * tests exercise them directly.
- */
 import {
   GAME_ICON_BASE_PATH,
   GAME_ICON_EXTENSION,
@@ -19,8 +13,6 @@ import type {
 } from '~/types/room/games';
 
 /**
- * Which container a game's layout renders in.
- *
  * `full` is a full-viewport overlay. `half` and `tall` are bottom-sheet panels
  * that differ only in aspect ratio. An unrecognised layout (the server grew a
  * value this bundle predates) degrades to the `half` sheet — the shortest, safest

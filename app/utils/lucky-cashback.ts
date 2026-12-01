@@ -1,7 +1,3 @@
-// ========================================
-// Lucky cashback float helpers (pure)
-// ========================================
-
 import {
   LUCKY_CASHBACK_SVGA_BASE_URL,
   LUCKY_CASHBACK_SVGA_TIERS,
@@ -26,13 +22,11 @@ export function resolveCashbackTier(multiplier: number): number | null {
   return tier ?? LUCKY_CASHBACK_SVGA_TIERS[0]
 }
 
-/** Full .svga URL for a multiplier, or null when nothing should render. */
 export function resolveCashbackSvgaUrl(multiplier: number): string | null {
   const tier = resolveCashbackTier(multiplier)
   return tier === null ? null : `${LUCKY_CASHBACK_SVGA_BASE_URL}/${tier}.svga`
 }
 
-/** Display string for the multiplier placeholder, e.g. `×5` / `×2.5`. */
 export function formatCashbackMultiplier(multiplier: number): string {
   const rounded = Number.isInteger(multiplier) ? String(multiplier) : multiplier.toFixed(2).replace(/0+$/, '')
   return `×${rounded}`

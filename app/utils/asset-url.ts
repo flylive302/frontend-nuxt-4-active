@@ -1,6 +1,3 @@
-// ========================================
-// Asset URL Utilities
-// ========================================
 // Pure helpers shared by the asset pipeline (downloader, bootstrap queue,
 // SVGA read-through cache). Cache Storage + assetIndex key entries by the
 // normalized URL, so every reader/writer must normalize identically.

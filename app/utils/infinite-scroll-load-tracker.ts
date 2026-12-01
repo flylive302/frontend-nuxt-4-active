@@ -1,7 +1,7 @@
 /**
  * Tracks which page-load is "current" for the infinite-scroll component.
  *
- * Problem it solves (ticket 14): an aborted fetch's `finally` runs on a later
+ * Problem it solves: an aborted fetch's `finally` runs on a later
  * microtask, so a `reload()` fired mid-flight could either see a stale
  * `isLoading` guard or have the stale request's `finally` clear the loading
  * flag that belongs to the NEW request. Generations make staleness explicit:

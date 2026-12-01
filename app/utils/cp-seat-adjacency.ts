@@ -1,6 +1,4 @@
 /**
- * CP seat adjacency — pure util (no Vue, no DOM).
- *
  * A CP heart shows between two partners seated in neighbouring seats of the
  * SAME grid row. The grid is 5 columns up to SEAT_GRID_WIDE_THRESHOLD seats,
  * 6 columns above it. The room page derives its Tailwind grid class from

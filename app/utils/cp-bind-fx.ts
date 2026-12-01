@@ -20,7 +20,6 @@ export interface CpSeatedCouple {
   readonly rightUserId: number
 }
 
-/** The two partners as shown in the animation. */
 export interface CpBindFxUser {
   readonly name?: string | null
   readonly avatar?: string | null

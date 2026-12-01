@@ -1,6 +1,4 @@
 /**
- * Image Zoom Math (dm-messenger-v2/03)
- *
  * Pure, UI-agnostic arithmetic for the DM lightbox's pinch-zoom / double-tap
  * zoom / pan gestures. No DOM, no Vue — every function takes plain numbers
  * and returns plain numbers so it's trivially unit-testable and reusable
@@ -12,7 +10,6 @@ export const LIGHTBOX_MAX_SCALE = 4
 /** Scale a double-tap toggles to (from 1x), matching common gallery apps. */
 export const LIGHTBOX_DOUBLE_TAP_SCALE = 2.5
 
-/** Clamp a scale value into the allowed zoom range. */
 export function clampScale(scale: number, min = LIGHTBOX_MIN_SCALE, max = LIGHTBOX_MAX_SCALE): number {
   return Math.min(max, Math.max(min, scale))
 }
@@ -59,20 +56,14 @@ export function clampTranslate(translate: number, contentSize: number, viewportS
   return Math.min(maxOffset, Math.max(-maxOffset, translate))
 }
 
-/** Euclidean distance between two touch points — the pinch "spread". */
 export function touchDistance(a: Vec2, b: Vec2): number {
   return Math.hypot(a.x - b.x, a.y - b.y)
 }
 
-/** Midpoint between two touch points — the pinch focal point. */
 export function touchMidpoint(a: Vec2, b: Vec2): Vec2 {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
 }
 
-/**
- * Given the current scale, decide the next double-tap target: zoomed-in
- * images reset to 1x, resting images jump to LIGHTBOX_DOUBLE_TAP_SCALE.
- */
 export function nextDoubleTapScale(currentScale: number): number {
   return currentScale > LIGHTBOX_MIN_SCALE ? LIGHTBOX_MIN_SCALE : LIGHTBOX_DOUBLE_TAP_SCALE
 }

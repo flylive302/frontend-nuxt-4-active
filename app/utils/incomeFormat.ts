@@ -1,14 +1,8 @@
 /**
- * Income Formatting Utilities
- *
- * Pure formatting helpers for the run-centric income page (member-income-runs
- * epic). Diamonds and Gift coins are always shown as exact integers with
+ * Pure formatting helpers for the run-centric income page.
+ * Diamonds and Gift coins are always shown as exact integers with
  * thousands separators on the income screens — never abbreviated.
  */
-
-// ========================================
-// Constants
-// ========================================
 
 const EXACT_INTEGER_FORMATTER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
@@ -33,15 +27,7 @@ const MS_PER_DAY = 24 * MS_PER_HOUR
 /** A run with this much time or less left renders its countdown in the urgent colour. */
 export const RUN_URGENT_DAYS_LEFT = 3
 
-// ========================================
-// Types
-// ========================================
-
 export type IncomeStatusBadgeColor = (typeof STATUS_BADGE_COLORS)[number]
-
-// ========================================
-// Helpers
-// ========================================
 
 /**
  * Exact diamond figure with thousands separators, e.g. 1234567 -> "1,234,567".
@@ -67,10 +53,6 @@ export function formatRunDate(iso: string): string {
   return RUN_DATE_FORMATTER.format(new Date(iso))
 }
 
-/**
- * Run date range, e.g. "Sep 1 – Sep 11, 2026" when both dates fall in the
- * same UTC year, or "Dec 28, 2026 – Jan 7, 2027" when they don't.
- */
 export function formatRunRange(startIso: string, endIso: string): string {
   const start = new Date(startIso)
   const end = new Date(endIso)
@@ -117,11 +99,6 @@ export function isRunEndingSoon(endsAtIso: string, nowMs: number): boolean {
   return msLeft <= RUN_URGENT_DAYS_LEFT * MS_PER_DAY
 }
 
-/**
- * Maps a backend `status_color` (typed as a plain `string` in `income.ts`)
- * to a known NuxtUI badge color, falling back to `neutral` for anything
- * unrecognized.
- */
 export function toStatusBadgeColor(statusColor: string): IncomeStatusBadgeColor {
   return (STATUS_BADGE_COLORS as readonly string[]).includes(statusColor)
     ? (statusColor as IncomeStatusBadgeColor)

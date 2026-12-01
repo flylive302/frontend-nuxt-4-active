@@ -1,8 +1,4 @@
-// ========================================
-// Client Platform Resolver
-// ========================================
-//
-// CE-03 (observability-audio-quality/07): not one measured production number
+// not one measured production number
 // can be attributed to the Android client — the primary client — because no
 // Sentry event carries a platform dimension. Two other dimensions were
 // checked and ruled out first:
@@ -21,7 +17,6 @@
 // — so it stays with the caller (`sentry.client.config.ts`) and is passed in
 // here already resolved, the same split `evaluateOtaUpdate` uses in
 // `utils/ota-gate.ts` for its own impure inputs.
-// ========================================
 
 /**
  * The platform values a Sentry event may be tagged with.

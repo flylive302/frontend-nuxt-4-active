@@ -1,7 +1,7 @@
 /**
  * Resolve the MSAB WebSocket URL the client should connect to for a room.
  *
- * Laravel is the source of truth for a room's media endpoint (realtime-05):
+ * Laravel is the source of truth for a room's media endpoint:
  * in production we connect to the room's `hosting_url`, which Laravel always
  * resolves to a deployed region — there is no client-side region map and no
  * localhost / undeployed-region fallback path.
@@ -23,12 +23,9 @@ export function resolveMediaTransportUrl(
   return hostingUrl ?? undefined;
 }
 
-/** Which audio transport the local client should use for a Room (realtime-09). */
 export type MediaTransport = 'webrtc' | 'hls';
 
 /**
- * Decide the local client's audio transport (realtime-09).
- *
  * Interactive tier and every Speaker stay on WebRTC. A **passive Listener**
  * (not on a seat / not producing) in a **broadcast-mode** Room with a published
  * `hls_playback_url` plays the single CDN HLS stream instead of N WebRTC
@@ -51,7 +48,7 @@ export function selectMediaTransport(input: {
 }
 
 /**
- * The concrete side-effect plan for an HLS↔WebRTC handoff (realtime-10).
+ * The concrete side-effect plan for an HLS↔WebRTC handoff.
  *
  * `changed === false` → the client is already on the target tier; do nothing.
  * Otherwise `tier` is the tier to switch TO, `webrtcVolume` is the volume to
@@ -67,7 +64,7 @@ export interface TransportHandoffPlan {
 }
 
 /**
- * Pure reducer for the promotion/demotion handoff (realtime-10). Given the tier
+ * Pure reducer for the promotion/demotion handoff. Given the tier
  * the client is currently on, the tier it should be on, and the Listener's saved
  * WebRTC volume, decide the mute/restore plan.
  *

@@ -1,6 +1,4 @@
 /**
- * In-flight spend ledger (gift-cashback-latency 06).
- *
  * Tracks the coin cost of lucky taps that were emitted but whose ack has not
  * arrived yet, so the local affordability GATE can be net of them. Framework-
  * free on purpose: a plain Map, no Vue reactivity and no store — the next tap's
@@ -13,7 +11,6 @@ export interface InFlightLedger {
   reserve(id: string, cost: number): void;
   /** Drop `id`'s cost. A no-op for an unknown or already-released id. */
   release(id: string): void;
-  /** Sum of all reserved costs. */
   readonly total: number;
 }
 

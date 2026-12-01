@@ -1,13 +1,8 @@
 /**
- * Bounded-concurrency task runner.
- *
  * Runs `task` over `items` with at most `limit` calls in flight at any moment.
  * Sequential depth drops from `items.length` to `ceil(items.length / limit)`
  * while the burst stays bounded — unbounded parallelism trades a slow recovery
  * for one that can fail all at once.
- *
- * Nothing here touches Vue reactivity, stores, or the socket: it is a pure
- * scheduling primitive (`app/utils/` layer rules).
  *
  * ⛔ **`task` MUST NOT reject.** This runner deliberately has no per-item
  * `catch`, so a rejection propagates through `Promise.all` and abandons the

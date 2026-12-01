@@ -1,6 +1,4 @@
 /**
- * Device-class classifier — pure, so it can be unit-tested.
- *
  * The user base is predominantly low-end to mid-tier Android, and several open
  * questions ("is this correlated with weak hardware?") cannot be answered
  * without a coarse device tier on each record. Coarse is the point: three
@@ -23,8 +21,6 @@ export interface DeviceCapabilities {
 }
 
 /**
- * Classify a device from its reported capabilities.
- *
  * `deviceMemory` wins when present — RAM is the constraint that actually drives
  * WebView renderer kills, which is the fault this classification exists to
  * correlate against. Core count is the fallback for engines that omit it.
@@ -47,7 +43,6 @@ export function classifyDeviceClass(capabilities: DeviceCapabilities): DeviceCla
   return 'unknown';
 }
 
-/** Read this device's capabilities. Returns `{}` outside a browser. */
 export function readDeviceCapabilities(): DeviceCapabilities {
   if (typeof navigator === 'undefined') return {};
 

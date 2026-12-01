@@ -1,10 +1,4 @@
-// ========================================
-// Date Utilities
-// ========================================
-
 /**
- * Calculate age in years from a date of birth string.
- * 
  * @param dateOfBirth - Date string in 'YYYY-MM-DD' format (standard API format)
  * @returns Age in years, or null if invalid
  * 
@@ -32,7 +26,6 @@ export function getAge(dateOfBirth: string | null | undefined): number | null {
 
     let age = currentYear - birthYear
 
-    // Adjust if birthday hasn't occurred yet this year
     if (
       currentMonth < birthMonth ||
       (currentMonth === birthMonth && currentDay < birthDay)
@@ -47,8 +40,6 @@ export function getAge(dateOfBirth: string | null | undefined): number | null {
 }
 
 /**
- * Get age with suffix (e.g., "28 years" or "28y").
- * 
  * @param dateOfBirth - Date string in 'YYYY-MM-DD' format
  * @param short - Use short format ("28y" vs "28 years")
  * @returns Formatted age string, or empty string if invalid
@@ -68,9 +59,6 @@ export function getAgeFormatted(
 
 /**
  * Compact "ago" relative time for profile visitor rows.
- * - Same day  → "Just now", "5m ago", "3h ago"
- * - Yesterday → "Yesterday"
- * - Older     → "Jul 10" or "Jul 10, 2025"
  */
 export function formatVisitTime(dateString: string): string {
   const date = new Date(dateString)
@@ -136,8 +124,6 @@ export function formatRelativeTime(dateString: string): string {
 }
 
 /**
- * Format the remaining time of a room block as human-readable text.
- *
  * @param bannedUntil - ISO 8601 expiry, or null for a permanent block
  * @returns "Permanent", "Expired", or e.g. "2h 15m left" / "3d 4h left" / "5m left"
  */

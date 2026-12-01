@@ -8,7 +8,6 @@
 
 import { BACK_PRESS_COOLDOWN_MS, EXIT_CONFIRM_WINDOW_MS, EXIT_ROUTES } from '~/constants/navigation';
 
-/** What a single back press should do. Exactly one of these, never a combination. */
 export type BackAction =
   /** Swallow the press — it landed inside the post-press cooldown. */
   | 'ignore'
@@ -16,7 +15,6 @@ export type BackAction =
   | 'dismiss-registered'
   /** Close the top Reka dialog layer by dispatching Escape. */
   | 'dismiss-dialog'
-  /** Ordinary history back. */
   | 'navigate-back'
   /** No history behind us and we are not on an exit route — go home rather than quit. */
   | 'navigate-home'
@@ -30,13 +28,9 @@ export interface BackContext {
   readonly now: number;
   /** When the last non-ignored press was handled, or `null` if this is the first. */
   readonly lastHandledAt: number | null;
-  /** Whether the explicit registry holds at least one open overlay. */
   readonly hasRegisteredOverlay: boolean;
-  /** Whether at least one Reka dialog layer is open in the DOM. */
   readonly hasDialogLayer: boolean;
-  /** Whether the WebView has history to go back to. */
   readonly canGoBack: boolean;
-  /** Current route path, compared against `EXIT_ROUTES`. */
   readonly routePath: string;
   /** When `prompt-exit` last fired, or `null` if the prompt is not armed. */
   readonly exitPromptedAt: number | null;
@@ -48,8 +42,6 @@ export function isExitRoute(routePath: string): boolean {
 }
 
 /**
- * Resolves one back press to one action.
- *
  * The ladder is strictly ordered, and the order is the feature:
  *
  * 1. **Cooldown** — see `BACK_PRESS_COOLDOWN_MS`.

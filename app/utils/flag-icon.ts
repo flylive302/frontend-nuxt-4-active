@@ -26,7 +26,6 @@ const CODE_REMAP: Record<string, string> = { uk: 'gb' }
  */
 export const DEFAULT_FLAG_ICON = 'i-lucide-earth'
 
-/** Normalize a country code; returns null when it cannot name a flag. */
 export function normalizeCountryCode(code: string | null | undefined): string | null {
   const normalized = (code ?? '').toLowerCase().trim()
   if (!normalized || normalized === 'undefined' || normalized === 'null') return null
@@ -35,8 +34,6 @@ export function normalizeCountryCode(code: string | null | undefined): string | 
 }
 
 /**
- * Map a country code to its flag SVG URL; safe for null/undefined/blank codes.
- *
  * @returns The public path, or null when the caller should render
  *          {@link DEFAULT_FLAG_ICON} instead.
  */

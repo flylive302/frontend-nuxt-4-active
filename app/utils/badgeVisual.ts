@@ -1,8 +1,5 @@
 /**
- * Badge Visual Resolution
- *
- * Pure decision: does a badge render as an animated asset or a static image?
- * Animated iff `assetUrl` is a non-empty string. No Vue imports — unit-testable in isolation.
+ * No Vue imports — unit-testable in isolation.
  */
 
 export interface ResolvedBadgeAsset {

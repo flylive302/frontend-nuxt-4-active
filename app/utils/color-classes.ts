@@ -1,10 +1,8 @@
 /**
- * Literal Tailwind class lookups keyed by semantic colour.
- *
  * Tailwind v4 extracts class candidates from literal source text only. A
  * template literal like `text-${color}` produces no candidate, so the utility
  * is emitted only if some unrelated file happens to write it literally — and
- * disappears silently when that file changes (see `grid-cols-6`, 2026-09-12).
+ * disappears silently when that file changes (see `grid-cols-6`).
  *
  * Typed as `Record<Colors, string>` so adding a colour to `Colors` is a
  * typecheck failure here, not another missing style in production.
@@ -31,7 +29,6 @@ export const COLOR_BORDER_CLASS: Record<Colors, string> = {
   error: 'border-error',
 }
 
-/** 10% tinted surface, e.g. a highlighted row or amount pill. */
 export const COLOR_BG_10_CLASS: Record<Colors, string> = {
   primary: 'bg-primary/10',
   secondary: 'bg-secondary/10',
@@ -47,7 +44,7 @@ export type AccentColor = Extract<Colors, 'primary' | 'secondary' | 'tertiary'>
 
 /**
  * `from-X` + `to-X/10` pair for `SectionTitle`'s accent bar. Was built by
- * `replace('from-', 'to-') + '/10'` until 2026-09-15 — `to-primary/10` and
+ * `replace('from-', 'to-') + '/10'` — `to-primary/10` and
  * `to-secondary/10` were never in the production CSS.
  */
 export const ACCENT_GRADIENT_CLASS: Record<AccentColor, string> = {

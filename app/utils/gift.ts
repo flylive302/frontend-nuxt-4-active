@@ -1,7 +1,3 @@
-/**
- * Gift value helpers (pure functions — no Vue reactivity, no store imports).
- */
-
 import { CP_BINDING_SUBCATEGORY, CP_GIFT_CATEGORY } from '~/constants/cp-event';
 import { LUCKY_SPLIT_SHARE, GIFT_VALUE_FLOAT_EPSILON } from '~/constants/room';
 import { GIFT_SEND_ERROR, LUCKY_COMBO_PAUSING_REFUSAL_CODES } from '~/constants/gift';
@@ -19,7 +15,7 @@ export function isLuckyCategory(category: string | undefined | null): boolean {
 }
 
 /**
- * GATE (gift-cashback-latency 06): may the sender afford ONE more lucky tap,
+ * GATE: may the sender afford ONE more lucky tap,
  * counting the lucky taps already emitted but not yet acked?
  *
  * Under `ackBalance` the balance only drops when an ack/push lands, so the
@@ -99,9 +95,6 @@ export function batchItemTaps(totalQuantity: number, count: number): { quantity:
   return { quantity: totalQuantity, taps: 1 };
 }
 
-/**
- * True for the CP binding gift (category `cp-gift` + subcategory `binding`).
- */
 export function isBindingGift(gift: Pick<Gift, 'category' | 'subcategory'>): boolean {
   return gift.category === CP_GIFT_CATEGORY && gift.subcategory === CP_BINDING_SUBCATEGORY;
 }

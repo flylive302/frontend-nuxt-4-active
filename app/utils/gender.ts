@@ -1,7 +1,3 @@
-// ========================================
-// Gender Utilities
-// ========================================
-
 /**
  * Map of backend gender IDs to display labels.
  * 1: Male
@@ -20,15 +16,12 @@ export const GenderMap: Record<number, { label: string, icon: string, color: str
 }
 
 /**
- * Get the display label for a gender value.
- * Handles both numeric IDs (1, 2) and numeric strings ("1", "2").
- * 
  * @param gender - The gender ID or string
  * @returns The formatted label (e.g., "Male") or "Not Specified"
  */
 export function getGenderInfo(gender: number | string | null | undefined): { label: string, icon: string, color: string } {
   if (gender === null || gender === undefined || gender === '') {
-    return GenderMap[4] ?? { label: 'Not Specified', icon: 'i-lucide-transgender', color: 'neutral' } // Default to Not Specified
+    return GenderMap[4] ?? { label: 'Not Specified', icon: 'i-lucide-transgender', color: 'neutral' }
   }
 
   const id = typeof gender === 'string' ? parseInt(gender, 10) : gender

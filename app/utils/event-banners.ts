@@ -2,7 +2,7 @@ import { CACHE_TTL } from '~/constants/cache'
 import type { BannersApiResponse } from '~/types/banner'
 
 /**
- * The `useAsyncData('event-banners')` payload (home-page-runtime-audit/2).
+ * The `useAsyncData('event-banners')` payload.
  * Mirrors `HomeRoomsPayload`: the response plus the time it resolved, so the
  * mount-time freshness check can decide whether a silent refresh is worth it.
  */

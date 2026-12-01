@@ -1,14 +1,4 @@
-// ========================================
-// Level Utility Functions
-// ========================================
-// Pure helper functions for XP-to-level calculations.
-// No Vue reactivity, no store imports (per Architecture.md: utils/).
-
 import type { LevelConfig } from '~/types/user/bootstrap'
-
-// ========================================
-// Types
-// ========================================
 
 export interface LevelComputedStatus {
   current_level: number
@@ -25,14 +15,8 @@ export interface LevelComputedStatus {
   } | null
 }
 
-// ========================================
-// Functions
-// ========================================
-
 /**
- * Compute level status from XP and sorted level configs.
  * Expects `sortedConfigs` sorted ascending by `level`.
- * Returns computed level, progress, and next-level info.
  */
 export function computeLevelStatus(
   xp: string | number | null | undefined,
@@ -53,7 +37,6 @@ export function computeLevelStatus(
     }
   }
 
-  // Reverse scan — find highest level where user qualifies
   let matchedIndex = -1
   for (let i = sortedConfigs.length - 1; i >= 0; i--) {
     if (xpNum >= sortedConfigs[i]!.required_xp) {
@@ -62,7 +45,6 @@ export function computeLevelStatus(
     }
   }
 
-  // User hasn't reached first level
   if (matchedIndex === -1) {
     const first = sortedConfigs[0]!
     return {

@@ -1,8 +1,3 @@
-// ========================================
-// DM Thread View — pure derivation (dm-messenger-v2/07)
-// ========================================
-// Messenger-grade grouping/day-separator/last-seen derivation for the DM
-// thread view. Pure functions only — no Vue reactivity, no store imports.
 // Consumed by InboxThreadPanel (grouping/day separators) and
 // InboxThreadHeader (last-seen label) to keep both components INTENT-only.
 
@@ -20,10 +15,6 @@ function isSameCluster(a: ThreadMessage, b: ThreadMessage): boolean {
   return gapMs <= MESSAGE_GROUP_MAX_GAP_MS
 }
 
-/**
- * Whether `messages[index]` groups with its neighbor above/below into a
- * tight same-sender cluster, and where in that cluster it sits.
- */
 export function computeGroupPosition(messages: ThreadMessage[], index: number): MessageGroupPosition {
   const curr = messages[index]
   if (!curr) return 'single'
@@ -40,7 +31,6 @@ export function computeGroupPosition(messages: ThreadMessage[], index: number): 
   return 'single'
 }
 
-/** Whether a day separator should render above `messages[index]`. */
 export function shouldShowDaySeparator(messages: ThreadMessage[], index: number): boolean {
   if (index === 0) return true
   const prev = messages[index - 1]
@@ -49,7 +39,6 @@ export function shouldShowDaySeparator(messages: ThreadMessage[], index: number)
   return new Date(prev.sentAt).toDateString() !== new Date(curr.sentAt).toDateString()
 }
 
-/** "Today" / "Yesterday" / localized date label for a day-separator pill. */
 export function formatDaySeparatorLabel(dateStr: string, now: Date = new Date()): string {
   const d = new Date(dateStr)
   const yesterday = new Date(now)

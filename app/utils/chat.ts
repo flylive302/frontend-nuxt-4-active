@@ -1,8 +1,3 @@
-/**
- * Chat message filtering — pure predicate, no Vue/store dependencies.
- * Used by the room chat panel's All/Chat/Gifts filter tabs
- * (lucky-burst-draw ticket 10 follow-up).
- */
 import type { ChatMessageEvent } from '~/types/room/audio';
 import {
   CHAT_TAB_ALL,
@@ -15,8 +10,6 @@ import {
 } from '~/constants/room';
 
 /**
- * Filter a message list down to the given tab:
- * - `all`: every message, unfiltered.
  * - `chat`: only real user-typed messages (`CHAT_MESSAGE_TYPE_TEXT`).
  * - `gifts`: every non-text type — system/join, gift-sent, lucky-win, and any
  *   future announcement type (matches type !== text rather than an allowlist,
@@ -30,8 +23,6 @@ export function filterChatMessages(messages: ChatMessageEvent[], tab: ChatTab): 
 }
 
 /**
- * Pure decision: should this message render inside a chat bubble frame?
- *
  * Two independent grants, either of which is sufficient:
  * - An **equipped** bubble (`chatBubbleId` set). Ownership is already proven by the id being
  *   set on the user, so VIP is NOT required — a bubble awarded by an admin to a non-VIP user
@@ -48,11 +39,9 @@ export function shouldRenderChatBubble(
 }
 
 /**
- * Pure relative-time label for a chat timestamp: `now` / `Nm` / `Nh` / `Nd`.
- *
  * `now` is a parameter on purpose — reading `Date.now()` inside a Vue computed
- * gives it no reactive dependency, so the label freezes at first render
- * (room-child-render-cost ticket 01 step 3). Callers pass a ticking clock.
+ * gives it no reactive dependency, so the label freezes at first render.
+ * Callers pass a ticking clock.
  */
 export function formatChatAge(timestamp: number, now: number): string {
   const seconds = Math.max(0, Math.floor((now - timestamp) / 1000));
@@ -82,7 +71,7 @@ export function filterUnblockedMessages(
 
 /**
  * How many of the last `added` messages in `messages` are visible under the
- * active tab and block list (room-page-runtime-audit 02).
+ * active tab and block list.
  *
  * `addMessage()` pushes to the END (and splices the front at the cap), so the
  * newest `added` messages are always the array tail — even at the 500 cap.

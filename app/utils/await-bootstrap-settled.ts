@@ -1,6 +1,4 @@
 /**
- * Waits for the bootstrap store to settle (`complete` | `error`), bounded.
- *
  * Shared by the route-gate middlewares (pretty-id-enabled,
  * pretty-id-auction-enabled). A cold deep link runs middleware before
  * `/bootstrap` has answered, so the store still holds off defaults; reading a

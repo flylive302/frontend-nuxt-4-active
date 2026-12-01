@@ -1,7 +1,7 @@
 import type { InfiniteScrollItem } from '~/types/ui/infinite-scroll'
 
 /**
- * Drops incoming rows whose `id` is already in the list (home-room-feed/09).
+ * Drops incoming rows whose `id` is already in the list.
  *
  * The home feed's page 1 and page 2+ ride different transports with different
  * freshness — page 1 may come from a ~30s edge cache while page 2+ is always

@@ -1,6 +1,4 @@
 /**
- * Frame batching primitives.
- *
  * A gift burst delivers hundreds of socket events per second; writing
  * reactive state on every one re-renders the same components hundreds of
  * times per second. These helpers fold "N writes per second" into "one write

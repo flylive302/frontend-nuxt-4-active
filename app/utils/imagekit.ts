@@ -1,7 +1,3 @@
-// ========================================
-// ImageKit URL helpers (pure)
-// ========================================
-
 const IK_HOST = 'ik.imagekit.io'
 
 export interface ImageKitTransformOpts {
@@ -87,7 +83,7 @@ export function levelBadgeSrc(url: string | null | undefined, cssHeightPx: numbe
  * are no-ops for absolute CDN URLs (no `domains` config), so the `tr` param
  * here is what actually resizes.
  *
- * w=192 (boot-and-asset-delivery 05): derived from the drawer grid, the
+ * w=192: derived from the drawer grid, the
  * biggest of the small surfaces — `grid.vue`'s `grid-cols-4 gap-2 p-2!` plus
  * `gift-card.vue`'s own `p-1` puts the image box at ~76 CSS px at the 375px
  * baseline viewport (`nuxt.config.ts` `image.screens.sm`); 76 x DPR_FACTOR
@@ -115,7 +111,7 @@ export function giftStaticDisplaySrc(url: string | null | undefined): string {
 }
 
 /**
- * Prop/badge preview-modal thumbnail (boot-and-asset-delivery 05) — shared by
+ * Prop/badge preview-modal thumbnail — shared by
  * `common/prop-preview-modal.vue` and `vip/VipPropPreviewModal.vue`, both a
  * `max-w-60` (240 CSS px) centered preview box for a prop's `thumbnail_url`
  * or a VIP badge's `icon_url`. One variant for both call sites.
@@ -132,7 +128,6 @@ const AVATAR_DEFAULT_WIDTH = 256
  * common cluster (`pages/profile/index.vue`, ~250–320px CSS → ~2x DPR).
  */
 export const PROFILE_HEADER_AVATAR_WIDTH = 768
-/** Default avatar variant quality. */
 const AVATAR_DEFAULT_QUALITY = 75
 
 /**

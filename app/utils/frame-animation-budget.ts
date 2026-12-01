@@ -1,6 +1,4 @@
 /**
- * Frame Animation Budget (room-battery-perf/02)
- *
  * Pure decision module: given the current roster of occupied seats with an
  * EQUIPPED frame plus the active-speaker set, decide which seats may run a
  * live animated SVGA frame this tick. Everything else falls back to the
@@ -9,9 +7,9 @@
  * Rules:
  *  - Hard cap on concurrently animated frames, passed to every `compute()`
  *    call because it changes at runtime (device tier × user switch —
- *    `utils/frame-animation-tier.ts`, android-client-performance/16). A cap
+ *    `utils/frame-animation-tier.ts`). A cap
  *    of 0 admits nobody: every seat shows its cached still frame.
- *    android-client-performance/14: measured 2026-09-23 on Oppo A6x — 13 live
+ *    measured on Oppo A6x — 13 live
  *    SVGA canvases put the main thread at 96% busy; speakers keep priority.
  *  - Active speakers are admitted first (seat-index order among speakers).
  *  - Remaining slots: seats that were ALREADY animating keep their slot
@@ -26,7 +24,6 @@
 export interface EligibleFrameSeat {
   /** 0-based seat index. */
   seatIndex: number;
-  /** Whether this seat's occupant is currently an active speaker. */
   isSpeaker: boolean;
 }
 

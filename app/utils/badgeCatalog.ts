@@ -9,17 +9,13 @@ import type { Badge, BadgeStatus, CatalogBadgeEntry, UserBadge } from '~/types/p
  *   active_count across them, earnedAt = most recent. Backend now sends one UserBadge
  *   entry per badge, so in practice count/entries.length is 1 — the merge logic stays
  *   defensive for callers that pass multiple raw grant rows.
- * - status = 'active' if any merged entry is active, else 'expired'.
- * - expiresAt/daysRemaining = the soonest-expiring active entry, else null.
  * - Excludes any badge_id currently equipped (full removal, regardless of count).
- * - Sort order: earned badges by earnedAt DESC, then locked badges by id ASC.
  */
 export function assembleBadgeCatalog(
   catalog: Badge[],
   userBadges: UserBadge[],
   equippedBadgeIds: number[],
 ): CatalogBadgeEntry[] {
-  // Build union map seeded from catalog
   const map = new Map<number, { badge: Badge; entries: UserBadge[] }>()
   for (const badge of catalog) {
     map.set(badge.id, { badge, entries: [] })

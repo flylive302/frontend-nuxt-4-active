@@ -1,21 +1,8 @@
-// ========================================
-// Agency Formatting Utilities
-// ========================================
-
 import type { AgencyInvitationStatus, AgencyJoinRequestStatus } from '~/types/agency/agency'
-
-// ========================================
-// Types
-// ========================================
 
 type StatusColor = 'error' | 'info' | 'primary' | 'secondary' | 'success' | 'warning' | 'tertiary' | 'neutral'
 
-// ========================================
-// Date Formatting
-// ========================================
-
 /**
- * Formats a date string for agency displays.
  * @param dateString - ISO date string
  * @param options - Formatting options
  * @returns Formatted date string (e.g., "Dec 28" or "Dec 28, 2025 at 3:30 PM")
@@ -42,7 +29,6 @@ export function formatAgencyDate(
 }
 
 /**
- * Formats time remaining until expiry.
  * @param expiresAt - ISO date string of expiry time
  * @returns Human-readable expiry string (e.g., "2d 5h left" or "Expired")
  */
@@ -61,12 +47,7 @@ export function formatExpiryTime(expiresAt: string): string {
   return 'Expiring soon'
 }
 
-// ========================================
-// Status Color Mapping
-// ========================================
-
 /**
- * Maps invitation status to UI color.
  * @param status - Invitation status
  * @param isExpired - Whether the invitation has expired
  * @returns Color name for UBadge component
@@ -83,7 +64,6 @@ export function getInvitationStatusColor(status: AgencyInvitationStatus, isExpir
 }
 
 /**
- * Maps join request status to UI color.
  * @param status - Join request status
  * @returns Color name for UBadge component
  */

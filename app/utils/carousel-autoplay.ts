@@ -1,7 +1,5 @@
 /**
- * Pure decision for in-view autoplay pausing (home-page-runtime-audit/1).
- *
- * Rule (approved 2026-09-12, "1A"): leaving the viewport pauses whatever was
+ * Rule: leaving the viewport pauses whatever was
  * playing; re-entering resumes only what the pause itself stopped. A carousel
  * the user stopped by swiping (`stopOnInteraction`) stays stopped — scrolling
  * away and back never re-arms it.

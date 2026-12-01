@@ -1,6 +1,4 @@
 /**
- * Keyed single-flight (room-page-runtime-audit 01).
- *
  * Coalesces concurrent async starts of the SAME key into one run: the first
  * caller runs `run(key)`, every later caller with an equal key gets the same
  * in-flight promise back. A different key is NOT queued — it runs immediately
@@ -11,11 +9,9 @@
  * wires it in.
  */
 export interface KeyedSingleFlight<K> {
-  /** Run (or join) the in-flight run for `key`. */
   start: (key: K) => Promise<void>;
   /** Forget the in-flight run (e.g. on stop/teardown). Does not cancel it. */
   clear: () => void;
-  /** The key currently in flight, or null. */
   inFlightKey: () => K | null;
 }
 

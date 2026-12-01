@@ -1,10 +1,10 @@
 /**
- * Frame Animation Tier (android-client-performance/16, ADR 0039)
+ * Frame Animation Tier (ADR 0039)
  *
  * Pure decision module: how many seats may run a LIVE animated SVGA avatar
  * frame on this device, given the device tier and the user's switch.
  *
- * Measured 2026-09-23 on an Oppo A6x (SD685, 4 GB): five always-on SVGA seat
+ * Measured on an Oppo A6x (SD685, 4 GB): five always-on SVGA seat
  * loops alone kept the main thread ~89 % busy at ~5 fps. On phones reporting
  * ≤ 4 GB (or ≤ 6 cores when memory is unreadable, or nothing at all) every
  * seat frame therefore renders as its cached still by default; stronger
@@ -36,12 +36,10 @@ export type AnimatedAvatarFramesPreference = 'auto' | 'on' | 'off';
 export const ANIMATED_AVATAR_FRAMES_PREFERENCES: readonly AnimatedAvatarFramesPreference[] =
   ['auto', 'on', 'off'];
 
-/** Tier default: only `high` devices animate. */
 export function defaultFrameAnimationCap(deviceClass: DeviceClass): number {
   return deviceClass === 'high' ? FRAME_ANIMATION_BUDGET : 0;
 }
 
-/** Effective concurrent-animation cap after applying the user switch. */
 export function resolveFrameAnimationCap(
   preference: AnimatedAvatarFramesPreference,
   deviceClass: DeviceClass,

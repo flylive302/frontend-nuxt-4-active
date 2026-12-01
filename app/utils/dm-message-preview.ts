@@ -1,6 +1,3 @@
-// ========================================
-// DM Message Preview (dm-messenger-v2)
-// ========================================
 // Kind-aware one-line preview for thread lists — media/voice payloads are
 // JSON in `content`, so raw content must never be shown for them. Mirrors
 // the backend's DmMessage::getPreviewContent() so realtime bumps and REST

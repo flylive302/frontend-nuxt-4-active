@@ -1,6 +1,3 @@
-// ========================================
-// DM Structured Payload Resolution (dm-messenger-v2)
-// ========================================
 // Media and voice messages carry a structured payload. The server sends it in
 // its own `media` / `voice` key precisely so `content` can stay human-safe —
 // any client that doesn't understand `kind` renders `content` verbatim, and a
@@ -14,7 +11,6 @@
 import type { MediaContentPayload, ThreadMessage, VoiceContentPayload } from '~/types/inbox'
 
 /**
- * The image payload to render, or null when there is nothing renderable.
  * Unsent messages resolve to null so a retracted photo never exposes its URL.
  */
 export function resolveMediaPayload(message: ThreadMessage): MediaContentPayload | null {
@@ -31,7 +27,6 @@ export function resolveMediaPayload(message: ThreadMessage): MediaContentPayload
   )
 }
 
-/** The voice payload to render, or null when there is nothing playable. */
 export function resolveVoicePayload(message: ThreadMessage): VoiceContentPayload | null {
   if (message.kind !== 'voice' || message.unsent) return null
 
@@ -41,7 +36,6 @@ export function resolveVoicePayload(message: ThreadMessage): VoiceContentPayload
   )
 }
 
-/** Legacy fallback: decode a structured payload that arrived inside `content`. */
 function parseLegacyContentPayload<T>(content: string, isValid: (parsed: Partial<T>) => boolean): T | null {
   try {
     const parsed = JSON.parse(content) as Partial<T>
