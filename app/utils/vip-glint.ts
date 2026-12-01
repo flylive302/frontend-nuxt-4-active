@@ -1,15 +1,8 @@
-// ========================================
-// VIP glint helpers (pure)
-// ========================================
 // Colour maths for the VIP name glint: the backend `vip_levels.color` values
 // are picked freely in the admin panel and several are near-black, which is
 // invisible as a sweep over white text on the dark UI. `glintColour` keeps
 // each level's hue and raises its perceptual lightness (OKLCH L) and
 // saturation (chroma) to floors, staying inside sRGB.
-
-// ========================================
-// Types
-// ========================================
 
 type Rgb = readonly [number, number, number]
 
@@ -18,10 +11,6 @@ interface Oklch {
   c: number
   h: number
 }
-
-// ========================================
-// Constants
-// ========================================
 
 const HEX_RE = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i
 
@@ -34,9 +23,7 @@ const GREY_CHROMA = 0.02
 /** Float slack for the sRGB gamut test (OKLab round-trips are not exact). */
 const GAMUT_EPSILON = 1e-4
 
-// ========================================
 // sRGB <-> OKLCH (Björn Ottosson's OKLab matrices)
-// ========================================
 
 function parseHex(hex: string): Rgb | null {
   const match = HEX_RE.exec(hex.trim())
@@ -92,10 +79,6 @@ function oklchToLinearRgb({ l: L, c, h }: Oklch): Rgb {
 function inGamut(rgb: Rgb): boolean {
   return rgb.every(v => v >= -GAMUT_EPSILON && v <= 1 + GAMUT_EPSILON)
 }
-
-// ========================================
-// Public API
-// ========================================
 
 /**
  * Glint colour for a backend VIP colour: lightness raised to at least
