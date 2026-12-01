@@ -3,9 +3,7 @@
 // The defect this fixes: banner targets are free-text router paths typed in the
 // Filament panel. Content paths like `/recharge` navigate fine as plain links,
 // but `/room/:id` is NOT a route-driven page — `app/pages/room/[id].vue` renders
-// `roomStore.currentRoom`, which only `useRoomEntry` populates. A bare
-// `<NuxtLink to="/room/182">` therefore mounted an empty room page (blank
-// screen) and its guard immediately redirected home.
+// `roomStore.currentRoom`, which only `useRoomEntry` populates.
 //
 // Rehydration is deliberately NOT the fix: `useRoomRehydration` requires a fresh
 // `activeRoom` marker precisely so a cold link cannot auto-join a live audio

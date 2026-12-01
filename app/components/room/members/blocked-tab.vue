@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // Blocked users list + unblock. INTENT-only: state comes from the parent
-// (single shared useRoomBlocking() instance — its state is a local ref, not
-// store-backed, so ownership must stay with one caller); unblock is
-// delegated back up.
+// (single shared useRoomBlocking() instance — its state is a local ref, so
+// ownership must stay with one caller); unblock is delegated back up.
 
 import type { RoomBlock } from "~/types/room/room";
 

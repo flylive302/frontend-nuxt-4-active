@@ -62,9 +62,7 @@ export function useOAuthCallback() {
     })
 
     // REACT — register this device for push, mirroring useAuth's login/verifyEmail.
-    // This path was missing it, so social sign-in users never got an FCM token and
-    // could never receive a push, while email/password users could. Fire-and-forget:
-    // permission denial or a web build is a graceful no-op.
+    // Fire-and-forget: permission denial or a web build is a graceful no-op.
     usePushSubscription().register().catch(() => {})
 
     return {

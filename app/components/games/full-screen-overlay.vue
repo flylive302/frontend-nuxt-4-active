@@ -3,15 +3,13 @@
  * INTENT only: it draws the layer and reports `back` / `close`. What those do is
  * the parent's call.
  *
- * Why a Teleport and not the drawer: the stock drawer content is `fixed … mt-24
- * max-h-[96%]` and is transformed while it animates, so a `fixed inset-0` child
- * inside it is not viewport-fixed — it would be clipped to the sheet. This layer
- * lives on `<body>`, outside the room's stacking context and outside the drawer,
- * which is also why the drawer is closed while it is shown.
+ * Why a Teleport and not the drawer: the stock drawer content is transformed
+ * while it animates, so a `fixed inset-0` child inside it is not viewport-fixed.
+ * This layer lives on `<body>`, outside the room's stacking context and outside
+ * the drawer, which is also why the drawer is closed while it is shown.
  *
  * z-index 90: above the room root (z-50), the chat composer (z-60) and every
- * Nuxt UI drawer/modal (which set none), level with LevelUpModal, and BELOW the
- * toaster (z-100) so a toast is still readable over a running game.
+ * Nuxt UI drawer/modal, and BELOW the toaster (z-100).
  *
  * The room keeps running underneath — its audio is not touched — so this is a
  * cover, not a navigation.
@@ -43,10 +41,8 @@ const emit = defineEmits<{
 <template>
   <Teleport to="body">
     <!--
-      `pointer-events-auto`: a modal Reka layer (the drawer, just before this layer
-      takes over) sets `pointer-events: none` on <body> while it is mounted
-      (reka-ui/dist/DismissableLayer/DismissableLayer.js:82-83), and a raw Teleport
-      child inherits that. Without this the first taps could be dead.
+      `pointer-events-auto`: a modal Reka layer sets `pointer-events: none` on <body>
+      while it is mounted, and a raw Teleport child inherits that.
     -->
     <div
       v-if="open"

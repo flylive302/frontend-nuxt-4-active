@@ -1,9 +1,8 @@
 /**
- * `now` is epoch ms on the SERVER's clock (`Date.now() + clockOffsetMs`), so a
- * countdown is right even when the device clock is off. One shared interval
- * serves every consumer: it starts with the first mounted consumer and stops
- * with the last. It also repaints immediately when the offset changes (a fresh
- * snapshot or tab response).
+ * `now` is epoch ms on the SERVER's clock (`Date.now() + clockOffsetMs`). One
+ * shared interval serves every consumer: it starts with the first mounted
+ * consumer and stops with the last. It also repaints immediately when the
+ * offset changes (a fresh snapshot or tab response).
  *
  * For component setup only. Action code that needs the current time should use
  * `Date.now() + store.clockOffsetMs` directly: calling this outside a

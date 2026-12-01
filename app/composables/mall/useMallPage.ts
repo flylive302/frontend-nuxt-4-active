@@ -36,10 +36,9 @@ export function useMallPage() {
    * Types and catalog used to be fetched in series (await fetchTypes() → set
    * first type → await fetchCatalog()), doubling the round-trip before any
    * content painted. The backend's /props/types always returns every
-   * PropType (PropCatalogService::getTypeCounts maps PropType::cases(),
-   * count 0 when a type has no props), and `orderedTypes` just re-orders
-   * that full set by the static PROP_TYPE_ORDER — so orderedTypes[0] is
-   * deterministically PROP_TYPE_ORDER[0] without waiting on the network.
+   * PropType, and `orderedTypes` just re-orders that full set by the static
+   * PROP_TYPE_ORDER — so orderedTypes[0] is deterministically PROP_TYPE_ORDER[0]
+   * without waiting on the network.
    * We predict it, apply it as the filter up front, and fire both requests
    * together. fetchTypes/fetchCatalog each swallow their own errors
    * internally, so one failing never blanks the other's rendered section.

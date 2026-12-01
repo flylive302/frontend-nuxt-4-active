@@ -78,10 +78,8 @@ export function useNativeSocialAuth() {
   }
 
   /**
-   * Cold start: an aggressive-OEM device can kill the backgrounded app mid-flow;
-   * the deep link then relaunches it cold and only `getLaunchUrl()` carries the
-   * callback — `appUrlOpen` never fires. Both paths route through `handleUrl`
-   * behind the idempotency guard.
+   * Cold start: only `getLaunchUrl()` carries the callback — `appUrlOpen` never
+   * fires. Both paths route through `handleUrl` behind the idempotency guard.
    *
    * Idempotent: registers exactly once even if called from multiple plugins.
    */

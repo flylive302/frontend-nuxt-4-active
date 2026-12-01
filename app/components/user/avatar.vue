@@ -171,9 +171,7 @@ const frameTextElements = computed<
 /**
  * Identity of the currently-resolved text, used to force a SvgaPlayer remount.
  *
- * `useSvgaPlayer` reads `dynamicElements` once when the player loads and only
- * watches `name`/`loop`/`autoplay` — so canvases that appear later (the prop
- * index resolves asynchronously, or the seat swaps user) would never reach it.
+ * `useSvgaPlayer` reads `dynamicElements` once when the player loads.
  * Re-keying rebuilds the player with the current canvases.
  *
  * Empty for the overwhelming majority of frames, which declare no text, so the

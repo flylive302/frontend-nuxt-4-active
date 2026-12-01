@@ -4,10 +4,8 @@
 // INTENT layer: shows the connectivity state and offers a manual retry.
 //
 // ⛔ NON-BLOCKING BY DESIGN. This must never become a full-screen takeover, an
-// overlay that swallows pointer events, or a redirect. FlyLive is a live audio
-// app: a user in a room who loses signal for four seconds keeps their room, and
-// the socket reconnect path in `useRoomLifecycle` heals it. The banner only
-// tells them why things stalled.
+// overlay that swallows pointer events, or a redirect. The banner only tells
+// them why things stalled.
 //
 // Pinned to the TOP: the bottom edge already carries the minimized room player,
 // the download progress bar and the storage banner.

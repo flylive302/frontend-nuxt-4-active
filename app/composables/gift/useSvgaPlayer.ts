@@ -30,10 +30,9 @@ export interface UseSvgaPlayerOptions {
    */
   dynamicElementFactories?: Record<string, (width: number, height: number) => HTMLCanvasElement | null>;
   /**
-   * Participate in the global motion-pause registry.
-   * Default true. Set false for one-shot players whose `complete` event gates
-   * downstream flow (e.g. the gift playback queue) — freezing those mid-play
-   * would stall the queue rather than save meaningful work.
+   * Participate in the global motion-pause registry. Default true. Set false for
+   * one-shot players whose `complete` event gates downstream flow (e.g. the gift
+   * playback queue).
    */
   motionPause?: boolean;
 }

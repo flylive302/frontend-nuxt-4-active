@@ -33,9 +33,7 @@ export type RestoreMode = 'auto' | 'manual'
 /**
  * `StoreTransaction` → one `restore` request item. Store-specific: the
  * backend's `RestoreStorePurchasesRequest` requires `transaction_id` for
- * apple but `purchase_token` for google — sending `transaction_id` for an
- * Android transaction fails validation even though `tx.id` holds the right
- * value (it's the purchase token there too, see `toStoreTransaction`).
+ * apple but `purchase_token` for google.
  */
 function toRestoreItem(tx: StoreTransaction, iapStore: IapStore): IapRestoreItem {
   if (iapStore === 'google') {

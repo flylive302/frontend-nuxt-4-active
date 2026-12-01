@@ -3,10 +3,7 @@
 <!--
   Deliberately NOT its own clipped/rounded frame: the box-shadow ring and its
   scale-up breathe past the ring's own box, so any `overflow-hidden` ancestor
-  (list-card thumbnails, modal preview containers) clips the pulse. Callers provide their own frame
-  (aspect-square + background) exactly like PropAssetView does for every
-  other prop type; this component only centers a ring sized relative to its
-  parent, with room left for the pulse to breathe.
+  clips the pulse. Callers provide their own frame (aspect-square + background).
 -->
 <script setup lang="ts">
 defineOptions({ name: 'MiceWaveRing' })

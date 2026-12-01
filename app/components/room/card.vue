@@ -55,10 +55,8 @@ const roomLogoSrc = computed(() =>
 
 /**
  * Owner avatars are NOT all ImageKit URLs — `users.avatar` may hold a Google
- * OAuth URL (`lh3.googleusercontent.com/...`) that never touched our CDN, which
- * `withImageKitTransform` correctly passes through untouched. Google expires
- * those when the account photo changes, and the dead ones 400, so a card would
- * paint a broken-image icon.
+ * OAuth URL. Google expires those when the account photo changes, and the dead
+ * ones 400, so a card would paint a broken-image icon.
  *
  * The room logo this chip used to show was always an ImageKit URL and could not
  * fail this way, so the fallback is new with the switch to owner avatars.
@@ -76,9 +74,8 @@ watch(() => props.room.owner?.avatar, () => { hasOwnerAvatarError.value = false 
  * the payload the grid was fetching anyway.
  *
  * ⚠️ `owner` on a LIST room is a trimmed snippet, and the list response is
- * edge-cached (`s-maxage=15, stale-while-revalidate=60`) — responses predating
- * the backend field keep serving for ~75s after a deploy. The placeholder
- * fallback is what covers that window, so do not drop it.
+ * edge-cached — responses predating the backend field keep serving for ~75s
+ * after a deploy. The placeholder fallback is what covers that window, so do not drop it.
  */
 const ownerAvatarSrc = computed(() => {
   if (hasOwnerAvatarError.value) return avatarImageSrc(ASSETS.AVATAR_PLACEHOLDER)

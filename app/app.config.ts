@@ -28,8 +28,7 @@ export default defineAppConfig({
         },
         drawer: {
             // Safe-area padding lives on `content` (not `container`): drawers that
-            // override the #content slot bypass the container div entirely, so
-            // classes there silently vanish. `content` classes always apply.
+            // override the #content slot bypass the container div entirely.
             slots: {
                 content: 'bg-neutral-950'
             },
@@ -84,8 +83,7 @@ export default defineAppConfig({
         },
         table: {
             // Nuxt UI's sticky thead/tfoot default to `bg-default/75 backdrop-blur`.
-            // backdrop-filter is banned app-wide (GPU-bound
-            // ANRs on low-end Android WebViews) — tailwind-merge drops the theme's
+            // backdrop-filter is banned app-wide — tailwind-merge drops the theme's
             // blur and alpha in favour of these.
             variants: {
                 sticky: {

@@ -116,10 +116,9 @@ function onCloseSurface(): void {
 }
 
 // The full-screen layer is a raw Teleport, not a Reka layer, so the Android back
-// button's Escape dispatch cannot see it and would navigate away from the room
-// with the game still up. Register it, and route back to the PICKER (one step up),
-// not to closing the whole surface. The picker and the sheets are Reka layers and
-// keep working through Escape.
+// button's Escape dispatch cannot see it. Register it, and route back to the PICKER
+// (one step up), not to closing the whole surface. The picker and the sheets are
+// Reka layers and keep working through Escape.
 useBackDismiss(isOverlayOpen, onBackToPicker);
 </script>
 
@@ -133,11 +132,7 @@ useBackDismiss(isOverlayOpen, onBackToPicker);
     the overlay outside the panel. Neither depends on the vendor.
 
     ⛔ JoyPlay's own in-game ✕ is NOT a way out and must not be treated as one.
-    Their build only posts `newTppClose` to the parent frame for partners
-    hardcoded in an if/else chain; we fall through to a native WebView bridge that
-    does not exist in a browser, so the tap is a silent no-op. We therefore stopped
-    asking for that button (`showMiniExitBtn=0` in GameLaunchService::buildUrl) and
-    their code hides it on its own. Root cause and the exact source lines are in
+    Root cause and the exact source lines are in
     docs/reference/joyplay/joyplay-integration-design.md.
 
     The `full` layout is the exception to "stock": it does not render in this

@@ -40,10 +40,7 @@ function scrollToRow(index: number): void {
 defineExpose({ scrollToRow });
 
 // DynamicScroller absolutely-positions each row (transform: translateY), so
-// a `position: sticky` element *inside* a row only sticks within that row's
-// own box — it scrolls away with it. Real sticky-to-viewport behavior needs
-// a floating label rendered outside the virtualized rows, kept in sync with
-// whichever header row is at/above the current scroll position.
+// a `position: sticky` element *inside* a row only sticks within that row's own box.
 const stickyCategory = ref<string | null>(null);
 
 function handleScrollerUpdate(startIndex: number): void {
