@@ -1,38 +1,17 @@
-// ========================================
-// Prop Types
-// ========================================
-
-// ========================================
-// Enums
-// ========================================
-
-/**
- * Prop type categories.
- */
 export type PropType = 'frame' | 'signature' | 'room_theme' | 'chat_bubble' | 'entry_animation' | 'data_card' | 'mice_wave' | 'slides'
 
-/**
- * Prop status for user-owned props.
- */
 export type PropStatus = 'active' | 'expired'
 
-/**
- * Source of how user obtained the prop.
- */
 export type PropSourceType = 'purchase' | 'gift' | 'reward' | 'system'
 
 /**
  * Where a prop comes from. Only `mall` props are sold in the mall; `pretty_id`
  * rows are claimed numbers; `original_signature` is the user's own original
- * Signature, kept as a permanent prop (pretty-id 06); `rare_id` is a temporary
+ * Signature, kept as a permanent prop; `rare_id` is a temporary
  * Signature (always has `expires_at`, 1-8 characters (A–Z, 0–9), leading zeros significant —
  * keep `signature_value` a string) won in a Pretty ID event (step 2).
  */
 export type PropOrigin = 'mall' | 'pretty_id' | 'original_signature' | 'rare_id'
-
-// ========================================
-// Catalog Types
-// ========================================
 
 /**
  * Prop type category with count.
@@ -65,10 +44,6 @@ export interface Prop {
   metadata: Record<string, unknown> | null
 }
 
-// ========================================
-// User Prop Types
-// ========================================
-
 /**
  * User's owned prop (GET /api/v1/user/props).
  */
@@ -100,9 +75,6 @@ export interface EquippedProp {
   asset_url: string
 }
 
-/**
- * Map of equipped props by type.
- */
 export interface EquippedPropsMap {
   frame: EquippedProp | null
   signature: EquippedProp | null
@@ -114,13 +86,6 @@ export interface EquippedPropsMap {
   slides: EquippedProp | null
 }
 
-// ========================================
-// API Request/Response Types
-// ========================================
-
-/**
- * Cursor-based pagination metadata.
- */
 export interface PropPagination {
   next_cursor: string | null
   prev_cursor: string | null
@@ -128,18 +93,12 @@ export interface PropPagination {
   per_page: number
 }
 
-/**
- * Parameters for fetching catalog props.
- */
 export interface GetPropsParams {
   type?: PropType
   per_page?: number
   cursor?: string
 }
 
-/**
- * Parameters for fetching user props.
- */
 export interface GetUserPropsParams {
   type?: PropType
   status?: PropStatus | 'all'
@@ -147,9 +106,6 @@ export interface GetUserPropsParams {
   cursor?: string
 }
 
-/**
- * API response for props catalog.
- */
 export interface PropListResponse {
   status: 'success'
   message: string
@@ -159,9 +115,6 @@ export interface PropListResponse {
   }
 }
 
-/**
- * API response for prop types.
- */
 export interface PropTypesResponse {
   status: 'success'
   message: string
@@ -170,9 +123,6 @@ export interface PropTypesResponse {
   }
 }
 
-/**
- * API response for single prop.
- */
 export interface PropShowResponse {
   status: 'success'
   message: string
@@ -181,9 +131,6 @@ export interface PropShowResponse {
   }
 }
 
-/**
- * API response for user props.
- */
 export interface UserPropsResponse {
   status: 'success'
   message: string
@@ -193,9 +140,6 @@ export interface UserPropsResponse {
   }
 }
 
-/**
- * API response for equipped props.
- */
 export interface EquippedPropsResponse {
   status: 'success'
   message: string
@@ -204,9 +148,6 @@ export interface EquippedPropsResponse {
   }
 }
 
-/**
- * API response for purchase.
- */
 export interface PropPurchaseResponse {
   status: 'success'
   message: string
@@ -220,9 +161,6 @@ export interface PropPurchaseResponse {
   }
 }
 
-/**
- * API response for equip.
- */
 export interface PropEquipResponse {
   status: 'success'
   message: string
@@ -234,9 +172,6 @@ export interface PropEquipResponse {
   }
 }
 
-/**
- * API response for unequip.
- */
 export interface PropUnequipResponse {
   status: 'success'
   message: string
@@ -254,13 +189,6 @@ export interface PropUnequipResponse {
   }
 }
 
-// ========================================
-// Store State Types
-// ========================================
-
-/**
- * Catalog pagination state.
- */
 export interface CatalogState {
   items: Prop[]
   loading: boolean
@@ -269,9 +197,6 @@ export interface CatalogState {
   cursor: string | null
 }
 
-/**
- * User props pagination state.
- */
 export interface UserPropsState {
   items: UserProp[]
   loading: boolean

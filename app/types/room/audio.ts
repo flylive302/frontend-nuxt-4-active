@@ -6,16 +6,11 @@ import type { RoomVideoJoinAckFields } from './video';
 import type { SlidePlayPayload } from '../slide';
 import type { LuckyRoomResultPayload } from '../lucky';
 
-// Re-export mediasoup types for convenience
 export type RtpCapabilities = mediasoupTypes.RtpCapabilities;
 export type RtpParameters = mediasoupTypes.RtpParameters;
 export type DtlsParameters = mediasoupTypes.DtlsParameters;
 export type IceParameters = mediasoupTypes.IceParameters;
 export type IceCandidate = mediasoupTypes.IceCandidate;
-
-// ============================================
-// SOCKET CONNECTION
-// ============================================
 
 export interface SocketAuthPayload {
   token: string;
@@ -26,12 +21,7 @@ export interface SocketErrorEvent {
   errors?: Record<string, string[]>;
 }
 
-/** Typed Socket interface for audio server communication */
 export type AudioSocket = Socket;
-
-// ============================================
-// ROOM EVENTS
-// ============================================
 
 export interface JoinRoomPayload {
   roomId: string;
@@ -49,16 +39,16 @@ export interface JoinRoomResponse {
   musicPlayer?: MusicPlayerJoinState | null;
   /** App-scope slides still inside their replay window — shown to this late joiner. */
   activeAppSlides?: SlidePlayPayload[];
-  /** lucky-number/01: MSAB feature flag — hides the start button when false/absent. */
+  /** MSAB feature flag — hides the start button when false/absent. */
   luckyNumberEnabled?: boolean;
-  /** lucky-number/03: live round snapshot for late join/reconnect. Non-null only while a round is live. */
+  /** live round snapshot for late join/reconnect. Non-null only while a round is live. */
   luckyNumber?: LuckyNumberSnapshot | null;
-  /** room-video-player: flag echo, live Snapshot and the MSAB clock (see `RoomVideoJoinAckFields`). */
+  /** flag echo, live Snapshot and the MSAB clock (see `RoomVideoJoinAckFields`). */
   videoPlayerEnabled?: RoomVideoJoinAckFields['videoPlayerEnabled'];
   videoPlayer?: RoomVideoJoinAckFields['videoPlayer'];
   serverNow?: RoomVideoJoinAckFields['serverNow'];
   error?: string;
-  /** Present when `error === 'room_blocked'` (ADR 0017 / room-blocks 03). */
+  /** Present when `error === 'room_blocked'` (ADR 0017). */
   permanent?: boolean;
   /** Seconds remaining on the block, or null when `permanent` is true. */
   remaining_seconds?: number | null;
@@ -84,9 +74,9 @@ export interface RoomClosedEvent {
 }
 
 /**
- * room:mode — MSAB flipped the Room's audio-delivery tier (realtime-08/09).
+ * room:mode — MSAB flipped the Room's audio-delivery tier.
  * On a flip the client records the new mode AND the broadcast HLS playback URL,
- * so Listeners already in the Room switch transport immediately (realtime-09).
+ * so Listeners already in the Room switch transport immediately.
  */
 export interface RoomModeChangedEvent {
   roomId: string;
@@ -98,10 +88,6 @@ export interface RoomModeChangedEvent {
   timestamp: number;
 }
 
-// ============================================
-// UNIFIED MEDIA RESPONSE
-// ============================================
-
 /**
  * Unified response wrapper for all media socket events.
  * All media event callbacks return this shape with the actual data nested inside `data`.
@@ -111,10 +97,6 @@ export interface MediaResponse<T = Record<string, unknown>> {
   error?: string;
   data?: T;
 }
-
-// ============================================
-// TRANSPORT EVENTS
-// ============================================
 
 export interface TransportCreatePayload {
   type: 'producer' | 'consumer';
@@ -141,10 +123,6 @@ export interface TransportConnectResponse {
   success?: boolean;
   error?: string;
 }
-
-// ============================================
-// AUDIO EVENTS
-// ============================================
 
 /** Producer purpose tag. Missing/undefined on the wire is treated as `'mic'` (compat). */
 export type ProducerSource = 'mic' | 'music';
@@ -218,10 +196,6 @@ export interface SelfMuteResponse {
   error?: string;
 }
 
-// ============================================
-// SEAT MANAGEMENT EVENTS
-// ============================================
-
 export interface SeatTakePayload {
   roomId: string;
   seatIndex: number;
@@ -274,11 +248,11 @@ export interface SeatClearedEvent {
   seatIndex: number;
   userId?: number;
   /**
-   * "grace" = MSAB's delayed retention-sweep release (realtime-22), NOT an
+   * "grace" = MSAB's delayed retention-sweep release, NOT an
    * explicit leave/kick. Only grace clears may be swallowed by the
-   * self-retake guard (F-24).
+   * self-retake guard.
    *
-   * "shrink" = room-seat-caps/02 shrink eviction. The evicted user also
+   * "shrink" = shrink eviction. The evicted user also
    * receives a targeted `seat:evicted` with the dedicated toast/teardown, so
    * the generic own-seat "Removed from seat" handling here must yield to it
    * instead of double-firing.
@@ -291,7 +265,7 @@ export interface SeatClearedEvent {
 }
 
 /**
- * Targeted `seat:evicted` (room-seat-caps/02) — sent ONLY to the displaced
+ * Targeted `seat:evicted` — sent ONLY to the displaced
  * user's own room-scoped sockets when a live shrink removes their seat.
  * The room-wide `seat:cleared` (reason: "shrink") already reached everyone
  * else; this event exists purely to drive this user's dedicated toast.
@@ -314,27 +288,27 @@ export interface SeatReactionEvent {
   code: string;
 }
 
-/** lucky-number/03: `room:join` ack snapshot of a live round, for late join/reconnect. userIds are strings (Redis hash keys). */
+/** `room:join` ack snapshot of a live round, for late join/reconnect. userIds are strings (Redis hash keys). */
 export interface LuckyNumberSnapshot {
   roundId: string;
   endsAt: number;
   pickedUserIds: string[];
 }
 
-/** Broadcast for `luckyNumber:started` (lucky-number/01) — includes the sender. */
+/** Broadcast for `luckyNumber:started` — includes the sender. */
 export interface LuckyNumberStartedEvent {
   roundId: string;
   /** Server epoch ms — the countdown derives from this, never from a local timer. */
   endsAt: number;
 }
 
-/** Broadcast for `luckyNumber:picked` (lucky-number/02) — who locked in a pick, never the number. */
+/** Broadcast for `luckyNumber:picked` — who locked in a pick, never the number. */
 export interface LuckyNumberPickedEvent {
   roundId: string;
   userId: number;
 }
 
-/** Broadcast for `luckyNumber:result` (lucky-number/01) — fired by the MSAB round timer. */
+/** Broadcast for `luckyNumber:result` — fired by the MSAB round timer. */
 export interface LuckyNumberResultEvent {
   roundId: string;
   drawn: number;
@@ -358,9 +332,7 @@ export interface SeatInviteReceivedEvent {
   targetUserId: number;
 }
 
-// ============================================
 // CHAT EVENTS (Ephemeral - no persistence)
-// ============================================
 
 export interface ChatMessagePayload {
   roomId: string;
@@ -388,10 +360,6 @@ export interface ChatMessageEvent {
     coinsWon: number;
   };
 }
-
-// ============================================
-// GIFT EVENTS
-// ============================================
 
 /**
  * Payload emitted for `gift:send`. One burst emit covers every recipient of a
@@ -442,7 +410,6 @@ export interface GiftSendAck {
    */
   transaction_id?: string;
 
-  // ── ackBalance-only fields (ticket 12/13) ──────────────────────────────
   // Present only when `server:capabilities.ackBalance` is true. Absent on
   // legacy MSAB instances — every field below is optional so the existing
   // `success` / `acceptedRecipientIds` / `error` / `transaction_id` shape
@@ -487,8 +454,8 @@ export interface GiftReceivedEvent {
 }
 
 /**
- * One merged tap-set inside a `gift:batch` tick (gift-authority-tick-fanout
- * ticket 14). Same sender + gift + recipient set collapse into one item;
+ * One merged tap-set inside a `gift:batch` tick.
+ * Same sender + gift + recipient set collapse into one item;
  * `count` is how many taps were merged; `quantity` is the merged TOTAL —
  * MSAB's `roomTicker.enqueueGift` sums each tap's quantity into it. Split it
  * back to per-tap with `batchItemTaps` before multiplying by taps.
@@ -534,13 +501,9 @@ export interface GiftPrepareEvent {
   recipientId: number;
 }
 
-// ============================================
-// ROOM STATE TYPES
-// ============================================
-
 /**
  * Participant in a room — identity only.
- * Seat/speaker state is derived from the seats store (Issue 05 will re-introduce those fields).
+ * Seat/speaker state is derived from the seats store.
  */
 export interface RoomParticipant extends MinimalUser {
   /**
@@ -550,9 +513,6 @@ export interface RoomParticipant extends MinimalUser {
   room_role?: 'owner' | 'admin' | 'member' | null;
 }
 
-/**
- * State of audio connection
- */
 export interface AudioState {
   isConnected: boolean;
   isProducing: boolean;
@@ -603,10 +563,6 @@ export function userToParticipant(user: MinimalUser, overrides?: Partial<RoomPar
     ...overrides,
   };
 }
-
-// ============================================
-// CONSTANTS
-// ============================================
 
 export const TOTAL_SEATS = 15;
 export const RATE_LIMIT_MESSAGES_PER_MINUTE = 60;

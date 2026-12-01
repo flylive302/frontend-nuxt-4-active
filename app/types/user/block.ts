@@ -1,7 +1,4 @@
-// ========================================
-// Block state (account-bans 03)
-// ========================================
-// The app-side shape of PRD §4's "you are blocked" reply. The backend sends
+// The app-side shape of "you are blocked" reply. The backend sends
 // HTTP 401 with `meta.error_code` ∈ BLOCK_ERROR_CODES, `meta.reason` (account
 // only; always null for IP / device) and `meta.blocked_until` (ISO 8601, null =
 // permanent). Persisted in the auth store so /blocked survives a kill + relaunch.

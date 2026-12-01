@@ -1,6 +1,3 @@
-// ========================================
-// Event Banners — types
-// ========================================
 // Backend-driven event banner carousel (replaces the hardcoded
 // EVENT_BANNERS constant). See app/composables/events/useEventBanners.ts.
 

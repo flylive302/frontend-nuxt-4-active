@@ -1,15 +1,7 @@
-// ========================================
-// Bootstrap Response Types
-// ========================================
-
 import type { Gift } from '../gift/gift'
 import type { EntrySlideConfig } from '~/types/slide'
 import type {Badge, EquippedBadge} from "~/types/progression/badge";
 import type { PrettyIdTier } from '~/types/pretty-id'
-
-// ========================================
-// User Types
-// ========================================
 
 /**
  * Minimal user for nested references (room owner, members, etc.)
@@ -67,7 +59,6 @@ export interface FollowListUser extends MinimalUser {
  * Returned by: GET /bootstrap, POST /auth/login, POST /auth/register, GET /auth/user
  */
 export interface BootstrapUser {
-  // Identity
   id: number
   name: string
   signature: string
@@ -84,31 +75,25 @@ export interface BootstrapUser {
   mice_wave_id: number | null
   slides_id: number | null
 
-  // Contact & Location
   phone: string | null          // E.164 format
   country: string | null        // ISO 2-letter code
   email: string | null
 
-  // Demographics
   gender: number | string | null   // backend casts to integer (1–4); legacy payloads may send 'male'|'female'
   date_of_birth: string | null  // YYYY-MM-DD
 
-  // Economy
   coins: string                 // Integer as string
   diamonds: string              // Integer as string
   wealth_xp: string             // Integer as string
   charm_xp: string              // Integer as string
 
-  // VIP
   vip_level_id: number | null   // FK to vip_levels table
   vip_level: number             // 0 = no VIP, 1-8 = VIP level // No need
   vip_expires_at: string | null // ISO 8601 // NO need
 
-  // Consent
   terms_accepted_at: string | null          // ISO 8601
   privacy_policy_accepted_at: string | null // ISO 8601
 
-  // Profile
   is_profile_complete: boolean
   is_follow_list_public: boolean
   followers_count: number
@@ -126,10 +111,6 @@ export interface BootstrapUser {
   equipped_badges: EquippedBadge[] // slot-ordered
   badge_slot_limit: number         // 6 / 9 / 12, expiry-aware
 }
-
-// ========================================
-// Level Types
-// ========================================
 
 /**
  * Level status for a user (wealth or charm).
@@ -162,13 +143,6 @@ export interface LevelConfig {
 }
 
 
-// ========================================
-// Income Target Types
-// ========================================
-
-/**
- * Income target from bootstrap.
- */
 export interface BootstrapIncomeTarget {
   id: number
   tier: string // e.g., 'T1', 'T2'
@@ -183,13 +157,6 @@ export interface BootstrapIncomeTarget {
   is_completed: boolean
 }
 
-// ========================================
-// Room Types
-// ========================================
-
-/**
- * Room from bootstrap (with MinimalUser owner).
- */
 export interface BootstrapRoom {
   id: number
   name: string
@@ -204,31 +171,31 @@ export interface BootstrapRoom {
   is_password_protected: boolean
   country: string
   room_xp: string
-  /** Live daily room XP (resets at midnight; see prd-daily-room-xp.md). */
+  /** Live daily room XP (resets at midnight). */
   daily_xp: string
   current_level: number
   sort_order: number
   is_live: boolean
   /**
-   * Audio-delivery tier (realtime-08). MSAB flips it interactive↔broadcast at
+   * Audio-delivery tier. MSAB flips it interactive↔broadcast at
    * the Listener threshold; at this slice it is telemetry only (no behaviour
    * change — both tiers still use WebRTC).
    */
   mode: 'interactive' | 'broadcast'
   /**
-   * Broadcast-tier HLS playback URL (realtime-09). Non-null only in broadcast
+   * Broadcast-tier HLS playback URL. Non-null only in broadcast
    * mode (deterministic `<base>/<roomId>/master.m3u8`); passive Listeners play
    * this instead of WebRTC. Null in interactive mode / when not provisioned.
    */
   hls_playback_url?: string | null
   /** AWS region hosting this room's MSAB instance (null when not live) */
   hosting_region: string | null
-  /** Laravel-authoritative MSAB WebSocket endpoint the client connects to (realtime-05) */
+  /** Laravel-authoritative MSAB WebSocket endpoint the client connects to */
   hosting_url: string
   participant_count: number
   max_seats: number
   /**
-   * Resolved seat cap for this room's current level (room-seat-caps PRD).
+   * Resolved seat cap for this room's current level.
    * The Seat picker in the settings drawer may only PATCH `max_seats` up to
    * this value; the server 422s any attempt above it regardless.
    */
@@ -254,20 +221,13 @@ export interface BootstrapRoom {
   owner: MinimalUser
 }
 
-/** One step of the Seat Unlock Ladder (room-seat-caps PRD). */
+/** One step of the Seat Unlock Ladder. */
 export interface SeatLadderLevel {
   level: number
   cap: number
 }
 
 
-// ========================================
-// Agency Types
-// ========================================
-
-/**
- * User's agency membership context.
- */
 export interface BootstrapAgency {
   agency_id: number
   agency_name: string
@@ -278,13 +238,6 @@ export interface BootstrapAgency {
   joined_at: string // ISO 8601
 }
 
-// ========================================
-// Bootstrap Config
-// ========================================
-
-/**
- * Full config from bootstrap.
- */
 export interface BootstrapConfig {
   api_version: string
   room_owner_percentage: number
@@ -305,18 +258,12 @@ export interface BootstrapConfig {
   pretty_id?: PrettyIdBootstrapConfig
 }
 
-/**
- * Pretty ID block of the bootstrap config.
- */
 export interface PrettyIdBootstrapConfig {
   enabled: boolean
-  /** Rare Auction switch (Step 2). Absent on older servers / persisted catalogs → off. */
+  /** Rare Auction switch. Absent on older servers / persisted catalogs → off. */
   auction_enabled?: boolean
 }
 
-/**
- * CP Event block of the bootstrap config.
- */
 export interface CpBootstrapConfig {
   enabled: boolean
   poll_seconds: number
@@ -381,7 +328,7 @@ export interface BootstrapProp {
   /**
    * Entry Slide config for `slides`-type props — present only when the prop is
    * bound to an entry Slide. Lets the client resolve the room-entry banner
-   * locally on join (unified-slide-overlay). Null/absent for every other prop.
+   * locally on join. Null/absent for every other prop.
    */
   slide?: EntrySlideConfig | null
   /**

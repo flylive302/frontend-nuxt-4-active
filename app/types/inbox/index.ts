@@ -1,7 +1,3 @@
-// ========================================
-// Inbox / Messaging Type Definitions
-// ========================================
-
 export type ThreadKind = 'dm' | 'request'
 
 export interface ThreadParticipant {
@@ -31,7 +27,6 @@ export interface Thread {
   peerSeenUpToMessageId: string | number | null
 }
 
-// ── Typed message content envelope (dm-realtime-platform/09) ─────────────
 // `kind` is a coarse payload-shape discriminator derived on the backend from
 // the persisted `type` (text/emoji/sticker/system → text; media; voice).
 // The structured `media`/`voice` payloads travel in their own keys — never
@@ -52,7 +47,7 @@ export interface VoiceContentPayload {
   durationMs: number
 }
 
-/** Optimistic media-bubble lifecycle (dm-messenger-v2/02); absent on confirmed server messages. */
+/** Optimistic media-bubble lifecycle; absent on confirmed server messages. */
 export type MediaUploadStatus = 'uploading' | 'failed' | 'sent'
 
 interface ThreadMessageBase {
@@ -109,8 +104,6 @@ export interface OfficialMessage {
   linkUrl: string | null
 }
 
-// ── API response shapes ───────────────────────────────
-
 export interface ThreadsResponse {
   data: {
     official_unread: number
@@ -134,8 +127,6 @@ export interface SendMessageResponse {
   data: ThreadMessage
 }
 
-// ── Attachment upload lifecycle (dm-messenger-v2/01) ──────────────────
-
 /** Scoped ImageKit signed-upload auth for a thread-namespaced folder. */
 export interface DmAttachmentUploadAuth {
   token: string
@@ -155,8 +146,6 @@ export interface DmAttachmentUploadAuthResponse {
 export interface DmAttachmentFinalizeResponse {
   data: MediaContentPayload
 }
-
-// ── Voice note upload lifecycle (dm-messenger-v2/04) ──────────────────
 
 export interface DmVoiceFinalizeResponse {
   data: VoiceContentPayload

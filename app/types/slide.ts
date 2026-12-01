@@ -1,6 +1,3 @@
-// ========================================
-// Unified Slide Overlay — types
-// ========================================
 // Types only (no runtime code). The render-ready payload is resolved entirely
 // server-side (SlideResolver) and shipped over the global `slide:play` socket
 // event. See docs/adr/0009-unified-slide-overlay-system.md.
@@ -15,8 +12,8 @@ export interface SlideLink {
 }
 
 /**
- * Additive structured block present only on lucky-win slides (lucky-burst-draw
- * ticket 10). Its mere presence on a `slide:play` payload means the win
+ * Additive structured block present only on lucky-win slides.
+ * Its mere presence on a `slide:play` payload means the win
  * crossed the server-side slide-binding threshold — only slide-bound tiers
  * emit `slide:play` at all, so no client-side threshold check is needed.
  */
@@ -48,9 +45,6 @@ export interface SlidePlayPayload {
   lucky?: SlideLuckyWinBlock
 }
 
-// ========================================
-// Entry slides — client-side resolution
-// ========================================
 // Entry banners (the equipped `slides` Prop) are NOT server-resolved+pushed like
 // gift/lucky slides. Their vocabulary is trivial (`user`, `room`) and the client
 // already holds both plus the prop catalog, so the linked Slide's authored config
@@ -88,7 +82,6 @@ export interface EntrySlideContext {
   roomName: string
 }
 
-/** A payload promoted to an active, on-screen slide with a unique instance id. */
 export interface ActiveSlide extends SlidePlayPayload {
   /** Unique per render so concurrent copies of the same slide key + remove cleanly. */
   instanceId: string

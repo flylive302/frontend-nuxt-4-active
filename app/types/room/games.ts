@@ -8,7 +8,6 @@ export interface GameLaunchResponse {
   expires_at: string;
 }
 
-/** Where the panel is in its lifecycle, for the component to render against. */
 export type GamePanelStatus =
   | 'idle'
   | 'launching'
@@ -72,7 +71,6 @@ export interface FlyGameTarget {
   url: string;
 }
 
-/** Where the catalogue fetch is, for the picker to render against. */
 export type GameCatalogStatus =
   | 'idle'
   | 'loading'

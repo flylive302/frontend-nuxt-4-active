@@ -1,17 +1,7 @@
-// ========================================
-// Income Types — agency-XP per-run milestone model
-// ========================================
-// See backend issue 05 "Delivered contract". Numbers are native `agency_xp`
+// Numbers are native `agency_xp`
 // (no display multiplier).
 
-/**
- * Lifecycle of an agency-XP run.
- */
 export type AgencyRunStatus = 'active' | 'closed' | 'cancelled'
-
-// ========================================
-// Run + Ladder
-// ========================================
 
 /**
  * One tier of a run's snapshotted milestone ladder.
@@ -25,9 +15,6 @@ export interface LadderTier {
   is_active: boolean
 }
 
-/**
- * A member's agency-XP run with its full tier ladder.
- */
 export interface AgencyRun {
   id: number
   status: AgencyRunStatus
@@ -46,9 +33,6 @@ export interface AgencyRun {
   created_at: string
 }
 
-// ========================================
-// Run-centric income page (member-income-runs epic)
-// ========================================
 // `GET user/income/overview` + `GET user/income/runs/{run}`. Diamond figures are
 // exact integers; Exchanged/Deducted are attributed to a run by the reseller
 // panel's cycle-window rules, so member and reseller totals always agree.
@@ -81,9 +65,6 @@ export interface EarnedSplit {
   owner_cut: number
 }
 
-/**
- * One run inside the overview's grouped run selector.
- */
 export interface OverviewRun {
   id: number
   status: AgencyRunStatus
@@ -165,9 +146,7 @@ export interface RunDetail extends AgencyRun {
   deductions: RunDeduction[]
 }
 
-// ========================================
 // Realtime payloads (store mutators consume these)
-// ========================================
 
 export interface XpProgressUpdate {
   run_id: number
@@ -180,10 +159,6 @@ export interface MilestoneCrossedUpdate {
   run_id: number
   current_tier: number
 }
-
-// ========================================
-// Claim
-// ========================================
 
 export interface ClaimResult {
   claimed_count: number

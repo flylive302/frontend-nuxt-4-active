@@ -5,17 +5,10 @@
  * Backend API: GET /api/v1/gifts
  */
 
-// ============================================
-// CORE TYPES
-// ============================================
-
 export type GiftAssetType = 'video' | 'svga' | 'image' | 'vap';
 export type GiftRarity = 'common' | 'rare' | 'epic' | 'legendary';
 export type GiftCategory = 'normal' | 'lucky' | 'gild-lucky' | 'vip-gifts' | 'cp-gift' | 'premium' | 'celebrity';
 
-/**
- * Gift item as returned from Laravel backend API
- */
 export interface Gift {
   id: number;
   name: string;
@@ -35,19 +28,12 @@ export interface Gift {
   sendable?: boolean;
 }
 
-/**
- * Gift category with items for UI grouping
- */
 export interface GiftCategoryGroup {
   category: GiftCategory;
   label: string;
   icon: string;
   gifts: Gift[];
 }
-
-// ============================================
-// COMBO TYPES
-// ============================================
 
 /** Context for lucky gift combo resending */
 /**
@@ -64,25 +50,14 @@ export interface GiftComboContext {
 /** @deprecated Use {@link GiftComboContext} — kept as an alias for existing imports. */
 export type LuckyComboContext = GiftComboContext;
 
-// ============================================
-// PLAYBACK TYPES
-// ============================================
-
-/**
- * Item in the gift playback queue
- */
 export interface GiftPlaybackItem {
   /** Unique ID for this playback instance */
   id: string;
-  /** The gift being played */
   gift: Gift;
-  /** User who sent the gift */
   senderId: number;
   senderName: string;
   senderAvatar?: string;
-  /** Recipients of the gift */
   recipientIds: number[];
-  /** Quantity sent */
   quantity: number;
   /** Timestamp when queued */
   timestamp: number;
@@ -104,14 +79,14 @@ export interface GiftPlaybackItem {
    */
   isEntryAnimation?: boolean;
   /**
-   * gift-backlog-and-lag 06 — which lane this item plays in. `center` = full
+   * which lane this item plays in. `center` = full
    * screen, one at a time (`gift.is_critical`); `side` = one of the
    * `SIDE_LANES` small concurrent players. Set by `enqueuePlayback`, not by
    * callers.
    */
   lane?: 'center' | 'side';
   /**
-   * gift-backlog-and-lag 06 — side-lane only. Decided once when the item is
+   * side-lane only. Decided once when the item is
    * assigned a lane slot (not recomputed reactively), so a lane already
    * playing an SVGA never unmounts mid-animation when the queue grows.
    * `true` plays the real SVGA; `false`/undefined shows the static thumbnail.
@@ -133,10 +108,6 @@ export interface SvgaFills {
   texts: Record<string, string>;
 }
 
-// ============================================
-// SOCKET PAYLOADS
-// ============================================
-
 /**
  * Payload sent to server via socket.io (event: 'gift:send') and the event
  * received when a gift is sent in the room. Re-exported from audio.ts
@@ -144,12 +115,6 @@ export interface SvgaFills {
  */
 export type { GiftSendPayload, GiftSendAck, GiftReceivedEvent } from '../room/audio';
 
-
-// ============================================
-// CATEGORY CONFIGURATION
-// ============================================
-
-/** Category metadata for UI tabs */
 export const GIFT_CATEGORY_CONFIG: Record<GiftCategory, { label: string; icon: string }> = {
   normal: { label: 'Normal', icon: 'i-lucide-gift' },
   lucky: { label: 'Lucky', icon: 'i-lucide-sparkles' },

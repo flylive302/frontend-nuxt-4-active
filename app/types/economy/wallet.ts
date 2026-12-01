@@ -1,32 +1,15 @@
-// ========================================
-// Wallet & Transaction Types (API v2)
-// ========================================
-
 import type { IapStore } from './iap'
 
-// ========================================
-// Balance & XP Types
-// ========================================
-
-/**
- * Represents a balance snapshot with before/after values.
- */
 export interface BalanceSnapshot {
   before: number
   after: number
 }
 
-/**
- * Current user's balance changes in a transaction.
- */
 export interface MyBalance {
   coins: BalanceSnapshot | null
   diamonds: BalanceSnapshot | null
 }
 
-/**
- * Current user's XP changes in a transaction.
- */
 export interface MyXP {
   wealth: BalanceSnapshot | null
   charm: BalanceSnapshot | null
@@ -41,10 +24,6 @@ export interface TransactionAmount {
   formatted: string // Pre-formatted with sign
 }
 
-// ========================================
-// User Types
-// ========================================
-
 /**
  * Other party in the transaction (identity only, no balance/XP).
  */
@@ -55,23 +34,10 @@ export interface OtherParty {
   avatar_url: string | null
 }
 
-// ========================================
-// Transaction Types
-// ========================================
-
-/**
- * Current user's role in the transaction.
- */
 export type TransactionRole = 'initiator' | 'beneficiary'
 
-/**
- * Transaction status.
- */
 export type TransactionStatus = 'pending' | 'completed' | 'failed'
 
-/**
- * All possible transaction types from the API.
- */
 export type TransactionType =
   | 'gift'
   | 'room_commission'
@@ -135,9 +101,6 @@ export interface TransactionRoom {
   name: string
 }
 
-/**
- * Additional metadata attached to transactions.
- */
 export interface TransactionMetadata {
   gift_id?: number
   gift_name?: string
@@ -178,9 +141,6 @@ export interface Transaction {
   metadata: TransactionMetadata
 }
 
-/**
- * Transactions grouped by date from API.
- */
 export interface TransactionsByDate {
   date: string // YYYY-MM-DD
   date_formatted: string // e.g., "10 January, 2026"
@@ -206,13 +166,6 @@ export interface TransactionSummary {
   }
 }
 
-// ========================================
-// API Request/Response Types
-// ========================================
-
-/**
- * Parameters for fetching transactions.
- */
 export interface GetTransactionsParams {
   type?: TransactionTypeFilter
   page?: number
@@ -223,9 +176,6 @@ export interface GetTransactionsParams {
   sort?: 'newest' | 'oldest'
 }
 
-/**
- * Pagination metadata from API.
- */
 export interface TransactionPagination {
   current_page: number
   per_page: number
@@ -235,9 +185,6 @@ export interface TransactionPagination {
   next_cursor?: string
 }
 
-/**
- * API response for transaction list.
- */
 export interface TransactionsResponse {
   success: true
   data: {
@@ -246,9 +193,6 @@ export interface TransactionsResponse {
   }
 }
 
-/**
- * API response for transaction summary.
- */
 export interface TransactionSummaryResponse {
   success: true
   data: TransactionSummary

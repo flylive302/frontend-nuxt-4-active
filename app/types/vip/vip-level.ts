@@ -1,11 +1,3 @@
-// ========================================
-// VIP Level & Status Types
-// ========================================
-
-// ========================================
-// Privilege Types
-// ========================================
-
 /**
  * VIP privilege identifiers matching backend VipPrivilege enum.
  */
@@ -23,10 +15,6 @@ export type VipPrivilege =
   | 'forbid_tracking'
   | 'vip_gifts'
   | 'mall_discount'
-
-// ========================================
-// VIP Level Types
-// ========================================
 
 /**
  * VIP level from API.
@@ -46,9 +34,6 @@ export interface VipLevel {
   is_active: boolean
 }
 
-/**
- * Prop granted with a VIP level.
- */
 export interface VipProp {
   id: number
   name: string
@@ -67,10 +52,6 @@ export interface VipBadge {
   animated_url: string | null
 }
 
-// ========================================
-// Display Tile Types
-// ========================================
-
 /**
  * Discriminated union for rendering props and badges as identical tiles
  * in the same grid (VIP Props section) without conflating their shapes.
@@ -85,10 +66,6 @@ export type VipTileItem =
 export type VipPreviewItem =
   | { kind: 'prop', data: VipProp }
   | { kind: 'badge', data: VipBadge }
-
-// ========================================
-// VIP Status Types
-// ========================================
 
 /**
  * Current user's VIP status.
@@ -108,13 +85,6 @@ export interface VipStatus {
   } | null
 }
 
-// ========================================
-// API Response Types
-// ========================================
-
-/**
- * API response wrapper for VIP endpoints.
- */
 export interface VipApiResponse<T> {
   success: boolean
   data: T
@@ -129,10 +99,6 @@ export interface VipPurchaseResult {
   vip_expires_at: string
   recipient_id?: number
 }
-
-// ========================================
-// Socket Event Payload Types
-// ========================================
 
 /**
  * Payload for vip.updated socket event.
@@ -155,13 +121,6 @@ export interface VipGiftedPayload {
   vip_expires_at: string | null
 }
 
-// ========================================
-// Display Helpers
-// ========================================
-
-/**
- * Human-readable labels for VIP privileges.
- */
 export const VIP_PRIVILEGE_LABELS: Record<VipPrivilege, string> = {
   badge: 'VIP Badge',
   frame: 'Profile Frame',

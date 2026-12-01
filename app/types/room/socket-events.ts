@@ -1,23 +1,13 @@
-// ========================================
-// Socket Event Payload Types
-// ========================================
 // Real-time events from MSAB - 21 total
 
 import type { MediaContentPayload, VoiceContentPayload } from '~/types/inbox'
 
-// ========================================
-// Economy Events
-// ========================================
-
-/**
- * balance.updated - Fired when user's coins/diamonds/XP changes.
- */
 export interface BalanceUpdatedPayload {
   coins: string
   diamonds: string
   wealth_xp: string
   charm_xp: string
-  /** Ledger version — legacy field, unrelated to `seq` (ticket 13). */
+  /** Ledger version — legacy field, unrelated to `seq`. */
   version?: number
   /**
    * Monotonic per-user ledger sequence, present only when the connection
@@ -53,13 +43,6 @@ export interface CoinRequestStatusChangedPayload {
   asset_type: string | null
 }
 
-// ========================================
-// Achievement Events
-// ========================================
-
-/**
- * badge.earned - Fired when user earns a new badge.
- */
 export interface BadgeEarnedPayload {
   badge_id: number
   badge_name: string
@@ -87,10 +70,6 @@ export interface UserProgressionPayload {
   level_ups: UserLevelUpPayload[]
 }
 
-// ========================================
-// Room Events
-// ========================================
-
 /**
  * room.seat_cap_unlocked - Fired to the room owner only when a room level-up
  * crosses one or more Seat Unlock Ladder entries (highest cap only).
@@ -102,16 +81,10 @@ export interface RoomSeatCapUnlockedPayload {
   seat_cap: number
 }
 
-/**
- * room.participant_count - Fired when room participant count changes.
- */
 export interface RoomParticipantCountPayload {
   count: number
 }
 
-/**
- * room.updated - Fired when room settings are changed.
- */
 export interface RoomUpdatedPayload {
   room_id: number
   updated_fields: string[]
@@ -127,35 +100,24 @@ export interface RoomUpdatedPayload {
   updated_by: number
 }
 
-/**
- * room.invitation_cancelled - Fired when an invitation is cancelled.
- */
 export interface RoomInvitationCancelledPayload {
   room_id: number
   room_name: string
   invitation_id: number
 }
 
-/**
- * room.join_request_cancelled - Fired when a join request is cancelled.
- */
 export interface RoomJoinRequestCancelledPayload {
   room_id: number
   request_id: number
   user_id: number
 }
 
-/**
- * room.user_unblocked - Fired when a user is unblocked from a room.
- */
 export interface RoomUserUnblockedPayload {
   room_id: number
   room_name: string
 }
 
-// ========================================
 // Income Events (agency-XP per-run milestones)
-// ========================================
 
 /**
  * agency_xp.progress - Per-gift XP increment on the member's active run.
@@ -167,9 +129,6 @@ export interface AgencyXpProgressPayload {
   progress_percentage: number | null
 }
 
-/**
- * A single milestone crossed by a gift.
- */
 export interface CrossedMilestone {
   tier: number
   member_diamond_reward: number
@@ -196,13 +155,6 @@ export interface AgencyMilestoneMemberCrossedPayload {
   milestones: Array<{ tier: number; owner_reward: number }>
 }
 
-// ========================================
-// Agency Events
-// ========================================
-
-/**
- * agency.invitation - Fired when user receives agency invitation.
- */
 export interface AgencyInvitationPayload {
   invitation_id: number
   agency: {
@@ -268,13 +220,6 @@ export interface AgencyLeaveRequestPayload {
   message?: string
 }
 
-// ========================================
-// System Events
-// ========================================
-
-/**
- * config:invalidate - Fired when admin updates config.
- */
 export interface ConfigInvalidatePayload {
   type: 'levels' | 'badges' | 'gifts' | 'all'
   version?: string
@@ -282,7 +227,7 @@ export interface ConfigInvalidatePayload {
 
 /**
  * server:capabilities - Fired once after connect, and re-emitted on every
- * (re)connect (gift-authority-tick-fanout ticket 13). Absent/false capability
+ * (re)connect. Absent/false capability
  * ⇒ legacy behaviour must stay byte-identical.
  */
 export interface ServerCapabilitiesPayload {
@@ -290,9 +235,7 @@ export interface ServerCapabilitiesPayload {
   ackBalance: boolean
 }
 
-// ========================================
 // Mission Events (Recharge Activity)
-// ========================================
 
 /**
  * mission.progress.updated - Fired after a successful milestone claim.
@@ -312,9 +255,6 @@ export interface MissionFinaleReadyPayload {
   instance_key: string
 }
 
-// ========================================
-// CP Events (CP event — pair lifecycle + weekly close)
-// ========================================
 // Hints only: handlers bump store counters, composables refetch (debounced).
 
 /** cp.pair.bound - One of the viewer's pairs was just bound. */
@@ -342,9 +282,6 @@ export interface CpWeekClosedPayload {
   week_key: string
 }
 
-// ========================================
-// Inbox Events (DM / thread / official — dm-realtime-platform/02)
-// ========================================
 // Realtime Hints only (ADR 0021) — mirror backend broadcastWith() shapes
 // exactly (backend/app/Events/Inbox/*.php). MSAB is pure pass-through.
 
@@ -360,7 +297,7 @@ export interface DmMessageReceivedPayload {
     senderId: number | null
     content: string
     type: string
-    /** Coarse payload-shape discriminator (dm-realtime-platform/09) — text|media|voice. */
+    /** Coarse payload-shape discriminator — text|media|voice. */
     kind: string
     /** Structured image payload; null unless `kind` is media. Never inlined in `content`. */
     media?: MediaContentPayload | null
@@ -441,24 +378,14 @@ export interface OfficialMessageReceivedPayload {
   sentAt: string
 }
 
-// ========================================
-// Socket Event Map
-// ========================================
-
-/**
- * Type-safe server-to-client event map.
- */
 export interface ServerToClientEvents {
-  // Economy
   'balance.updated': (payload: BalanceUpdatedPayload) => void
   'reward.earned': (payload: RewardEarnedPayload) => void
   'coin_request.status_changed': (payload: CoinRequestStatusChangedPayload) => void
 
-  // Achievement
   'badge.earned': (payload: BadgeEarnedPayload) => void
   'user.progression': (payload: UserProgressionPayload) => void
 
-  // Room
   'room.seat_cap_unlocked': (payload: RoomSeatCapUnlockedPayload) => void
   'room.participant_count': (payload: RoomParticipantCountPayload) => void
   'room.updated': (payload: RoomUpdatedPayload) => void
@@ -466,12 +393,10 @@ export interface ServerToClientEvents {
   'room.join_request_cancelled': (payload: RoomJoinRequestCancelledPayload) => void
   'room.user_unblocked': (payload: RoomUserUnblockedPayload) => void
 
-  // Income (agency-XP per-run milestones)
   'agency_xp.progress': (payload: AgencyXpProgressPayload) => void
   'agency_milestone.crossed': (payload: AgencyMilestoneCrossedPayload) => void
   'agency_milestone.member_crossed': (payload: AgencyMilestoneMemberCrossedPayload) => void
 
-  // Agency
   'agency.invitation': (payload: AgencyInvitationPayload) => void
   'agency.join_request': (payload: AgencyJoinRequestPayload) => void
   'agency.join_request_approved': (payload: AgencyStatusPayload) => void
@@ -484,21 +409,17 @@ export interface ServerToClientEvents {
   'agency.leave_request_approved': (payload: AgencyStatusPayload) => void
   'agency.leave_request_rejected': (payload: AgencyStatusPayload) => void
 
-  // System
   'config:invalidate': (payload: ConfigInvalidatePayload) => void
   'server:capabilities': (payload: ServerCapabilitiesPayload) => void
 
-  // Mission (Recharge Activity)
   'mission.progress.updated': (payload: MissionProgressUpdatedPayload) => void
   'mission.finale.ready': (payload: MissionFinaleReadyPayload) => void
 
-  // CP event
   'cp.pair.bound': (payload: CpPairBoundPayload) => void
   'cp.pair.updated': (payload: CpPairUpdatedPayload) => void
   'cp.pair.broken': (payload: CpPairBrokenPayload) => void
   'cp.week.closed': (payload: CpWeekClosedPayload) => void
 
-  // Inbox (DM / thread / official)
   'dm.message.received': (payload: DmMessageReceivedPayload) => void
   'dm.message.unsent': (payload: DmMessageUnsentPayload) => void
   'dm.thread.request': (payload: DmThreadRequestPayload) => void

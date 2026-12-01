@@ -43,23 +43,10 @@ export interface RoomsResponse {
   }
 }
 
-// ========================================
-// Room Membership Types
-// ========================================
-
-/**
- * Room member role.
- */
 export type RoomMemberRole = 'owner' | 'admin' | 'moderator' | 'member'
 
-/**
- * Room member status.
- */
 export type RoomMemberStatus = 'active' | 'muted' | 'banned'
 
-/**
- * Room membership record.
- */
 export interface RoomMember {
   id: number
   room_id: number
@@ -71,14 +58,8 @@ export interface RoomMember {
   contribution?: string // Total coins contributed
 }
 
-/**
- * Room join request status.
- */
 export type RoomJoinRequestStatus = 'pending' | 'approved' | 'rejected'
 
-/**
- * Room join request.
- */
 export interface RoomJoinRequest {
   id: number
   room_id: number
@@ -92,14 +73,8 @@ export interface RoomJoinRequest {
   reviewed_by?: User
 }
 
-/**
- * Room invitation status.
- */
 export type RoomInvitationStatus = 'pending' | 'accepted' | 'declined' | 'expired'
 
-/**
- * Room invitation.
- */
 export interface RoomInvitation {
   id: number
   room_id: number
@@ -114,9 +89,6 @@ export interface RoomInvitation {
   created_at: string
 }
 
-/**
- * Room level information.
- */
 export interface RoomLevel {
   level: number
   name: string
@@ -124,9 +96,6 @@ export interface RoomLevel {
   rewards: string[]
 }
 
-/**
- * Room level progress.
- */
 export interface RoomLevelProgress {
   current_level: number
   current_coins: string
@@ -135,49 +104,26 @@ export interface RoomLevelProgress {
   progress_percentage: number
 }
 
-// ========================================
-// API Request Types
-// ========================================
-
-/**
- * Parameters for fetching room members.
- */
 export interface GetRoomMembersParams {
   role?: RoomMemberRole
   per_page?: number
   cursor?: string
 }
 
-/**
- * Request to join a room.
- */
 export interface JoinRoomRequest {
   message?: string
 }
 
-/**
- * Request to invite user to room.
- */
 export interface InviteToRoomRequest {
   user_id: number
   message?: string
 }
 
-// ========================================
-// API Response Types
-// ========================================
-
-/**
- * Pagination for room lists.
- */
 export interface RoomMemberPagination {
   has_more: boolean
   next_cursor?: string
 }
 
-/**
- * Response for room members list.
- */
 export interface RoomMembersResponse {
   success: true
   data: {
@@ -186,9 +132,6 @@ export interface RoomMembersResponse {
   }
 }
 
-/**
- * Response for room join requests.
- */
 export interface RoomJoinRequestsResponse {
   success: true
   data: {
@@ -197,9 +140,6 @@ export interface RoomJoinRequestsResponse {
   }
 }
 
-/**
- * Response for room invitations.
- */
 export interface RoomInvitationsResponse {
   success: true
   data: {
@@ -208,21 +148,11 @@ export interface RoomInvitationsResponse {
   }
 }
 
-/**
- * Response for room level progress.
- */
 export interface RoomLevelProgressResponse {
   success: true
   data: RoomLevelProgress
 }
 
-// ========================================
-// Room Blocking Types
-// ========================================
-
-/**
- * Room block record.
- */
 export interface RoomBlock {
   id: number
   /** Blocked user's minimal profile (backend MinimalUserResource shape). */
@@ -233,25 +163,17 @@ export interface RoomBlock {
   blocked_at: string
 }
 
-/**
- * Request to block a user from room.
- */
 export interface BlockUserRequest {
   user_id: number
   reason?: string
   duration: '15m' | '30m' | '1h' | '8h' | '24h' | 'permanent'
 }
 
-/**
- * Request to update member role.
- */
 export interface UpdateMemberRoleRequest {
   role: 'admin' | 'member'
 }
 
-// ========================================
 // User Membership State (for smart button)
-// ========================================
 
 /**
  * Current user's membership state for a room.

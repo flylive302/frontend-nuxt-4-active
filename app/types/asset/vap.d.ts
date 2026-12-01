@@ -9,10 +9,6 @@
  * @see https://github.com/Tencent/vap
  */
 
-// ========================================
-// VAP Config (JSON file)
-// ========================================
-
 /**
  * VAP JSON config shape (matches Tencent VAP v2 format).
  * Describes how to extract RGB and alpha data from the companion MP4.
@@ -27,7 +23,6 @@ export interface VapConfig {
     w: number
     /** Display height (logical) */
     h: number
-    /** Frame rate */
     fps: number
     /** Source video width (actual MP4 width) */
     videoW: number
@@ -44,22 +39,15 @@ export interface VapConfig {
   }
 }
 
-// ========================================
-// Player Instance
-// ========================================
-
 /**
- * VAP player instance returned by createVapPlayer.
  * Manages a hidden <video> element + WebGL canvas for alpha compositing.
  */
 export interface VapPlayer {
-  /** Start playing the animation */
   start(): void
 
   /** Stop the animation and reset to beginning */
   stop(): void
 
-  /** Restart the animation from the beginning */
   restart(): void
 
   /** Pause in place (no reset, no onStop) — used by the motion-pause registry */
@@ -71,11 +59,6 @@ export interface VapPlayer {
   /** Destroy the player, release WebGL context and video element */
   destroy(): void
 
-  // ========================================
-  // Event Callbacks
-  // ========================================
-
-  /** Called when playback starts */
   onStart?: () => void
 
   /** Called when playback completes (all loops finished) */
@@ -88,13 +71,6 @@ export interface VapPlayer {
   onProcess?: () => void
 }
 
-// ========================================
-// Plugin Interface
-// ========================================
-
-/**
- * Options for creating a VAP player.
- */
 export interface CreateVapPlayerOptions {
   /** Target canvas element for WebGL rendering */
   canvas: HTMLCanvasElement
@@ -112,13 +88,10 @@ export interface CreateVapPlayerOptions {
  * VAP plugin interface provided by the vap-player plugin.
  */
 export interface VapPlugin {
-  /** Create a new VAP player instance */
   createVapPlayer(options: CreateVapPlayerOptions): Promise<VapPlayer>
 
-  /** Preload and cache a VAP config JSON */
   preloadConfig(jsonUrl: string): Promise<VapConfig>
 
-  /** Check if a config is already cached */
   isCached(jsonUrl: string): boolean
 }
 

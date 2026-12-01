@@ -1,21 +1,12 @@
-// ========================================
-// Pretty ID event — API contract (Step 1)
-// ========================================
-//
 // Shapes exchanged across the Pretty ID API seam (`PrettyIdApi`, implemented by
 // `composables/pretty-id/usePrettyIdApi.ts` over `/pretty-id/*`).
 // Wire format is snake_case.
 //
 // Interfaces only — no runtime code in this file.
 
-// ========================================
-// Vocabulary
-// ========================================
-
 /** Character count of a claimable Pretty ID (letters A–Z and digits 0–9) — also the id of its level reward: 6 at Lv 17, 4 at Lv 34. */
 export type PrettyIdTier = 6 | 4
 
-/** Pattern category of a number. */
 export type PrettyIdCategory = 'lucky' | 'sequence' | 'legend' | 'mirror' | 'couple'
 
 /** Why a `PrettyIdApi` call was refused. Carried by `PrettyIdApiError.code`. */
@@ -26,11 +17,6 @@ export type PrettyIdErrorCode =
   | 'invalid'
   | 'unknown'
 
-// ========================================
-// Me
-// ========================================
-
-/** The number a user claimed in one tier. */
 export interface PrettyIdClaimed {
   signature: string
   category: PrettyIdCategory
@@ -51,10 +37,6 @@ export interface PrettyIdMe {
   /** Tier 6 first. */
   tiers: PrettyIdTierState[]
 }
-
-// ========================================
-// Browse / search / claim
-// ========================================
 
 /** One available number. */
 export interface PrettyIdItem {
@@ -84,10 +66,6 @@ export interface PrettyIdClaimResult {
   user_prop_id: number
 }
 
-// ========================================
-// The seam
-// ========================================
-
 /**
  * Every Pretty ID server interaction. All methods are async, unwrap the API
  * envelope and reject with a `PrettyIdApiError` (`utils/pretty-id-error.ts`).
@@ -100,14 +78,10 @@ export interface PrettyIdApi {
   claim(signature: string): Promise<PrettyIdClaimResult>
 }
 
-// ========================================
 // Client view state (never sent over the wire)
-// ========================================
 
-/** What the active tier's panel shows. */
 export type PrettyIdTierMode = 'loading' | 'locked' | 'claimed' | 'browse'
 
-/** Outcome of the inline exact search. */
 export type PrettyIdSearchStatus = 'idle' | 'searching' | 'available' | 'unavailable' | 'failed'
 
 /** A claim that just succeeded — drives the full-screen celebration overlay. */

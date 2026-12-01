@@ -1,7 +1,5 @@
-// ========================================
 // Owner Income Types — window-centric owner/admin page
-// ========================================
-// agency-member-income-runs epic: `GET user/agency/income/overview` plus two
+// `GET user/agency/income/overview` plus two
 // sibling endpoint families for the two window kinds a report can be run for:
 //
 //   run    → `income/cycles/{number}…`            (Run N, the Phase 1 window)
@@ -21,10 +19,6 @@ import type {
   RunDetailMilestone,
   RunExchange,
 } from './income'
-
-// ========================================
-// Window
-// ========================================
 
 export type OwnerIncomeWindowKind = 'run' | 'range'
 
@@ -123,9 +117,7 @@ export interface OwnerIncomeWindowSummary {
   owner?: OwnerIncomeOwnerTotals
 }
 
-// ========================================
 // Members list — `…/members`
-// ========================================
 
 /** Server-side sort keys (validated by the API; anything else is a 422). */
 export type OwnerIncomeMemberSort = 'income' | 'earned' | 'exchanged' | 'deducted' | 'xp' | 'name'
@@ -186,9 +178,7 @@ export interface OwnerIncomeMemberList {
   requestId: number
 }
 
-// ========================================
 // Member sheet — `…/members/{user}`
-// ========================================
 
 /** The tapped member, as on their list row. */
 export type OwnerIncomeSheetMember = Pick<OwnerIncomeMemberRow, 'user_id' | 'name' | 'avatar_url' | 'signature' | 'left'>

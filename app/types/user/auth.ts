@@ -1,29 +1,14 @@
-// ========================================
-// Auth Types
-// ========================================
 // Re-export BootstrapUser as User for backward compatibility
 
 export type { BootstrapUser as User } from './bootstrap'
 
-// ========================================
-// Social Auth
-// ========================================
-
 export type SocialProvider = 'google' | 'facebook' | 'apple' | 'email'
-
-// ========================================
-// Gender Options (for forms)
-// ========================================
 
 export interface GenderOption {
   label: string
   value: number
   icon: string
 }
-
-// ========================================
-// Auth Payloads
-// ========================================
 
 export interface AuthResponse {
   user: import('./bootstrap').BootstrapUser

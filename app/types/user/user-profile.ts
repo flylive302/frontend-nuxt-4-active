@@ -1,22 +1,10 @@
 /**
- * User Profile Types
- *
- * Type definitions for the User Profile API.
  * Backend API: GET /api/v1/users/profile/{signature}
  */
 
 import type { EquippedBadge } from '~/types/progression/badge'
 import type { PrettyIdTier } from '~/types/pretty-id'
 
-// ============================================
-// CORE TYPES
-// ============================================
-
-// Note: Avatar is now a single URL string (use Nuxt Image for transforms)
-
-/**
- * Agency information (if user is a member).
- */
 export interface ProfileAgency {
   id: number
   name: string
@@ -25,9 +13,6 @@ export interface ProfileAgency {
   total_member_count: number
 }
 
-/**
- * Gift rarity levels.
- */
 export type GiftRarity = 'common' | 'rare' | 'epic' | 'legendary'
 
 /**
@@ -71,9 +56,6 @@ export interface PropPreviewItem {
  */
 export type ProfileGender = 1 | 2 | 3 | 4
 
-/**
- * Gender display labels.
- */
 export const GENDER_LABELS: Record<ProfileGender, string> = {
   1: 'Male',
   2: 'Female',
@@ -81,14 +63,6 @@ export const GENDER_LABELS: Record<ProfileGender, string> = {
   4: 'Not specified',
 } as const
 
-// ============================================
-// API RESPONSE TYPES
-// ============================================
-
-/**
- * Main user profile data returned from API.
- * Updated 2026-01-16: avatar is now string, removed gift coin totals
- */
 export interface UserProfile {
   id: number
   name: string | null
@@ -123,9 +97,6 @@ export interface UserProfile {
   equipped_badges?: EquippedBadge[]
 }
 
-/**
- * API response wrapper for user profile.
- */
 export interface UserProfileResponse {
   status: 'success'
   message: string
@@ -136,9 +107,6 @@ export interface UserProfileResponse {
   }
 }
 
-/**
- * API response for paginated gifts.
- */
 export interface UserProfileGiftsResponse {
   status: 'success'
   data: ProfileGiftReceived[]
@@ -148,22 +116,12 @@ export interface UserProfileGiftsResponse {
   }
 }
 
-// ============================================
-// UI HELPER TYPES
-// ============================================
-
-/**
- * Rarity configuration for styling.
- */
 export interface RarityConfig {
   label: string
   color: 'neutral' | 'info' | 'secondary' | 'warning'
   borderClass: string
 }
 
-/**
- * Rarity visual configuration for UI.
- */
 export const GIFT_RARITY_CONFIG: Record<GiftRarity, RarityConfig> = {
   common: {
     label: 'Common',

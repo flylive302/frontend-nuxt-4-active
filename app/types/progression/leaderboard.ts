@@ -1,25 +1,7 @@
-// ========================================
-// Room Gift Leaderboard Types
-// ========================================
-
 import type { MinimalUser } from '~/types/user/bootstrap'
 
-// ========================================
-// Constants
-// ========================================
-
-/**
- * Available leaderboard time periods.
- */
 export type LeaderboardPeriod = 'daily' | 'weekly' | 'monthly' | 'all_time'
 
-// ========================================
-// API Types
-// ========================================
-
-/**
- * Single leaderboard entry from API.
- */
 export interface LeaderboardEntry {
   rank: number
   user_id: number

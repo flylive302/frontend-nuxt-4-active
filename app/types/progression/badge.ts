@@ -1,19 +1,5 @@
-// ========================================
-// Badge Types
-// ========================================
-
-// ========================================
-// Enums
-// ========================================
-
-/**
- * Badge category types (used in UI constants and stats).
- */
 export type BadgeCategory = 'wealth' | 'charm' | 'room' | 'agency' | 'special'
 
-/**
- * Source that awards the badge.
- */
 export type BadgeSourceType =
   | 'agency_target'
   | 'event'
@@ -25,10 +11,6 @@ export type BadgeSourceType =
  * Validity status of a user's badge grant(s), aggregated per badge.
  */
 export type BadgeStatus = 'active' | 'expired'
-
-// ========================================
-// Badge Types
-// ========================================
 
 /**
  * Badge from catalog.
@@ -85,10 +67,6 @@ export interface BadgeStats {
   total: number
 }
 
-// ========================================
-// API Request/Response Types
-// ========================================
-
 /**
  * A single entry in the unified catalog grid.
  * Represents one badge_id: earned (count≥1) or locked (count=0).
@@ -110,9 +88,6 @@ export interface CatalogBadgeEntry {
   isLocked: boolean
 }
 
-/**
- * Parameters for fetching badges.
- */
 export interface GetBadgesParams {
   per_page?: number
 }

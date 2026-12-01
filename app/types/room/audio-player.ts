@@ -1,19 +1,11 @@
 /**
- * Audio Player Types
- *
- * Types for the room audio player feature.
  * The audio player allows one user per room to play music from a local file,
  * streaming it through their existing mediasoup producer transport.
  */
 
-// ============================================
-// PLAYBACK STATE
-// ============================================
-
 export type AudioPlayerStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'stopped';
 
 export interface AudioPlayerState {
-  /** Current playback status */
   status: AudioPlayerStatus;
   /** User ID of the person playing music (null if no one is playing) */
   userId: number | null;
@@ -24,10 +16,6 @@ export interface AudioPlayerState {
   /** Current playback position in seconds */
   position: number;
 }
-
-// ============================================
-// PLAYLIST QUEUE
-// ============================================
 
 /**
  * A single queued track in the DJ's session-local Playlist.
@@ -47,16 +35,12 @@ export interface Track {
   /** Duration in seconds, written back by the engine once decoded; `null` until known. */
   duration: number | null;
   /**
-   * room-music-playlist/01: set when a song restored from the device store can
+   * set when a song restored from the device store can
    * no longer be read (storage evicted by the OS). The row stays so the DJ sees
    * what was lost and can remove it.
    */
   unavailable?: boolean;
 }
-
-// ============================================
-// SOCKET EVENT PAYLOADS
-// ============================================
 
 /** Client → MSAB: Start playing music */
 export interface AudioPlayerPlayPayload {
@@ -64,7 +48,7 @@ export interface AudioPlayerPlayPayload {
   title: string;
   duration: number;
   /**
-   * music-dj-queue/04: opt in to the FIFO waiting queue on a live-holder denial.
+   * opt in to the FIFO waiting queue on a live-holder denial.
    * Sent true only for the non-force first-track acquire; omitted (server default
    * false) keeps the legacy "denied" behavior. Track-change/takeover emits omit it.
    */
@@ -84,7 +68,7 @@ export interface AudioPlayerStopPayload {
 }
 
 /**
- * Client → MSAB: cancel a waiting-queue spot (music-dj-queue/05). Emitted when a
+ * Client → MSAB: cancel a waiting-queue spot. Emitted when a
  * queued admin presses stop/close or leaves the room while still waiting, so the
  * server dequeues them instead of granting the slot to someone who changed their
  * mind.
@@ -115,7 +99,7 @@ export interface AudioPlayerRevokedEvent {
   /** The owner who took over — or, with `reason: 'video'`, whoever started the Room Video. */
   byUserId: number;
   /**
-   * room-video-player/03: `'video'` = a Room Video took the media slot (the DJ's own
+   * `'video'` = a Room Video took the media slot (the DJ's own
    * included). Absent = the room owner force-took the music.
    */
   reason?: 'video';
@@ -123,7 +107,7 @@ export interface AudioPlayerRevokedEvent {
 
 /**
  * MSAB → queue head (targeted): the music slot is now provisionally yours.
- * music-dj-queue/04 — the grantee auto-starts their first queued track through
+ * the grantee auto-starts their first queued track through
  * the normal play flow (which succeeds via reuse-if-mine against the provisional
  * mutex). No payload beyond the room for scope-matching.
  */
@@ -133,7 +117,7 @@ export interface AudioPlayerGrantedEvent {
 
 /**
  * MSAB → room (broadcast): a Room Video took the media slot and the music
- * waiting line was cleared (room-music-playlist/04, rule "clear the line").
+ * waiting line was cleared.
  * Only clients that were waiting react; everyone else ignores it.
  */
 export interface AudioPlayerQueueClearedEvent {
@@ -154,10 +138,10 @@ export interface MusicPlayerJoinState {
 export interface AudioPlayerResponse {
   success: boolean;
   error?: string;
-  /** music-dj-queue/04: true when a denied play was placed in the waiting queue. */
+  /** true when a denied play was placed in the waiting queue. */
   queued?: boolean;
-  /** music-dj-queue/04: 1-based position in the waiting queue (with `queued`). */
+  /** 1-based position in the waiting queue (with `queued`). */
   position?: number;
-  /** room-video-player/03: with `error: 'media_slot_busy'`, who holds the slot (never queued). */
+  /** with `error: 'media_slot_busy'`, who holds the slot (never queued). */
   data?: { heldBy: 'music' | 'video'; userId: number };
 }

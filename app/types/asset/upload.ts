@@ -1,7 +1,3 @@
-// ========================================
-// Image Upload Types
-// ========================================
-
 /**
  * Allowed folders for image uploads.
  * Must match backend configuration.
@@ -39,9 +35,6 @@ export interface ImageUploadResult {
   height?: number
 }
 
-/**
- * Upload progress state.
- */
 export interface ImageUploadProgress {
   status: 'idle' | 'uploading' | 'success' | 'error'
   progress: number // 0-100
@@ -49,30 +42,17 @@ export interface ImageUploadProgress {
   result?: ImageUploadResult
 }
 
-/**
- * National ID image for agency creation.
- */
 export interface NationalIdImage {
   url: string
   file_id: string
   side: 'front' | 'back'
 }
 
-// ========================================
-// Constants
-// ========================================
-
 export const IMAGEKIT_UPLOAD_URL = 'https://upload.imagekit.io/api/v1/files/upload'
 export const IMAGEKIT_CDN_PREFIX = 'https://ik.imagekit.io/flylive/'
 
-/**
- * Maximum file size in bytes (5MB).
- */
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 
-/**
- * Allowed image MIME types.
- */
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 /** `accept` attribute value for file pickers — keeps the picker in sync with upload validation
  *  (a narrow list also hides HEIC/HEIF in most phone galleries, and some Android pickers transcode). */

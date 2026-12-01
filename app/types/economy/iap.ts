@@ -1,9 +1,5 @@
-// ========================================
-// In-App Purchase (IAP) Types
-// ========================================
 // Shapes for the native "Buy Coins" flow: backend pack catalog, store
 // (StoreKit/Play Billing) products, and the verify round-trip.
-// ========================================
 
 export type IapStore = 'apple' | 'google'
 

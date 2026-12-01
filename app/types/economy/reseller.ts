@@ -1,12 +1,4 @@
 /**
- * TypeScript types for Reviewer API
- */
-
-// ========================================
-// API Response Types
-// ========================================
-
-/**
  * Standard API response wrapper used by the backend
  * Note: Backend returns status: "success" not success: boolean
  */
@@ -28,10 +20,6 @@ export interface ApiValidationError {
   message: string
   errors: Record<string, string[]>
 }
-
-// ========================================
-// Reviewer Types
-// ========================================
 
 /**
  * Reviewer data returned from API endpoints:

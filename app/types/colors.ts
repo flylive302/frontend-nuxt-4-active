@@ -11,16 +11,8 @@
  * - error: red
  */
 
-/**
- * Semantic color values used throughout the application
- * These are the standard semantic colors that components accept
- */
 export type Colors = 'primary' | 'secondary' | 'tertiary' | 'success' | 'info' | 'warning' | 'error'
 
-/**
- * Extended color type that includes neutral
- * Use this when neutral is also a valid option
- */
 export type ExtendedColors = Colors | 'neutral'
 
 /**

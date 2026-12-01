@@ -1,6 +1,4 @@
 /**
- * Room Video Types
- *
  * Types for the "watch a video together" room feature. One user (the
  * controller) picks a video and drives play / pause / seek; every listener
  * derives the playback position from the same server-stamped snapshot.
@@ -8,10 +6,6 @@
  * Types only: parsing lives in `~/utils/video-source`, the sync clock maths in
  * `~/utils/video-clock`.
  */
-
-// ============================================
-// VIDEO SOURCE
-// ============================================
 
 /** Container of a direct (non-YouTube) video URL; picks the player backend. */
 export type VideoContainer = 'mp4' | 'hls';
@@ -49,10 +43,6 @@ export type VideoSourceParseResult =
   | { ok: true; source: RoomVideoSource }
   | { ok: false; error: VideoSourceError };
 
-// ============================================
-// SYNC SNAPSHOT
-// ============================================
-
 /**
  * Authoritative playback state, stamped by the server. Listeners never trust a
  * "current position" directly; they compute it from the snapshot with
@@ -61,13 +51,11 @@ export type VideoSourceParseResult =
 export interface RoomVideoSnapshot {
   /** User ID of the person controlling playback. */
   controllerUserId: number;
-  /** What is playing. */
   source: RoomVideoSource;
   /** Display title, when known. */
   title?: string;
   /** Total duration in seconds, when known; bounds the expected position. */
   durationSec?: number;
-  /** True while playback is paused. */
   paused: boolean;
   /** Playback position in seconds at the moment `serverTs` was stamped. */
   positionAtTs: number;
@@ -76,10 +64,6 @@ export interface RoomVideoSnapshot {
   /** Monotonic version; a listener ignores a snapshot older than the one it holds. */
   revision: number;
 }
-
-// ============================================
-// SOCKET CONTRACT (MSAB video-player domain, room-video-player 02 + 03)
-// ============================================
 
 /** `videoPlayer:stateChanged` — to the whole room, sender included. `null` = no Room Video. */
 export interface VideoPlayerStateChangedEvent {
@@ -120,9 +104,7 @@ export interface RoomVideoJoinAckFields {
   serverNow?: number;
 }
 
-// ============================================
 // PLAYER ADAPTER (one interface, one implementation per backend)
-// ============================================
 
 /**
  * `blocked` = the browser refused unmuted autoplay (`NotAllowedError`); the UI
@@ -137,7 +119,7 @@ export interface VideoAdapterError {
   message: string;
   /**
    * Plain-English cause for the Controller's toast, when the backend knows it
-   * (YouTube `onError` codes, room-video-player 08). Absent → the generic line.
+   * (YouTube `onError` codes). Absent → the generic line.
    */
   userMessage?: string;
 }
@@ -157,7 +139,7 @@ export interface VideoPlayerAdapter {
   seek(sec: number): void;
   /** Current playback position in seconds (0 before anything loaded). */
   currentTime(): number;
-  /** Source duration in seconds; 0 while unknown and for live streams (room-video-player 07). */
+  /** Source duration in seconds; 0 while unknown and for live streams. */
   duration(): number;
   /** Local mute; never affects other Watchers. */
   setMuted(muted: boolean): void;
@@ -169,10 +151,6 @@ export interface VideoPlayerAdapter {
 
 /** Builds an adapter that renders inside `container` (the panel's player slot). */
 export type VideoPlayerAdapterFactory = (container: HTMLElement) => VideoPlayerAdapter;
-
-// ============================================
-// CONTROLLER TRANSPORT (room-video-player 07)
-// ============================================
 
 /**
  * Silent, fire-and-forget Controller emits the sync composable drives. Never

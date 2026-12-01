@@ -1,13 +1,3 @@
-/**
- * Lucky Gift Types
- *
- * Type definitions for lucky draw socket events and animation state.
- */
-
-// ============================================
-// Socket Event Payloads
-// ============================================
-
 /** Payload for `lucky:result` — sender's personal draw result */
 export interface LuckyDrawResult {
   /** Cashback multiplier (0.1 – 1000) */
@@ -16,7 +6,6 @@ export interface LuckyDrawResult {
   coins_won: number;
   /** Prize tier name (e.g., "Epic", "Jackpot") */
   tier_name: string;
-  /** Gift name */
   gift_name: string;
   /**
    * End-to-end join key: the burst's primary `transaction_id`, echoed back from
@@ -45,8 +34,7 @@ export interface LuckyNoDrawPayload {
 }
 
 // Big-win announcements (room/app SVGA) are no longer lucky-specific: they now
-// flow through the unified slide overlay (`slide:play`). See ADR 0009 and
-// docs/issues/unified-slide-overlay/03-lucky-migration.md.
+// flow through the unified slide overlay (`slide:play`). See ADR 0009.
 
 /**
  * Payload for `lucky:room-result` — room-scoped win broadcast (every winning
@@ -69,14 +57,8 @@ export interface LuckyRoomResultPayload {
   has_slide: boolean;
 }
 
-// ============================================
-// Animation State
-// ============================================
-
-/** Shared fields for any floater rendered through the lucky floater pipeline */
 interface FloatingFloaterBase {
   id: number;
-  /** Discriminates a numeric win floater from a text notice floater */
   kind: 'multiplier' | 'notice';
   /** Tier-based (win) or notice color class */
   colorClass: string;
@@ -100,12 +82,7 @@ export interface NoticeFloater extends FloatingFloaterBase {
   text: string;
 }
 
-/** A single floater entry in the queue — win multiplier or no-draw notice */
 export type FloatingMultiplier = MultiplierFloater | NoticeFloater;
-
-// ============================================
-// Center Cashback State (single persistent animation)
-// ============================================
 
 /**
  * The ONE center cashback visual. Events overwrite this state — there is never
@@ -123,10 +100,6 @@ export interface CenterCashbackState {
   /** Bumped on every state overwrite so the component can restart cleanly */
   revision: number;
 }
-
-// ============================================
-// Sender Activity Band State
-// ============================================
 
 /**
  * One sender's live Lucky Gift activity, room-scoped. Reused and updated in

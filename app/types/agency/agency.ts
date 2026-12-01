@@ -1,11 +1,3 @@
-// ========================================
-// Agency System Type Definitions
-// ========================================
-
-// ========================================
-// Enums & Constants
-// ========================================
-
 /**
  * Agency operational status.
  * Only 'approved' agencies can accept members and send invitations.
@@ -22,10 +14,6 @@ export interface AgencyNationalIdImage {
   side: 'front' | 'back'
 }
 
-/**
- * Member role within an agency.
- * Determines permissions and capabilities.
- */
 export type AgencyMemberRole = 'owner' | 'admin' | 'member'
 
 /**
@@ -46,9 +34,6 @@ export type AgencyInvitationStatus = 'pending' | 'accepted' | 'declined' | 'expi
  */
 export type AgencyJoinRequestStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
 
-/**
- * Block direction type.
- */
 export type AgencyBlockerType = 'agency' | 'user'
 
 /**
@@ -56,10 +41,6 @@ export type AgencyBlockerType = 'agency' | 'user'
  * Only 'pending' requests can be processed.
  */
 export type AgencyLeaveRequestStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
-
-// ========================================
-// Base User Reference (Lightweight)
-// ========================================
 
 export interface UserReference {
   id: number
@@ -70,10 +51,6 @@ export interface UserReference {
   phone?: string | { raw: string; formatted: string; country: string } | null
 }
 
-// ========================================
-// Agency Resource
-// ========================================
-
 export interface Agency {
   id: number
   name: string
@@ -83,7 +60,6 @@ export interface Agency {
   status_label: string
   created_at: string
   
-  // Optional relations
   owner?: UserReference
   member_count?: number
   
@@ -99,10 +75,6 @@ export interface Agency {
   can_cancel?: boolean
   can_resubmit?: boolean
 }
-
-// ========================================
-// Agency Member Resource
-// ========================================
 
 export interface AgencyMember {
   id: number
@@ -128,10 +100,6 @@ export interface AgencyMember {
   cooldown_ends_at?: string | null
 }
 
-// ========================================
-// Agency Invitation Resource
-// ========================================
-
 export interface AgencyInvitation {
   id: number
   status: AgencyInvitationStatus
@@ -149,10 +117,6 @@ export interface AgencyInvitation {
   
   invited_by: UserReference
 }
-
-// ========================================
-// Agency Join Request Resource
-// ========================================
 
 export interface AgencyJoinRequest {
   id: number
@@ -174,10 +138,6 @@ export interface AgencyJoinRequest {
   processed_by?: UserReference
 }
 
-// ========================================
-// Agency Leave Request Resource
-// ========================================
-
 export interface AgencyLeaveRequest {
   id: number
   status: AgencyLeaveRequestStatus
@@ -198,19 +158,12 @@ export interface AgencyLeaveRequest {
   processed_by?: UserReference
 }
 
-// ========================================
 // User Agency Response (GET /user/agency)
-// ========================================
-
 export interface UserAgencyResponse {
   agency: Agency | null
   membership: AgencyMember | null
   is_owner: boolean
 }
-
-// ========================================
-// API Request Types
-// ========================================
 
 export interface CreateAgencyRequest {
   name: string
@@ -241,20 +194,12 @@ export interface SendInvitationRequest {
   user_id: number
 }
 
-// ========================================
-// API Filter/Query Types
-// ========================================
-
 export interface AgencyListFilters {
   search?: string
   country?: string
   per_page?: number
   cursor?: string
 }
-
-// ========================================
-// UI Helper Types
-// ========================================
 
 export interface AgencyStatusConfig {
   label: string

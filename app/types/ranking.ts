@@ -1,10 +1,6 @@
-// ========================================
-// Ranking Types
-// ========================================
 // Shape of GET /api/v1/rankings response. Mirrors:
 // - app/Http/Resources/V1/Ranking/RankingEntryResource.php
 // - app/Http/Controllers/Api/V1/Ranking/RankingController.php
-// ========================================
 
 import type { MinimalUser } from '~/types/user/bootstrap'
 import type { RankingCategory, RankingPeriod } from '~/constants/ranking'
@@ -63,7 +59,6 @@ export interface CurrentUserRank {
   subject_type: RankingSubjectType
 }
 
-/** `data` payload of the ranking endpoint. */
 export interface RankingResponseData {
   category: RankingCategory
   period: RankingPeriod

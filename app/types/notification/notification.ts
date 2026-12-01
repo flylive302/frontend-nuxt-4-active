@@ -1,43 +1,22 @@
-// ========================================
-// Notification System Type Definitions
-// ========================================
-
-// ========================================
-// Notification Types
-// ========================================
-
-/**
- * All possible notification types in the system.
- * Each type has specific data requirements and UI treatment.
- */
 export type NotificationType =
-  // Agency invitations
   | 'agency_invitation'
   | 'invitation_accepted'
   | 'invitation_declined'
   | 'invitation_expired'
   | 'invitation_cancelled'
-  // Join requests
   | 'join_request_received'
   | 'join_request_approved'
   | 'join_request_rejected'
   | 'join_request_cancelled'
-  // Membership events
   | 'member_joined'
   | 'member_left'
   | 'member_removed'
   | 'member_promoted'
   | 'member_demoted'
-  // Agency events
   | 'agency_approved'
   | 'agency_rejected'
   | 'agency_dissolved'
-  // Generic
   | 'system'
-
-// ========================================
-// Notification Resource
-// ========================================
 
 export interface Notification {
   id: string
@@ -51,36 +30,25 @@ export interface Notification {
 }
 
 /**
- * Contextual data attached to notifications.
  * Contains IDs and references needed for deep linking and display.
  */
 export interface NotificationData {
-  // Agency-related
   agency_id?: number
   agency_name?: string
   agency_logo?: string | null
   
-  // User-related
   user_id?: number
   user_name?: string
   user_avatar?: string | null
   
-  // Invitation-related
   invitation_id?: number
   
-  // Join request-related
   join_request_id?: number
   
-  // Member-related
   member_id?: number
   
-  // Generic metadata
   [key: string]: unknown
 }
-
-// ========================================
-// API Response Types
-// ========================================
 
 export interface NotificationListResponse {
   data: Notification[]
@@ -105,10 +73,6 @@ export interface UnreadCountResponse {
   }
 }
 
-// ========================================
-// Store State Types
-// ========================================
-
 export interface NotificationState {
   items: Notification[]
   unreadCount: number
@@ -117,10 +81,6 @@ export interface NotificationState {
   cursor: string | null
   lastFetched: number | null
 }
-
-// ========================================
-// UI Helper Types
-// ========================================
 
 export type NotificationColor = 'primary' | 'success' | 'warning' | 'error' | 'info' | 'neutral'
 
@@ -132,7 +92,7 @@ export interface NotificationTypeConfig {
 /**
  * Literal class strings so Tailwind v4 can extract them. A template literal
  * (`bg-${color}/15`) produces no candidate and the utility is never generated —
- * the element silently renders unstyled (see grid-cols-6, 2026-09-12).
+ * the element silently renders unstyled.
  * Typed against NotificationColor so a new colour is a typecheck failure, not
  * another missing style.
  */
@@ -157,41 +117,31 @@ export const NOTIFICATION_ICON_CLASS: Record<NotificationColor, string> = {
 }
 
 export const NOTIFICATION_TYPE_CONFIG: Record<NotificationType, NotificationTypeConfig> = {
-  // Invitations
   agency_invitation: { icon: 'i-lucide-mail', color: 'primary' },
   invitation_accepted: { icon: 'i-lucide-user-check', color: 'success' },
   invitation_declined: { icon: 'i-lucide-user-x', color: 'warning' },
   invitation_expired: { icon: 'i-lucide-clock', color: 'neutral' },
   invitation_cancelled: { icon: 'i-lucide-x', color: 'neutral' },
   
-  // Join requests
   join_request_received: { icon: 'i-lucide-user-plus', color: 'info' },
   join_request_approved: { icon: 'i-lucide-check', color: 'success' },
   join_request_rejected: { icon: 'i-lucide-x', color: 'error' },
   join_request_cancelled: { icon: 'i-lucide-x', color: 'neutral' },
   
-  // Membership
   member_joined: { icon: 'i-lucide-users', color: 'success' },
   member_left: { icon: 'i-lucide-user-minus', color: 'warning' },
   member_removed: { icon: 'i-lucide-ban', color: 'error' },
   member_promoted: { icon: 'i-lucide-arrow-up', color: 'success' },
   member_demoted: { icon: 'i-lucide-arrow-down', color: 'warning' },
   
-  // Agency
   agency_approved: { icon: 'i-lucide-check-circle', color: 'success' },
   agency_rejected: { icon: 'i-lucide-x-circle', color: 'error' },
   agency_dissolved: { icon: 'i-lucide-archive', color: 'error' },
   
-  // System
   system: { icon: 'i-lucide-bell', color: 'neutral' },
 }
 
-// ========================================
-// Polling Configuration
-// ========================================
-
 /**
- * Polling intervals for notification system.
  * Will be replaced with WebSocket when backend is ready.
  */
 export const NOTIFICATION_POLLING_CONFIG = {

@@ -1,16 +1,10 @@
-// ========================================
-// Pretty ID — Rare Auction API contract (pretty-id-step2 05, view only)
-// ========================================
-//
 // Mirrors `GET /pretty-id/auctions`, `GET /pretty-id/auctions/{id}` and
 // `GET /pretty-id/auctions/{id}/me`. All times are ISO-8601 UTC strings with
 // milliseconds. `rare_id` is TEXT of up to 8 digits with significant leading
 // zeros: never run it through `Number()`.
-// ========================================
 
 export type PrettyIdAuctionState = 'upcoming' | 'live' | 'ended' | 'cancelled'
 
-/** One row of the Rare Auction tab. */
 export interface PrettyIdAuctionCard {
   id: number
   rare_id: string
@@ -119,7 +113,6 @@ export type PrettyIdAuctionErrorCode =
 /** What the auction page knows about its snapshot. `not_found` and `error` are told apart on purpose. */
 export type PrettyIdAuctionLoadStatus = 'loading' | 'ready' | 'not_found' | 'error'
 
-/** How a load of one auction ended. */
 export type PrettyIdAuctionLoadOutcome = 'ok' | 'not_found' | 'error'
 
 /** One Rare Auction the viewer won and has not been congratulated on yet (`GET auctions/wins/unseen`). */
@@ -139,10 +132,7 @@ export interface PrettyIdAuctionWinSeenResult {
   seen: true
 }
 
-// ----------------------------------------
-// History pages (pretty-id-step2 12): Big Winners + Weekly Record
-// ----------------------------------------
-//
+// History pages: Big Winners + Weekly Record
 // One PKT (Asia/Karachi) month per call; `month` and `months` are `YYYY-MM`.
 // `months` lists the months that have finished auctions, newest first, and
 // always includes the current one. Cancelled auctions are on neither page.
@@ -159,7 +149,6 @@ export interface PrettyIdAuctionHistoryWinner {
   signature: string | null
 }
 
-/** One winning auction on Big Winners. */
 export interface PrettyIdAuctionWinnerEntry {
   auction_id: number
   rare_id: string
@@ -176,7 +165,6 @@ export interface PrettyIdAuctionWinnersBoard {
   winners: PrettyIdAuctionWinnerEntry[]
 }
 
-/** One finished auction on the Weekly Record. */
 export interface PrettyIdAuctionWeeklyRow {
   auction_id: number
   rare_id: string

@@ -1,11 +1,3 @@
-/**
- * TypeScript types for Coin Request API
- */
-
-// ========================================
-// Status & Type Definitions
-// ========================================
-
 export type CoinRequestStatus =
   | 'pending'
   | 'approved'
@@ -15,22 +7,12 @@ export type CoinRequestStatus =
 
 export type CoinRequestType = 'grant'
 
-// ========================================
-// Entity Types
-// ========================================
-
-/**
- * User info embedded in coin request responses
- */
 export interface CoinRequestUser {
   id: number
   name: string
   avatar: string | null
 }
 
-/**
- * Full coin request object from API
- */
 export interface CoinRequest {
   id: number
   user: CoinRequestUser
@@ -61,10 +43,6 @@ export interface CoinRequest {
   updated_at: string
 }
 
-// ========================================
-// Request Payloads
-// ========================================
-
 /**
  * Payload for creating a new coin grant request.
  * Backend automatically uses the user's default reviewer.
@@ -73,10 +51,6 @@ export interface CreateCoinRequestPayload {
   amount: number
   message?: string
 }
-
-// ========================================
-// API Response Types
-// ========================================
 
 /**
  * Standard API response wrapper
@@ -110,13 +84,6 @@ export interface CoinRequestPaginatedResponse<T> {
   }
 }
 
-// ========================================
-// UI Helpers
-// ========================================
-
-/**
- * Status colors for UI badges
- */
 export const STATUS_COLORS = {
   pending: 'warning',
   approved: 'success',
@@ -125,9 +92,6 @@ export const STATUS_COLORS = {
   expired: 'neutral'
 } as const
 
-/**
- * Type colors for UI badges
- */
 export const TYPE_COLORS: Record<CoinRequestType, string> = {
   grant: 'success',
 }
