@@ -1,7 +1,6 @@
 // Kind-aware one-line preview for thread lists — media/voice payloads are
 // JSON in `content`, so raw content must never be shown for them. Mirrors
-// the backend's DmMessage::getPreviewContent() so realtime bumps and REST
-// refetches render identical previews. Unknown kinds (newer server than
+// the backend's DmMessage::getPreviewContent(). Unknown kinds (newer server than
 // this OTA bundle) degrade to a neutral label, matching the bubble's
 // stale-OTA placeholder strategy.
 

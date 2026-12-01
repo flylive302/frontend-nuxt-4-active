@@ -26,9 +26,7 @@ interface FetchErrorLike {
 /**
  * Parses the `Retry-After` header's seconds form (`Retry-After: 30`).
  *
- * The HTTP-date form (`Retry-After: Wed, 21 Oct query...`) is not handled — the
- * backend only ever sends seconds (`ApiErrorResponder.php:159-172`), and guessing at
- * a date format we don't emit would only add a silent failure mode. Anything absent,
+ * The HTTP-date form is not handled — the backend only ever sends seconds. Anything absent,
  * blank, non-numeric, or negative resolves to `null` so callers fall back explicitly
  * rather than blocking on a garbage value.
  */

@@ -248,9 +248,8 @@ export interface SeatClearedEvent {
   seatIndex: number;
   userId?: number;
   /**
-   * "grace" = MSAB's delayed retention-sweep release, NOT an
-   * explicit leave/kick. Only grace clears may be swallowed by the
-   * self-retake guard.
+   * "grace" = MSAB's delayed retention-sweep release. Only grace clears may be
+   * swallowed by the self-retake guard.
    *
    * "shrink" = shrink eviction. The evicted user also
    * receives a targeted `seat:evicted` with the dedicated toast/teardown, so

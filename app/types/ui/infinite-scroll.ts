@@ -9,9 +9,8 @@ export interface InfiniteScrollItem {
  * The pagination shape `InfiniteScroll` understands.
  *
  * Deliberately flat and camelCase — it is *not* a backend wire format. A
- * consumer whose API paginates differently (Laravel's nested snake_case
- * `meta.pagination.{current_page,per_page,total}`, for one) must normalize into
- * this before handing a page back, or `hasMore` silently reads `undefined`.
+ * consumer whose API paginates differently must normalize into this before
+ * handing a page back.
  *
  * Declared once and shared by the component, its default transport, and every
  * consumer that normalizes: a second inline copy of this shape is how the

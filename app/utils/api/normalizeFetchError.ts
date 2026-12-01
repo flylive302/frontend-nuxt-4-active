@@ -20,8 +20,8 @@ export interface NormalizedError {
  * claims to return.
  *
  * The backend uses that key for two different things: Laravel's validation bag
- * (`{code: ['Enter the 6-digit code']}`) and `ApiResponse::error()`'s machine-readable
- * envelope (`{error_code: 'INVALID_VERIFICATION_CODE'}` — a bare string). The old code
+ * and `ApiResponse::error()`'s machine-readable envelope
+ * (`{error_code: 'INVALID_VERIFICATION_CODE'}` — a bare string). The old code
  * cast the payload to the array shape and trusted it, so the second form crashed on
  * `.find` and took the whole submit down with it (a mistyped
  * OTP threw instead of showing "Invalid or expired verification code").

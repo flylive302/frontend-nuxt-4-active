@@ -2,9 +2,7 @@
 // offers a moderation action (seat drawer, participant profile, members tab).
 //
 // The backend is the authority — `RoomMemberService::blockMember` and
-// `RoomPolicy` enforce the same rules and reject anything that slips past.
-// These functions exist so the UI never *offers* an action the server will
-// refuse.
+// `RoomPolicy` enforce the same rules.
 
 import type { RoomMemberRole } from '~/types/room/room'
 

@@ -14,13 +14,11 @@ import {
 /**
  * Voice mic: mono at a capped 96k target. Without the mono flag and the cap
  * the router's stereo-forced Opus config encodes the mono mic as uncapped
- * stereo — roughly half the bits go to a phantom second channel and BWE picks
- * an arbitrary rate ("weak audio"). FEC on for loss
+ * stereo. FEC on for loss
  * resilience.
  *
  * DTX on: a quiet open mic drops to ~5–6 packets/s
- * of comfort noise (measured 5.6 pkt/s in Chrome and the Android
- * WebView) instead of 25 packets/s at ptime 40; speech encodes
+ * of comfort noise instead of 25 packets/s at ptime 40; speech encodes
  * identically.
  * It was off because it froze the HLS broadcast mix — ticket 02 hardened that
  * graph and proved it on the prod FFmpeg 5.1.9

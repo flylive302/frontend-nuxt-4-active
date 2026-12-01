@@ -144,9 +144,7 @@ export async function downscaleImageToBlob(
  * must not be able to break one.
  *
  * GIFs pass through untouched: `createImageBitmap` decodes only frame 0, so the
- * re-encode would turn an animation into a still — and a one-frame JPEG always
- * "wins" the size check below. The render path's ImageKit `f-auto` transform
- * serves the GIF as animated WebP, which is where the bytes get saved instead.
+ * re-encode would turn an animation into a still.
  */
 export async function downscaleImageForUpload(file: File, options: DownscaleOptions): Promise<File> {
   if (file.type === GIF_MIME_TYPE) return file

@@ -1,7 +1,7 @@
 /**
  * Maps machine-readable socket error codes (MSAB `HandlerResult.error`) to
  * user-facing feedback. Mirrors the HTTP join gate's `errors.error_code`
- * mapping (see `normalizeFetchError`) so a blocked user sees the same
+ * mapping so a blocked user sees the same
  * "blocked from this room" feedback whether the HTTP or the MSAB socket gate
  * caught them (ADR 0017).
  */
@@ -25,9 +25,8 @@ export interface RoomBlockedJoinInfo {
 /**
  * Unknown
  * codes (plain English messages from other handlers) pass through unchanged.
- * `room_blocked` carries remaining-time info (from the MSAB Redis mirror's
- * single `TTL` read) so the message matches the HTTP gate's "blocked for
- * another X" feedback.
+ * `room_blocked` carries remaining-time info so the message matches the HTTP
+ * gate's "blocked for another X" feedback.
  */
 export function resolveSocketErrorMessage(
   error: string | undefined | null,

@@ -9,8 +9,8 @@
  * in `history.state.position` — so drill-downs and the OS/back button are
  * automatic with zero per-page config, and every new page just works.
  *
- * Sibling TAB navigations are a `push` in BOTH directions, which history cannot
- * tell apart, so their spatial left→right order is looked up in tabGroups().
+ * Sibling TAB navigations are a `push` in BOTH directions, so their spatial
+ * left→right order is looked up in tabGroups().
  * These mirror the on-screen left→right order of a tab bar's links — the NavAlt
  * `first-link` / `second-link` pairs, plus the NavHomeFooter home/discover pair.
  * Add a row here whenever a new linked tab bar is introduced.

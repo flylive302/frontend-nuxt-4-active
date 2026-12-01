@@ -47,8 +47,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     // are mounted. Cheap to call repeatedly; both composables coalesce
     // their own in-flight requests at module scope, so nothing duplicates.
     // runWithContext: this fires from a DOM/native listener, outside any
-    // injection context — composables that inject() (e.g. useToast inside
-    // useInboxActions) would otherwise warn on every foreground.
+    // injection context.
     nuxtApp.runWithContext(() => {
       void useUserSync().syncUser()
       void useInboxReconcile().reconcileInbox('foreground')

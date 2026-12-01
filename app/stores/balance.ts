@@ -38,8 +38,7 @@ export const useBalanceStore = defineStore('balance', () => {
   const charmXp = ref<string | null>(null)
   /**
    * High watermark for `apply`.
-   * The `seq` is a monotonic per-user ledger counter minted server-side in
-   * Redis (MSAB `domains/gift/ledger.lua-scripts.ts`) — durable across a
+   * The `seq` is a monotonic per-user ledger counter — durable across a
    * socket reconnect, so this is reset only on logout / user switch
    * (`reset()`), never on reconnect and never by `seed()`.
    */

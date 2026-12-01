@@ -33,10 +33,10 @@ export function resolveGameContainer(layout: GameLayout): GameContainer {
  * A Fly game's origin as `scheme://host[:port]`, or `null` if it is not one.
  *
  * The same string is the iframe `src`, the exact `event.origin` every inbound
- * message must match, and the `targetOrigin` of every outbound one — so it is
- * normalised once here. The server already sends this form; anything with a path,
- * query, fragment, credentials or a non-http(s) scheme is refused rather than
- * trimmed, because guessing which part was meant would loosen the origin GATE.
+ * message must match, and the `targetOrigin` of every outbound one. The server
+ * already sends this form; anything with a path, query, fragment, credentials
+ * or a non-http(s) scheme is refused rather than trimmed, because guessing which
+ * part was meant would loosen the origin GATE.
  */
 export function normalizeGameOrigin(origin: string | null | undefined): string | null {
   if (typeof origin !== 'string' || origin === '') {
