@@ -1,8 +1,4 @@
-// ========================================
-// Malformed list-payload reporter
-// ========================================
-//
-// Diagnostic instrumentation for JAVASCRIPT-VUE-74: a list endpoint returned
+// Diagnostic instrumentation: a list endpoint returned
 // something whose `data` was not an array, which used to leave a store's
 // `items` undefined and crash a render-time computed.
 //
@@ -19,7 +15,6 @@
 //
 // Deduped per endpoint per page-load — this fires on a render path and must
 // never become an event-quota problem.
-// ========================================
 
 import * as Sentry from '@sentry/nuxt'
 
@@ -50,10 +45,6 @@ function describe(payload: unknown): Record<string, unknown> {
   return { payloadType: payload === null ? 'null' : typeof payload }
 }
 
-/**
- * Report a list endpoint whose `data` was not an array.
- * No-ops on repeat calls for the same endpoint within a page load.
- */
 export function reportMalformedPayload(endpoint: string, payload: unknown): void {
   if (reported.has(endpoint)) return
   reported.add(endpoint)

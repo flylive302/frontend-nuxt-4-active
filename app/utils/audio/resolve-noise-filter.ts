@@ -1,10 +1,7 @@
 /**
- * RNNoise mic-filter resolution — pure, so it can be unit-tested without a
- * real AudioContext or device.
- *
  * The filter runs on an AudioWorklet, which costs CPU. Low-tier devices (see
  * `~/utils/device-class.ts`) are the ones most likely to already be struggling
- * with the mic AudioContext passthrough (F-26), so 'auto' only turns it on for
+ * with the mic AudioContext passthrough, so 'auto' only turns it on for
  * mid/high tiers — and only when the browser actually supports AudioWorklet.
  */
 
@@ -30,7 +27,6 @@ export function resolveNoiseFilter(
   return workletSupported && (deviceClass === 'mid' || deviceClass === 'high');
 }
 
-/** True when this browser can load and run an AudioWorklet-based node. */
 export function isAudioWorkletSupported(): boolean {
   if (typeof AudioWorkletNode === 'undefined') return false;
 

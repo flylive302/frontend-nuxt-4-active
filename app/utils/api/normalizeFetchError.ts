@@ -23,7 +23,7 @@ export interface NormalizedError {
  * (`{code: ['Enter the 6-digit code']}`) and `ApiResponse::error()`'s machine-readable
  * envelope (`{error_code: 'INVALID_VERIFICATION_CODE'}` — a bare string). The old code
  * cast the payload to the array shape and trusted it, so the second form crashed on
- * `.find` and took the whole submit down with it (Sentry JAVASCRIPT-VUE-5B: a mistyped
+ * `.find` and took the whole submit down with it (a mistyped
  * OTP threw instead of showing "Invalid or expired verification code").
  *
  * Anything that is not an array of usable strings is dropped rather than coerced: it
@@ -49,7 +49,6 @@ function normalizeFieldErrors(errors: unknown): Record<string, string[]> | undef
 }
 
 /**
- * First message of the first field, or `fallback` when there are no field errors.
  * `normalizeFieldErrors` guarantees every retained field has at least one non-blank
  * string, so no per-field fallback is needed here.
  */
@@ -62,7 +61,6 @@ function firstValidationMessage(
   return first ?? fallback
 }
 
-/** `data.meta` when it's a usable object, else undefined. */
 function extractMeta(data: unknown): Record<string, unknown> | undefined {
   const meta = (data as { meta?: unknown } | undefined)?.meta
   return meta && typeof meta === 'object' && !Array.isArray(meta)

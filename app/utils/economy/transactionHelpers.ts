@@ -1,9 +1,3 @@
-// ========================================
-// Transaction Helper Functions (Pure Utils)
-// ========================================
-// No reactivity, no store imports — pure functions only.
-// ========================================
-
 import {
   RARE_ID_LABEL_SUFFIXES,
   STORE_PURCHASE_LABELS,
@@ -13,16 +7,10 @@ import {
 import type { IapStore } from '~/types/economy/iap'
 import type { RareIdTransactionType, Transaction } from '~/types/economy/wallet'
 
-/**
- * Check if transaction is positive (user gained) or negative (user spent).
- */
 export function isPositiveTransaction(transaction: Transaction): boolean {
   return transaction.amount.value >= 0
 }
 
-/**
- * Get the display name for the other party, or fallback.
- */
 export function getOtherPartyDisplay(transaction: Transaction): string {
   if (!transaction.other_party) return 'System'
   return transaction.other_party.signature || transaction.other_party.name
@@ -51,7 +39,7 @@ export function isRareIdTransaction(
 }
 
 /**
- * Rare ID from `metadata.rare_id`, or null when absent/blank. Kept as a string:
+ * Kept as a string:
  * Rare IDs can carry significant leading zeros.
  */
 function resolveRareId(transaction: Transaction): string | null {

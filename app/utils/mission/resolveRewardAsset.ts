@@ -1,6 +1,3 @@
-// Pure function — no Vue reactivity, no store imports.
-// Resolves display metadata for a milestone reward from already-loaded bootstrap data.
-
 import type { MilestoneReward } from '~/types/mission/recharge'
 import type { BootstrapProp, VipLevel } from '~/types/user/bootstrap'
 import type { Badge } from '~/types/progression/badge'

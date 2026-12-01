@@ -1,6 +1,4 @@
 /**
- * Retry / rate-limit policy for the rooms feed (home-room-feed/12, /13).
- *
  * Pure functions only — no Vue reactivity, no store imports. `server/api/rooms.get.ts`
  * runs in a Cloudflare Worker and imports `ROOMS_RETRY_STATUS_CODES` from here, so
  * nothing in this file may assume a browser (`window`, `document`, etc.).
@@ -45,13 +43,11 @@ export function parseRetryAfterSeconds(value: string | null | undefined): number
   return Math.floor(seconds)
 }
 
-/** True when `error` is the `ofetch`/`$fetch` shape for an HTTP 429. */
 export function isTooManyRequestsError(error: unknown): boolean {
   const e = error as FetchErrorLike | undefined
   return e?.response?.status === 429
 }
 
-/** Reads and parses the `Retry-After` header off an `ofetch`/`$fetch` error, if present. */
 export function getRetryAfterSeconds(error: unknown): number | null {
   const e = error as FetchErrorLike | undefined
   const headers = e?.response?.headers
@@ -74,19 +70,17 @@ export function rateLimitedUntilFromRetryAfter(
   return now + seconds * 1000
 }
 
-/** Whether rooms requests are still blocked by an earlier 429. */
 export function isRateLimitActive(rateLimitedUntil: number | null, now: number = Date.now()): boolean {
   return typeof rateLimitedUntil === 'number' && rateLimitedUntil > now
 }
 
-/** Seconds left until a rooms request may be sent again, floored at 0. */
 export function remainingRateLimitSeconds(rateLimitedUntil: number | null, now: number = Date.now()): number {
   if (!isRateLimitActive(rateLimitedUntil, now)) return 0
   return Math.ceil((rateLimitedUntil! - now) / 1000)
 }
 
 /**
- * User-facing copy for a failed rooms fetch. A 429 reads very differently from a
+ * A 429 reads very differently from a
  * generic failure — "we are throttled, wait Ns" is actionable in a way "something
  * broke" is not.
  */

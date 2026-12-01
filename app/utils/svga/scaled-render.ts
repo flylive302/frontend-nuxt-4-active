@@ -1,5 +1,5 @@
 /**
- * android-client-performance/15 — port of svga@2.1.1 render path so we can
+ * port of svga@2.1.1 render path so we can
  * pre-scale the context; keep in sync if the lib is upgraded.
  *
  * Small SVGA players (avatar frames, 44–66 css px) still draw at full entity
@@ -14,8 +14,6 @@
  * "improve" the math — only the entry point (drawing straight onto a
  * pre-scaled ctx instead of an offscreen canvas) differs from the original.
  */
-
-// ---- Minimal entity/sprite/frame shapes we touch ----
 
 export interface SvgaTransform {
   a?: number;
@@ -124,8 +122,6 @@ export interface Scaled2DContext {
   lineJoin: CanvasLineJoin;
 }
 
-// ---- computeScaledSize ----
-
 export interface ComputeScaledSizeArgs {
   cssWidth: number;
   dpr: number;
@@ -149,7 +145,7 @@ export interface ScaledSize {
  * Chromium only GPU-accelerates a 2D canvas whose backing-store area is at
  * least 257×256 px (`kMinimumAccelerated2dCanvasSize`). A smaller canvas is
  * software-rasterised and repainted with its containing layer — measured
- * 2026-09-23 (Oppo A6x): 133×133 frame canvases turned `Paint` from 0.8 s to
+ * (Oppo A6x): 133×133 frame canvases turned `Paint` from 0.8 s to
  * 27 s per minute, repainting the full 720×1570 root every frame. So the
  * scaled size never drops below this area.
  */
@@ -172,7 +168,7 @@ export function computeScaledSize({
   return { width: targetW, height: targetH, scale: targetW / entityWidth };
 }
 
-// ---- ported render functions (1:1 with svga@2.1.1) ----
+// ported render functions (1:1 with svga@2.1.1)
 
 const VALID_BEZIER_METHODS = 'MLHVCSQRZmlhvcsqrz';
 
@@ -507,8 +503,6 @@ export function renderSpritesScaled(
   });
 }
 
-// ---- drawFrameScaled: pure frame-draw step, bindable to a real Player ----
-
 /** A canvas-like container: only the sizing fields the draw step touches. */
 export interface ScaledContainer {
   width: number;
@@ -533,9 +527,7 @@ export interface DrawFrameScaledArgs {
 }
 
 /**
- * Pure frame-draw step for a pre-scaled player: resizes/clears the container
- * canvas as needed, applies the scale transform, and renders every sprite
- * straight onto `ctx` (no offscreen canvas). Callers bind this to a real
+ * Callers bind this to a real
  * `Player` instance's `container`/`ctx`/`videoEntity`/`bitmapsCache`/etc.
  */
 export function drawFrameScaled(args: DrawFrameScaledArgs): void {

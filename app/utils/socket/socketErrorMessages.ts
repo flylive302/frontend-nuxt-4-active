@@ -3,10 +3,9 @@
  * user-facing feedback. Mirrors the HTTP join gate's `errors.error_code`
  * mapping (see `normalizeFetchError`) so a blocked user sees the same
  * "blocked from this room" feedback whether the HTTP or the MSAB socket gate
- * caught them (ADR 0017 / room-blocks 03).
+ * caught them (ADR 0017).
  */
 
-/** "blocked for another 2h 15m" / "blocked for another 45s" style suffix. */
 export function formatRemainingSeconds(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds))
   const hours = Math.floor(total / 3600)
@@ -24,7 +23,7 @@ export interface RoomBlockedJoinInfo {
 }
 
 /**
- * Resolve a socket `HandlerResult.error` string to display text. Unknown
+ * Unknown
  * codes (plain English messages from other handlers) pass through unchanged.
  * `room_blocked` carries remaining-time info (from the MSAB Redis mirror's
  * single `TTL` read) so the message matches the HTTP gate's "blocked for
@@ -53,7 +52,7 @@ export function resolveSocketErrorMessage(
 }
 
 /**
- * True when MSAB answered `room_handover` (keep-watching 20): the join hit a
+ * True when MSAB answered `room_handover`: the join hit a
  * server that just lost the room's ownership claim during an instance
  * refresh. Transient — the caller retries once (`ROOM_JOIN_HANDOVER_RETRY_MS`).
  */
@@ -61,7 +60,6 @@ export function isRoomHandoverSocketError(error: string | undefined | null): boo
   return error === 'room_handover'
 }
 
-/** True when the socket error is the room-block gate's machine-readable code. */
 export function isRoomBlockedSocketError(error: string | undefined | null): boolean {
   return error === 'room_blocked'
 }

@@ -2,9 +2,9 @@ import { ROOM_JOIN_HANDOVER_MAX_RETRIES } from '~/constants/room'
 import { isRoomHandoverSocketError } from '~/utils/socket/socketErrorMessages'
 
 /**
- * GATE (pure): should a failed `room:join` be retried?
+ * GATE
  *
- * keep-watching 20 / room-pin-owner-mismatch: only the machine-readable
+ * only the machine-readable
  * `room_handover` answer is retryable — it means the join was routed to a
  * server that just lost the room's ownership claim mid instance-refresh, and
  * the owner will have asserted the pin by the time the retry fires. Any other

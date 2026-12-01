@@ -1,6 +1,3 @@
-// ========================================
-// Parse a "you are blocked" API reply (account-bans 03)
-// ========================================
 // Pure. Given an HTTP status and response body, return the block it describes,
 // or null when the reply is anything else — a plain 401 ("Session ended"), a
 // Room Block's 403 `user_blocked`, a malformed body.

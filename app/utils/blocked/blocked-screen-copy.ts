@@ -1,6 +1,3 @@
-// ========================================
-// Blocked screen copy (account-bans 03)
-// ========================================
 // Pure. Turns a BlockInfo + the clock + sign-in state into everything /blocked
 // needs to render. No Vue, no stores, no `new Date()` of its own — `now` is
 // always passed in, so the page controls the tick and tests are deterministic.
@@ -45,7 +42,6 @@ export function formatBlockEnd(end: Date): string {
   return end.toLocaleString(undefined, BLOCKED_END_DATE_FORMAT)
 }
 
-/** The end of the block, or null when permanent / unreadable. */
 function parseBlockEnd(until: string | null): Date | null {
   if (!until) return null
   const end = new Date(until)
@@ -56,7 +52,6 @@ function plural(count: number, unit: string): string {
   return `${count} ${unit}${count === 1 ? '' : 's'}`
 }
 
-/** Rounds down to the largest whole unit: days, then hours, then minutes (at least 1). */
 function formatTimeLeft(remainingMs: number): string {
   const hours = Math.floor(remainingMs / MS_PER_HOUR)
   const days = Math.floor(hours / HOURS_PER_DAY)
