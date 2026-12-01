@@ -42,8 +42,7 @@ export const GAME_MESSAGE_OUT = {
  * No duration works. The signals that would clear it are both unusable —
  * `OpenGameSucc` is logged inside their build and never posted to us, and an
  * iframe `load` waits for a whole Cocos bundle, which had still not fired 20
- * seconds after the player was already spinning. The timeout therefore fired on
- * healthy sessions and covered a working game with "The game did not load".
+ * seconds after the player was already spinning.
  *
  * A game that genuinely fails renders its own error with a Reboot button, which is
  * more specific than anything we could show. See `useRoomGames.ts`.
@@ -57,8 +56,8 @@ export const GAME_PANEL_TITLE = 'Games';
  *
  * Wealth level 0 is "below the first level definition" on both sides of the wire
  * (`computeLevelStatus` in `app/utils/levels.ts` and `LevelService::getLevelStatusForType`
- * both return 0, not 1), so this threshold means "reached level 2", not "reached the
- * second tier of a 1-indexed scale". Do not change one without the other.
+ * both return 0, not 1), so this threshold means "reached level 2". Do not change
+ * one without the other.
  *
  * ⚠️ Client-side only. `/games/launch` gates on the JoyPlay kill switch alone — a
  * level-0 user calling the endpoint directly is still served a session.

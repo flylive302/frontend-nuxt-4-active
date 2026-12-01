@@ -70,8 +70,7 @@ export function useSeatActions({
     }
 
     // Update local seat state for the current user.
-    // (Socket.IO's socket.to() excludes sender, so we never receive a
-    //  seat:updated event for our own action — we must update locally.)
+    // (Socket.IO's socket.to() excludes sender — we must update locally.)
     if (response.success && authStore.user) {
       // Ensure the local user is in the participants map so seatsWithUsers
       // can resolve them. If absent (e.g. rejoin race), seed from authStore.

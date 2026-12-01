@@ -16,9 +16,8 @@ type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
  *   Capacitor Share sheet → Web Share API → clipboard copy
  *
  * The native plugin is only present in a published AAB, so on an OTA-updated
- * shell that predates it `Share.canShare()` rejects with "not implemented" and
- * the chain falls through to the clipboard. That is the expected native
- * behaviour until the next store release — not an error path.
+ * shell that predates it the chain falls through to the clipboard — not an
+ * error path.
  */
 export function useRoomShare() {
   const roomStore = useRoomStore();

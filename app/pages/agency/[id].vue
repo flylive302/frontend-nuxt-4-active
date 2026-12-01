@@ -23,8 +23,7 @@ const joinMessage = ref('')
 const showJoinModal = ref(false)
 
 const agency = computed(() => agencyStore.currentAgency.agency)
-// A deleted account's membership can arrive without `user`; rendering it would
-// crash the whole page on `member.user.signature`.
+// A deleted account's membership can arrive without `user`.
 const members = computed(() =>
   agencyStore.currentAgency.members.filter(
     (m): m is AgencyMember & { user: UserReference } => m.user != null,

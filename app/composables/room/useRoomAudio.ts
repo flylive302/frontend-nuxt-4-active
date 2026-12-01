@@ -108,8 +108,7 @@ let _drainInFlight: Promise<void> | null = null;
  * `watch()` in the composable body: `useRoomAudio()` is first called inside a
  * room component's `setup()`, so a body-level watcher would bind to that
  * component's scope and Vue would auto-dispose it on unmount — after which
- * re-entering a room would never re-arm the mic FGS (silently breaking both
- * halves of AC #2). A detached scope is ownerless and lives for the app process.
+ * re-entering a room would never re-arm the mic FGS.
  * Created once (`fgsScope ??=`); the coordinator is a no-op off Android, so the
  * always-on watch is harmless on web/iOS.
  */
@@ -728,8 +727,8 @@ export function useRoomAudio(): UseRoomAudioReturn {
       // Guard with the LIVE mediasoup state, not the store flag: the store's
       // isProducing is only cleared by an explicit stopAudio, so it stays
       // stale-true when the producer dies with the old transport on reconnect
-      // — which skipped the re-produce and left a silent seat (the
-      // long-mute audio-loss bug). The computed reflects the actual producer.
+      // — which skipped the re-produce and left a silent seat. The computed
+      // reflects the actual producer.
       isProducing: isProducing.value,
       // Read the document's own visibility HERE, at decision time, and pass it
       // in as a plain boolean. The VueUse composable in the lifecycle

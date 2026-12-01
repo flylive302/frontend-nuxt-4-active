@@ -8,12 +8,9 @@ import { onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 'vue';
  * layer. Two kinds of overlay are invisible to that mechanism and must register
  * here instead:
  *
- * - **Not a Reka layer at all** — a raw `<Teleport>` + `v-if` viewer. Escape
- *   reaches no listener, so without a registration the back button would sail
- *   straight past it and navigate away with the overlay still on screen.
+ * - **Not a Reka layer at all** — a raw `<Teleport>` + `v-if` viewer.
  * - **A Reka layer that refuses Escape** — `:dismissible="false"` /
- *   `:prevent-close="true"`. Escape is swallowed by design, so back would be
- *   consumed and yet close nothing, stranding the user.
+ *   `:prevent-close="true"`.
  *
  * Registering also lets a component route back to the *right* close path rather
  * than a generic one — the mission finale must go through `dismiss()` so the

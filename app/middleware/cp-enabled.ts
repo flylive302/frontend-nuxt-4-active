@@ -3,8 +3,7 @@
 // Cold deep link: route middleware runs before `/bootstrap` has answered, so
 // the store still holds the off defaults. Reading it then would 404 an enabled
 // event. We wait for bootstrap to settle (`complete` | `error`), bounded so a
-// dead backend cannot hang navigation. A warm open is `complete` immediately
-// (persisted catalog) and a background revalidate refreshes the flag.
+// dead backend cannot hang navigation.
 // A failed or timed-out bootstrap counts as off.
 import { CP_GATE_WAIT_MS } from '~/constants/bootstrap'
 

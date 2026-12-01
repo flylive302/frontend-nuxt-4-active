@@ -1,8 +1,6 @@
 /**
  * Minimum interval between outgoing `dm:typing` emits while composing.
- * Must stay >= the MSAB rate-limit window
- * (RATE_LIMIT_TYPING_WINDOW_SECONDS, default 2s) so the client never gets
- * silently rate-limited under normal typing.
+ * Must stay >= the MSAB rate-limit window (RATE_LIMIT_TYPING_WINDOW_SECONDS, default 2s).
  */
 export const TYPING_EMIT_THROTTLE_MS = 2000
 

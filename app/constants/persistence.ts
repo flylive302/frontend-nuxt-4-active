@@ -3,8 +3,7 @@
 // every store now persists to localStorage, and the cookies below are only
 // read once, as a legacy seed, on the first boot after the OTA that moved them.
 //
-// ⚠️ Renaming any of these orphans every existing user's saved value — the
-// store reads empty once, with no error anywhere.
+// ⚠️ Renaming any of these orphans every existing user's saved value.
 
 /**
  * `auth.token`. Its own key on purpose: `auth.user` already persists to

@@ -344,8 +344,7 @@ export const SPEAKER_ACTIVE_TTL_MS = 2_000;
  * credit the full GCV.
  *
  * COUPLED to the backend setting `gift.lucky_split_percentage` (default
- * 10.00 → 0.10). If that setting changes, update this constant to match, or the
- * displayed seat total will diverge from the backend split base.
+ * 10.00 → 0.10). If that setting changes, update this constant to match.
  */
 export const LUCKY_SPLIT_SHARE = 0.1;
 
@@ -362,8 +361,8 @@ export const GIFT_PRELOAD_DEBOUNCE_MS = 300;
 
 /**
  * Canonical block/kick durations, mirroring the backend `BlockDuration` enum
- * (ADR 0017). Every kick MUST carry one of these — there is no duration-less
- * kick. Order matches the duration popup's display order.
+ * (ADR 0017). Every kick MUST carry one of these. Order matches the duration
+ * popup's display order.
  */
 export const BLOCK_DURATIONS = [
   { value: '15m', label: '15 minutes' },

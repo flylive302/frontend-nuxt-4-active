@@ -519,10 +519,8 @@ export function setupRoomEventHandlers(
   socket.on('room.member_removed', memberRemovedEjectionHandler);
 
   // Profile sync — keeps participant data fresh when MSAB broadcasts a profile change.
-  // Private balance fields (coins, diamonds) are stripped — they are not stored in
-  // participantsStore and must never leak to other participants.
-  // XP fields (wealth_xp, charm_xp) pass through — they come from the
-  // balance.updated → user:profileSync path and represent public participant data.
+  // Private balance fields (coins, diamonds) are stripped — they must never leak
+  // to other participants. XP fields (wealth_xp, charm_xp) pass through.
 
   socket.on('user:profile_updated', (event: { user_id: number; profile: Partial<RoomParticipant> }) => {
     // Strip private balance fields only — XP is public participant data
@@ -703,8 +701,7 @@ export function setupRoomEventHandlers(
             label: 'Accept',
             color: 'primary',
             // Nothing awaits a toast action, so an async handler's rejection
-            // escapes as an unhandled rejection — which is how a dismissed mic
-            // prompt reached Sentry. Terminate the chain here.
+            // escapes as an unhandled rejection. Terminate the chain here.
             onClick: () => void acceptSeatInvite(),
           },
           {

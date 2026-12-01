@@ -15,9 +15,8 @@ const { countries, loading: countriesLoading, ensureLoaded: ensureCountriesLoade
  * Sentinel for the "no country filter" entry.
  *
  * Not `''`: an empty string is not a safe item value for the underlying Reka
- * select primitive, and it is not a valid ISO-3166 alpha-2 code either, so it
- * can never collide with a real country. Mapped back to `''` before it reaches
- * the store, which is what the composable treats as "don't send the param".
+ * select primitive. Mapped back to `''` before it reaches the store, which is
+ * what the composable treats as "don't send the param".
  */
 const ALL_COUNTRIES = 'ALL'
 

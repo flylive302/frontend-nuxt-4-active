@@ -7,17 +7,6 @@
  * rule, and the native shim does not rewrite it. The real endpoint lives on the
  * API (`GET /api/v1/health`, `backend/routes/api.php`), and `apiBase` already
  * ends in `/api/v1` — so the correct call is `api('/health')`.
- *
- * 🔴 It was broken in OPPOSITE directions per platform, which is why nobody
- * caught it:
- *   web    → the SPA fallback answers, so the probe reported "online" even
- *            with the API down, and Retry bounced the user off this page.
- *   native → no server at that origin at all, so the probe ALWAYS failed and
- *            Retry could never succeed — a user restored to full connectivity
- *            stayed stuck on the offline screen.
- *
- * Going through `useApi` also means the probe now carries the auth, correlation
- * and device headers every other API call carries.
  */
 
 /** Matches the previous probe's budget; the shared client's default is longer. */

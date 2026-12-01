@@ -1,7 +1,6 @@
 /**
  * The official web coin shop (repo `portal-nuxt`, CF Worker `payment-portal-flylive`).
- * Web-only: never link to it from the native shells — Apple 3.1.1 and Google
- * Play's payments policy both forbid steering users to an outside purchase.
+ * Web-only: never link to it from the native shells.
  */
 export const RECHARGE_PORTAL_URL = 'https://flyliverecharge.com/'
 
