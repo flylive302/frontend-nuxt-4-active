@@ -137,6 +137,99 @@ check_no_use_cookie() {
 
 check_no_use_cookie app
 
+# Comment rule: no banners/dividers, no ticket/epic/bug-id/date tags — `git blame` links a line
+# to its change. ADR refs (`ADR 0038`, `ADR-0038`) are fine. Only comment text is read
+# (`//`, `/* */`, `<!-- -->`, multi-line too) in app/**/*.ts and app/**/*.vue.
+# Kept-on-purpose lines live in scripts/comment-check-exempt.txt as `path|exact substring of
+# the line`, never by line number. An entry that no longer matches only warns, so removing a
+# kept tag later never turns the check red.
+#
+# ⚠️ Known limitations of a regex check:
+#   - `some-words NN` (two digits after a space) reads as an epic ticket, so a hyphenated
+#     word before a bare number (`long-press 50 ms`) trips it. Rephrase or exempt.
+#   - The `/NN` form skips Tailwind colour prefixes (`bg-`, `to-`, …) — an epic named
+#     like one would slip through.
+#   - `//` or `/*` inside a string only counts after whitespace or punctuation, so URLs and
+#     `image/*` are safe; a `<!--` inside a TS string is read as a comment.
+read -r -d '' COMMENT_SCAN <<'PERL' || true
+use strict; use warnings; use File::Find;
+my ($root, $exempt_file) = @ARGV;
+my (%exempt, %used);
+if (open my $ef, '<', $exempt_file) {
+  while (<$ef>) { s/\r?\n\z//; next if /^\s*(#|$)/; my ($p, $s) = split /\|/, $_, 2;
+    push @{ $exempt{$p} }, $s if defined $s && length $s }
+}
+my @files; find(sub { push @files, $File::Find::name if -f && /\.(ts|vue)\z/ }, $root);
+# 4+ `=` at one end only: a wrapped `=== false` line is not a banner; `=== X ===` (both ends) is.
+my $deco = qr/={4,}|-{3,}|[─═━]{2,}/;
+my $tw = qr/(?:bg|text|from|via|to|border|ring|fill|stroke|shadow|outline|divide|decoration|placeholder|accent|caret)/;
+my $std = qr/(?:ISO|UTF|SHA|AES|RFC|HTTP|TLS|ECMA|ES|IEEE|CRC|MD|HMAC|PBKDF|WCAG)/;
+sub banner { my $t = shift; $t =~ s{^\s*(?:\*\s+|/+\s*)?}{}; $t =~ s/\s+\z//;
+  $t =~ /^[=\-─═━~#_*]{3,}\z/ || $t =~ /^(?:$deco)\s*\S/ || $t =~ /\S\s*(?:$deco)\z/
+    || $t =~ /^={3,}\s*\S.*\S\s*={3,}\z/ }
+sub tagged { my $t = shift; $t =~ s/\bADR[- ]\d{4}\b//g;
+  while ($t =~ m{(?<![\w-])([a-z][a-z0-9]+)(?:-[a-z][a-z0-9]+)+([/ ])\d{2}(?![\d%a-z]|\.\d)}g) {
+    return 1 unless $2 eq '/' && $1 =~ /^$tw\z/ }
+  return $t =~ /\btickets?\s+#?\d/i
+      || $t =~ /(?<![\w-])(?!$std-)[A-Z][A-Z0-9]+(?:-[A-Z][A-Z0-9]*)*-\d[0-9A-Z]*\b/
+      || $t =~ /(?<!\d)20\d\d-(?:0[1-9]|1[0-2])(?!\d)/ }
+for my $f (sort @files) {
+  open my $fh, '<', $f or die "$f: $!";
+  my $end = '';
+  while (my $line = <$fh>) {
+    $line =~ s/\r?\n\z//; my ($rest, @c) = ($line);
+    while (length $rest) {
+      if ($end) { my $i = index $rest, $end;
+        if ($i < 0) { push @c, $rest; last }
+        push @c, substr $rest, 0, $i; $rest = substr $rest, $i + length $end; $end = ''; next }
+      last unless $rest =~ m{(?:^|(?<=[\s;,(){}\[\]=>]))(//|/\*)|(<!--)};
+      my $tok = $1 // $2; my $after = substr $rest, $+[0];
+      if ($tok eq '//') { push @c, $after; last }
+      $end = $tok eq '/*' ? '*/' : '-->'; $rest = $after;
+    }
+    my ($b, $t) = (0, 0);
+    for (@c) { $b ||= banner($_); $t ||= tagged($_) }
+    next unless $b || $t;
+    my @hit = grep { index($line, $_) >= 0 } @{ $exempt{$f} || [] };
+    if (@hit) { $used{"$f|$_"} = 1 for @hit; next }
+    (my $shown = $line) =~ s/^\s+//;
+    print "B $f:$.: $shown\n" if $b;
+    print "T $f:$.: $shown\n" if $t;
+  }
+  close $fh;
+}
+for my $p (sort keys %exempt) { for (@{ $exempt{$p} }) { print "S $p|$_\n" unless $used{"$p|$_"} } }
+PERL
+
+check_comment_hygiene() {
+  local target="$1"
+  local exempt=scripts/comment-check-exempt.txt
+  local out banners tags stale
+  out=$(perl -CSD -Mutf8 -e "$COMMENT_SCAN" "$target" "$exempt")
+  banners=$(printf '%s\n' "$out" | sed -n 's/^B //p')
+  tags=$(printf '%s\n' "$out" | sed -n 's/^T //p')
+  stale=$(printf '%s\n' "$out" | sed -n 's/^S //p')
+  if [[ -n "$banners" ]]; then
+    echo "FAIL: Banner/divider comment — no banners or section labels; keep a real why, drop the decoration"
+    printf '%s\n' "$banners"
+    violations=$((violations + 1))
+  fi
+  if [[ -n "$tags" ]]; then
+    echo "FAIL: Ticket/epic/bug-id/date tag in a comment — remove the tag, keep the why; git blame links a line to its change (ADR refs are fine)"
+    printf '%s\n' "$tags"
+    violations=$((violations + 1))
+  fi
+  if [[ -n "$banners$tags" ]]; then
+    echo "      If one must stay, add '<path>|<exact substring of the line>' under a '# reason' line in $exempt."
+  fi
+  if [[ -n "$stale" ]]; then
+    echo "WARN: exempt entries that match no comment any more (safe to delete from $exempt):"
+    printf '%s\n' "$stale"
+  fi
+}
+
+check_comment_hygiene app
+
 if [[ $violations -gt 0 ]]; then
   echo "Frontend architecture checks failed with $violations violation group(s)."
   exit 1

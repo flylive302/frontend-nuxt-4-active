@@ -1,0 +1,61 @@
+# Lines the comment check in architecture-check.sh lets through on purpose.
+# Format: <path>|<exact substring of the line>  (never a line number — lines move).
+# Put a '# reason' line above every entry.
+
+# Banner pair kept around the Nuxt app augmentation block (both lines are identical).
+app/types/asset/vap.d.ts|// ========================================
+
+# Kept by the comment cleanup: the tag is part of what the sentence says.
+app/composables/events/useEventBanners.ts|Reviewed under observability-audio-quality/12
+
+# Kept by the comment cleanup: the tag explains the @param value.
+app/composables/lucky/useLuckyFly.ts|ticket 15 — a batch item's merged tap count
+
+# Kept by the comment cleanup: the tag says where the server-side dequeue lives.
+app/composables/room/audio/useRoomAudioPlayer.ts|dequeue on cancel/leave is ticket 05
+
+# Kept by the comment cleanup: the file header's later "This lived inline…" leans on it.
+app/composables/room/useHomeRoomsData.ts|(observability-audio-quality/12)
+
+# Kept by the comment cleanup: the tag is the lead-in of the sentence.
+app/composables/shared/useGeolocation.ts|observability-audio-quality/12: there is no FlyLive API call
+
+# The date carries meaning: when the bitrate changed.
+app/constants/audio.ts|64k until 2026-08-23
+
+# Kept by the comment cleanup: the comment later says "Before this epic".
+app/services/foregroundServiceCoordinator.ts|(mic-fgs-crash 04)
+
+# Kept by the comment cleanup: the tag dates the older backend shape the code still accepts.
+app/types/room/games.ts|before fly-games-ludo 01/03
+
+# Kept by the comment cleanup: the tag dates the older backend shape (no `provider`) the code still accepts.
+app/utils/games.ts|before fly-games-ludo 01
+# Kept by the comment cleanup: the tag dates the older backend shape (no `places`) the code still accepts.
+app/utils/games.ts|before fly-games-ludo 03
+
+# Kept by the comment cleanup: the tag is the subject of the sentence.
+app/utils/audio/producer-codec-options.ts|ticket 02 hardened
+
+# Kept by the comment cleanup: the comment goes on to grade "01's fix".
+app/utils/reload-telemetry.ts|ticket 01's rehydration
+
+# Kept by the comment cleanup: the tags are the subject of the sentence.
+app/utils/silent-join.ts|`observability-audio-quality` tickets 01–03
+
+# Kept by the comment cleanup: the tag is part of the file's one-line summary.
+app/utils/stall-telemetry.ts|(client-session-stability 03)
+
+# Not tags: worked examples of the date format the function takes.
+app/utils/ownerIncomeWindow.ts|/** "2026-09-01", "2026-09-15" → "1 Sep – 15 Sep"
+app/utils/ownerIncomeWindow.ts|`range:2026-09-01|2026-09-15`
+
+# NOT ON THE PM's LIST — pending decision. Generated header: scripts/reactions-mirror.mjs writes
+# the timestamp, so the prefix (not the timestamp) is the substring that survives a regeneration.
+app/constants/reactions-manifest.ts|// Generated:
+
+# NOT ON THE PM's LIST — pending decision. `--- TUNING KNOBS (…) ---` heading inside a CSS
+# docblock; the parenthesised why stays, the `---` decoration should go in a later app/ edit.
+app/components/recharge/MilestoneCard.vue|* --- TUNING KNOBS (verify by eye
+# NOT ON THE PM's LIST — pending decision. Closing `---` of the same TUNING KNOBS heading.
+app/components/recharge/MilestoneCard.vue|bottom flourishes on red banner) ---
