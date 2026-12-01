@@ -1,24 +1,14 @@
-// ========================================
-// Cache Storage Service
-// ========================================
-
 import { ASSET_CONFIG, DEPRECATED_CACHE_NAMES } from '~/constants/asset'
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[CacheStorage]')
 
-// ========================================
-// Initialization
-// ========================================
-
 let cachePromise: Promise<Cache> | null = null
 
 /**
- * Get or open the asset cache.
  * Lazy initialization to avoid SSR issues.
  */
 async function getCache(): Promise<Cache | null> {
-  // SSR guard
   if (typeof caches === 'undefined') {
     return null
   }
@@ -32,14 +22,11 @@ async function getCache(): Promise<Cache | null> {
 }
 
 /**
- * Initialize cache and clean up old versions.
  * Should be called once on app start.
  */
 export async function initCacheStorage(): Promise<void> {
-  // SSR guard
   if (typeof caches === 'undefined') return
 
-  // Clean up deprecated caches
   for (const name of DEPRECATED_CACHE_NAMES) {
     try {
       await caches.delete(name)
@@ -48,17 +35,11 @@ export async function initCacheStorage(): Promise<void> {
     }
   }
 
-  // Pre-open the cache
   await getCache()
 
 }
 
-// ========================================
-// Public API
-// ========================================
-
 /**
- * Store an asset in cache.
  * @param url - Asset URL (used as cache key)
  * @param blob - Asset data as Blob
  */
@@ -91,8 +72,6 @@ export async function putAsset(url: string, blob: Blob): Promise<void> {
 }
 
 /**
- * Get an asset from cache as a Blob URL.
- * Returns null if not cached.
  * @param url - Asset URL to retrieve
  */
 export async function getAsset(url: string): Promise<string | null> {
@@ -114,7 +93,6 @@ export async function getAsset(url: string): Promise<string | null> {
 }
 
 /**
- * Check if an asset exists in cache.
  * @param url - Asset URL to check
  */
 export async function hasAsset(url: string): Promise<boolean> {
@@ -131,7 +109,6 @@ export async function hasAsset(url: string): Promise<boolean> {
 }
 
 /**
- * Delete an asset from cache.
  * @param url - Asset URL to delete
  */
 export async function deleteAsset(url: string): Promise<boolean> {
@@ -147,11 +124,7 @@ export async function deleteAsset(url: string): Promise<boolean> {
   }
 }
 
-/**
- * Clear all assets from cache.
- */
 export async function clearAll(): Promise<void> {
-  // SSR guard
   if (typeof caches === 'undefined') return
 
   try {
@@ -163,7 +136,6 @@ export async function clearAll(): Promise<void> {
 }
 
 /**
- * Get total size of cached assets.
  * Note: This is an estimate as we can only read Content-Length headers.
  */
 export async function getTotalSize(): Promise<number> {
@@ -192,9 +164,6 @@ export async function getTotalSize(): Promise<number> {
   }
 }
 
-/**
- * Get all cached URLs.
- */
 export async function getCachedUrls(): Promise<string[]> {
   const cache = await getCache()
   if (!cache) return []

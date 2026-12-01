@@ -1,7 +1,3 @@
-// ========================================
-// Asset Downloader Service
-// ========================================
-
 import * as Sentry from '@sentry/nuxt'
 import type {
   AssetMetadata,
@@ -18,17 +14,11 @@ import { getNetworkInfo, isMeteredConnection } from '~/services/networkDetector'
 import { normalizeAssetUrl, rewriteR2UrlForDevFetch } from '~/utils/asset-url'
 
 
-// ========================================
-// State
-// ========================================
-
 /** Download queue sorted by priority */
 const queue: DownloadQueueItem[] = []
 
-/** Currently downloading items */
 const activeDownloads = new Set<string>()
 
-/** Download progress tracking */
 let progress: DownloadProgress = {
   total: 0,
   completed: 0,
@@ -38,7 +28,6 @@ let progress: DownloadProgress = {
   bytesTotal: 0,
 }
 
-/** Subscriptions */
 type ProgressCallback = (progress: DownloadProgress) => void
 type CompleteCallback = () => void
 type ItemResultCallback = (url: string, priority: AssetPriority, succeeded: boolean) => void
@@ -47,20 +36,11 @@ const progressCallbacks = new Set<ProgressCallback>()
 const completeCallbacks = new Set<CompleteCallback>()
 const itemResultCallbacks = new Set<ItemResultCallback>()
 
-/** Flow control */
 let isPaused = false
 let isProcessing = false
 
 const normalizeUrl = normalizeAssetUrl
 
-// ========================================
-// Queue Management
-// ========================================
-
-/**
- * Enqueue items for download.
- * Performs a batch cache pre-check to skip already-cached assets.
- */
 export async function enqueue(items: EnqueueItem[]): Promise<void> {
   const cachedUrls = new Set((await cacheStorage.getCachedUrls()).map(normalizeUrl))
 
@@ -96,9 +76,6 @@ export async function enqueue(items: EnqueueItem[]): Promise<void> {
   notifyProgress()
 }
 
-/**
- * Manually enqueue a single asset.
- */
 export function enqueueManual(url: string, options: EnqueueOptions): void {
   void enqueue([
     {
@@ -118,9 +95,6 @@ export function enqueueManual(url: string, options: EnqueueOptions): void {
   }
 }
 
-/**
- * Clear the download queue.
- */
 export function clear(): void {
   queue.length = 0
   progress = {
@@ -155,10 +129,6 @@ export function resetAll(): void {
   isProcessing = false
 }
 
-// ========================================
-// Download Processing
-// ========================================
-
 export function start(): void {
   if (isProcessing) return
   isProcessing = true
@@ -177,7 +147,7 @@ export function resume(): void {
 
 /**
  * Metered links run two at a time: on mobile data the room-entry gift pass
- * shares the link with live room audio (boot-and-asset-delivery 04).
+ * shares the link with live room audio.
  */
 function getEffectiveConcurrency(): number {
   const { effectiveType } = getNetworkInfo()
@@ -211,9 +181,6 @@ async function processQueue(): Promise<void> {
   }
 }
 
-/**
- * Download a single item.
- */
 async function downloadItem(item: DownloadQueueItem): Promise<void> {
   item.status = 'downloading'
   progress.currentUrl = item.url
@@ -331,10 +298,6 @@ function handleError(item: DownloadQueueItem, error: Error): void {
   void processQueue()
 }
 
-// ========================================
-// Subscriptions
-// ========================================
-
 export function onProgress(callback: ProgressCallback): () => void {
   progressCallbacks.add(callback)
   return () => progressCallbacks.delete(callback)
@@ -362,10 +325,6 @@ function notifyComplete(): void {
 function notifyItemResult(url: string, priority: AssetPriority, succeeded: boolean): void {
   itemResultCallbacks.forEach((cb) => cb(url, priority, succeeded))
 }
-
-// ========================================
-// Getters
-// ========================================
 
 export function getProgress(): DownloadProgress {
   return { ...progress }

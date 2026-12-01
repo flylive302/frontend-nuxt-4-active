@@ -1,10 +1,7 @@
-// ========================================
-// DM Voice Playback Engine (dm-messenger-v2/04, polished 05)
-// ========================================
 // Single shared audio backing so two voice notes never play at once —
 // starting a new note stops whichever was previously playing. Position,
-// duration and playback rate are exposed as Vue refs (reactive-friendly,
-// same pattern established in slice 04) for message-bubble.vue's waveform
+// duration and playback rate are exposed as Vue refs (reactive-friendly)
+// for message-bubble.vue's waveform
 // scrubber and speed toggle to derive from directly.
 
 import { ref } from 'vue'
@@ -37,7 +34,6 @@ export interface VoicePlaybackEngine {
 
 /** Builds an isolated engine instance around the given audio backing (or none, e.g. SSR). */
 export function createVoicePlaybackEngine(audio: AudioLike | null): VoicePlaybackEngine {
-  /** Message id of the note currently playing, or null if nothing is playing. */
   const playingMessageId = ref<string | null>(null)
   /** Current playback position of the active note, ms. Resets on stop/ended. */
   const positionMs = ref(0)
@@ -59,7 +55,6 @@ export function createVoicePlaybackEngine(audio: AudioLike | null): VoicePlaybac
     })
   }
 
-  /** Toggles playback for a given message id; starting a new one stops the previous. */
   function togglePlayback(id: string, url: string): void {
     if (!audio) return
 
@@ -88,7 +83,6 @@ export function createVoicePlaybackEngine(audio: AudioLike | null): VoicePlaybac
     positionMs.value = 0
   }
 
-  /** Seeks the active note to `ms`, clamped to [0, durationMs]. No-op if nothing is playing. */
   function seek(ms: number): void {
     if (!audio || !playingMessageId.value) return
     const clamped = Math.min(Math.max(ms, 0), durationMs.value || ms)

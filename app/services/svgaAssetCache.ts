@@ -1,9 +1,3 @@
-// ========================================
-// SVGA Asset Cache Service
-// ========================================
-// Services = Low-level infra (cache, asset downloading, network).
-// No store imports, no UI concerns.
-//
 // Read-through persistence for SVGA binaries (avatar frames, VIP effects,
 // entry slides, badges). Replaces the retired workbox `svga-cache` bucket
 // (ADR 0020): SVGA loads resolve through the app-owned 'flylive-assets-v1'
@@ -29,8 +23,6 @@ export interface SvgaSource {
 const NOOP = (): void => {}
 
 /**
- * Resolve an SVGA URL through the persistent asset cache.
- *
  * Cache Storage hit → blob URL (offline-capable, no network).
  * Miss → fetch, persist to Cache Storage + assetIndex, return blob URL.
  * Any failure → passthrough to the original URL so the parser's own

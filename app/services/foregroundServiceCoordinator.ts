@@ -1,8 +1,4 @@
-// ========================================
-// Foreground Service Coordinator
-// ========================================
-//
-// Impure executor for the pure `fgs-policy` (capacitor-03/04). Given the user's
+// Impure executor for the pure `fgs-policy`. Given the user's
 // concurrent `RoomActivity`, it diffs the desired foreground-service set against
 // the set currently running and starts/stops the delta through the native
 // plugin bridge — `microphone` for producing, `mediaPlayback` for consuming, the
@@ -101,7 +97,6 @@ function reportFgsFailure(op: 'start' | 'stop', service: FgsService, error: unkn
 /** The set of services believed to be running. Process-wide singleton state. */
 let running = new Set<FgsService>()
 
-/** Whether the native rejection listener has been attached this process. */
 let nativeFailureListenerAttached = false
 
 /**
@@ -114,7 +109,7 @@ let nativeFailureListenerAttached = false
  * into the same Sentry reporting as a synchronous failure.
  *
  * Inert against a native shell that predates the emitter — the event simply
- * never arrives (spec D11: the two halves ship on different channels).
+ * never arrives (the two halves ship on different channels).
  */
 function ensureNativeFailureListener(): void {
   if (nativeFailureListenerAttached) return
@@ -134,7 +129,6 @@ function ensureNativeFailureListener(): void {
   })
 }
 
-/** Whether we've already requested POST_NOTIFICATIONS this process (request once). */
 let notificationPermissionRequested = false
 
 /**
@@ -144,26 +138,25 @@ let notificationPermissionRequested = false
  * REACT-style — fire-and-forget from the caller's perspective; failures are
  * logged and reported to Sentry, never surfaced (thrown) to the caller.
  *
- * ⚠️ Corrected (mic-fgs-crash 02 / spec D10). This comment used to assert that
+ * ⚠️ Corrected. This comment used to assert that
  * every service START happens in the foreground, because both flips that drive
  * it — entering a room (`consuming`) and taking a Seat (`producing`) — are
  * foreground, user-initiated actions. **That was false.** The seat-retention
  * re-claim in `useRoomAudio` flipped `producing` from a socket callback with no
  * user interaction at all. Backgrounded, that started a `microphone`-typed
  * service from the background, Android refused the while-in-use start, and the
- * uncaught SecurityException killed the process (Play crash cluster F6).
+ * uncaught SecurityException killed the process.
  *
  * What makes the claim true NOW is an explicit gate, not the shape of the call
  * sites: `decideSeatReclaim` defers that automatic re-claim while the app is
  * hidden, and the resume path settles it once we are back on screen. ⛔ The gate
  * lives on the re-produce, never here — suppressing the service while the mic
- * goes live is strictly worse than the crash (spec D1). Any FUTURE automatic
+ * goes live is strictly worse than the crash. Any FUTURE automatic
  * path that flips `producing` must carry its own visibility gate; this module
  * cannot supply one, and cannot detect one missing.
  *
  * A backgrounded demotion only ever STOPS `microphone` (the `mediaPlayback`
- * service stays up), never starting a service from the background
- * (capacitor-04 D1).
+ * service stays up), never starting a service from the background.
  */
 export async function apply(activity: RoomActivity): Promise<void> {
   if (!isForegroundServiceAvailable()) return
@@ -174,7 +167,7 @@ export async function apply(activity: RoomActivity): Promise<void> {
   const { start, stop } = diffFgs(running, desired)
 
   // Request the notification permission once, the first time we're about to
-  // start a service — but NEVER gate the start on the answer (D3): a denied
+  // start a service — but NEVER gate the start on the answer: a denied
   // notification still leaves the service running and keeping the mic alive.
   if (start.length > 0 && !notificationPermissionRequested) {
     notificationPermissionRequested = true

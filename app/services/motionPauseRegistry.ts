@@ -1,6 +1,4 @@
 /**
- * Motion Pause Registry
- *
  * Framework-light registry (no Vue, no Capacitor, no DOM) that any animated
  * surface — SVGA player, canvas loop, decorative CSS motion — registers with
  * to receive pause()/resume() callbacks. This module owns only the
@@ -9,8 +7,7 @@
  * visibility, and the room-covered signal.
  *
  * Registrants stay dumb: they implement pause/resume only, they never decide
- * when to pause themselves (room-battery-perf issue 03 / PRD "Global motion
- * pause").
+ * when to pause themselves.
  *
  * Process-wide singleton — there is exactly one motion-pause reality per app
  * process, mirroring `foregroundServiceCoordinator`'s module-level `running`
@@ -53,7 +50,6 @@ export function unregister(id: string): void {
   registrants.delete(id);
 }
 
-/** Pause every registrant. Idempotent — a no-op if already paused. */
 export function pause(): void {
   if (paused) return;
   paused = true;
@@ -66,7 +62,6 @@ export function pause(): void {
   }
 }
 
-/** Resume every currently-registered registrant. Idempotent — a no-op if already resumed. */
 export function resume(): void {
   if (!paused) return;
   paused = false;
@@ -79,12 +74,10 @@ export function resume(): void {
   }
 }
 
-/** Whether the registry is currently in the paused state. */
 export function isPaused(): boolean {
   return paused;
 }
 
-/** Test-only: clear singleton state between cases. */
 export function __resetForTest(): void {
   registrants = new Map<string, MotionPauseRegistrant>();
   nextId = 0;

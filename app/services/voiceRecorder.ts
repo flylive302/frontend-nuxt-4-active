@@ -1,6 +1,3 @@
-// ========================================
-// DM Voice Recorder (dm-messenger-v2/04)
-// ========================================
 // Framework-free wrapper around MediaRecorder: mic permission is requested
 // only on first use (start()), never eagerly. Mime negotiated from
 // DM_VOICE_MIME_CANDIDATES via MediaRecorder.isTypeSupported — opus/webm
@@ -16,7 +13,6 @@ export interface VoiceRecordingResult {
 }
 
 export interface VoiceRecorderHandle {
-  /** Stop recording and resolve with the assembled blob + duration. */
   stop: () => Promise<VoiceRecordingResult>
   /** Abort recording — releases the mic, no result produced. */
   cancel: () => void
@@ -24,7 +20,6 @@ export interface VoiceRecorderHandle {
   elapsedMs: () => number
 }
 
-/** Picks the first MediaRecorder-supported mime from the candidate list. */
 export function pickSupportedVoiceMimeType(): string | null {
   if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return null
   for (const candidate of DM_VOICE_MIME_CANDIDATES) {

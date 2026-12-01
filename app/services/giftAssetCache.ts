@@ -1,9 +1,3 @@
-// ========================================
-// Gift Asset Cache Service
-// ========================================
-// Services = Low-level infra (cache, asset downloading, network).
-// No store imports, no UI concerns.
-//
 // Unified cache for gift animation assets (videos as Blob URLs, SVGA parsed data).
 // Uses a 3-tier cache strategy:
 // - L1: Memory (fastest, lost on reload)
@@ -19,9 +13,7 @@ import { VIDEO_CACHE_MAX_ENTRIES } from '~/constants/gift'
 
 const log = createLogger('[GiftAssetCache]')
 
-// ========================================
 // Module-level Singleton Caches
-// ========================================
 
 /**
  * Video Blob URL cache: animation_url -> Blob URL.
@@ -31,7 +23,6 @@ const log = createLogger('[GiftAssetCache]')
  */
 const videoCache = new Map<string, string>()
 
-/** Store a blob URL, evicting (and revoking) the least-recently-used beyond the cap. */
 function videoCacheSet(url: string, blobUrl: string): void {
   videoCache.delete(url)
   videoCache.set(url, blobUrl)
@@ -55,44 +46,27 @@ function videoCacheGet(url: string): string | undefined {
 /** Video loading promises to prevent duplicate fetches */
 const videoPending = new Map<string, Promise<string>>()
 
-/** Track preload status */
 const preloadedGiftIds = new Set<number>()
-
-// ========================================
-// SVGA Plugin Interface
-// ========================================
 
 export interface SvgaPlugin {
   fetchAnimation?: (name: string) => Promise<unknown>
 }
 
-// ========================================
-// Public API
-// ========================================
-
-/**
- * Preload a video asset and store as Blob URL.
- * Uses L1 memory -> L2 Cache Storage -> L3 Network strategy.
- */
 export async function preloadVideo(rawUrl: string): Promise<string> {
   // Resolve platform-specific URL (e.g., .webm → .mov on iOS)
   const url = resolveVideoUrl(rawUrl)
 
-  // L1: Memory cache (hot)
   const hot = videoCacheGet(url)
   if (hot !== undefined) {
     return hot
   }
 
-  // Already loading
   if (videoPending.has(url)) {
     return videoPending.get(url)!
   }
 
-  // Start loading
   const loadPromise = (async () => {
     try {
-      // L2: Cache Storage (persistent)
       const cachedUrl = await cacheStorage.getAsset(url)
       if (cachedUrl) {
         videoCacheSet(url, cachedUrl)
@@ -100,16 +74,13 @@ export async function preloadVideo(rawUrl: string): Promise<string> {
         return cachedUrl
       }
 
-      // L3: Network fallback
       const response = await fetch(url)
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const blob = await response.blob()
 
-      // Store in L2 (Cache Storage) for persistence
       await cacheStorage.putAsset(url, blob)
 
-      // Store in L1 (Memory) for speed
       const blobUrl = URL.createObjectURL(blob)
       videoCacheSet(url, blobUrl)
 
@@ -124,7 +95,6 @@ export async function preloadVideo(rawUrl: string): Promise<string> {
 }
 
 /**
- * Preload an SVGA asset using the SVGA plugin's cache.
  * The SVGA plugin reference must be passed in by the caller
  * (services must not import from Vue/Nuxt runtime).
  *
@@ -167,8 +137,6 @@ export async function preloadVap(rawMp4Url: string): Promise<void> {
 }
 
 /**
- * Preload a gift's animation asset.
- *
  * Marks the gift in `preloadedGiftIds` (the synchronous "ready" fast path used
  * by `isGiftAssetCached`) only when the playable asset was actually warmed.
  * For SVGA that means the plugin parse cache — pass `svgaPlugin`
@@ -196,21 +164,15 @@ export async function preloadGift(
   }
 }
 
-/**
- * Get cached Blob URL for a video.
- * Checks L1 memory first, then L2 Cache Storage, returns original URL as fallback.
- */
 export async function getCachedVideoUrl(url: string): Promise<string> {
-  // L1: Memory
   const hot = videoCacheGet(url)
   if (hot !== undefined) {
     return hot
   }
 
-  // L2: Cache Storage
   const cachedUrl = await cacheStorage.getAsset(url)
   if (cachedUrl) {
-    videoCacheSet(url, cachedUrl) // Promote to L1
+    videoCacheSet(url, cachedUrl)
     return cachedUrl
   }
 
@@ -218,9 +180,6 @@ export async function getCachedVideoUrl(url: string): Promise<string> {
   return url
 }
 
-/**
- * Synchronous version - only checks L1 memory cache.
- */
 export function getCachedVideoUrlSync(url: string): string {
   return videoCacheGet(url) ?? url
 }
@@ -236,16 +195,10 @@ export function clearVideoCache(): void {
   videoCache.clear()
 }
 
-/**
- * Check if a video is cached in L1.
- */
 export function isVideoCached(url: string): boolean {
   return videoCache.has(url)
 }
 
-/**
- * Check if a gift has been preloaded.
- */
 export function isGiftPreloaded(giftId: number): boolean {
   return preloadedGiftIds.has(giftId)
 }
@@ -262,8 +215,6 @@ export function getCacheStats(): { videoCount: number; pendingCount: number; pre
 }
 
 /**
- * Check whether a gift's playable asset is confirmed in cache.
- *
  * - Fast path: preloadedGiftIds (current session, covers all animation types including svga)
  * - image: always ready — <img> loads natively, no preloading required
  * - svga/video/vap: checks L1 memory cache then cacheStorage (flylive-assets-v1);
@@ -272,7 +223,6 @@ export function getCacheStats(): { videoCount: number; pendingCount: number; pre
 export async function isGiftAssetCached(
   gift: { id?: number; asset_type: string; animation_url: string | null; thumbnail_url: string },
 ): Promise<boolean> {
-  // L1 fast path: preloaded in this session (synchronous, all animation types)
   if (gift.id !== undefined && preloadedGiftIds.has(gift.id)) return true
 
   if (gift.asset_type === 'image') {
@@ -291,6 +241,5 @@ export async function isGiftAssetCached(
   // L1: memory cache (synchronous — avoids async Cache Storage round-trip)
   if (videoCache.has(url)) return true
 
-  // L2: persistent Cache Storage
   return cacheStorage.hasAsset(url)
 }

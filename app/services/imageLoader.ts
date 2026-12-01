@@ -1,8 +1,3 @@
-// ========================================
-// Image Loader Service
-// ========================================
-// Services = Low-level infra. No store imports, no Vue reactivity.
-//
 // Loads a `{ key: url }` map into decoded HTMLImageElements for SVGA image
 // placeholders (SvgaPlayer `replaceElements`). Lifted out of
 // slide/OverlayItem.vue so every SvgaPlayer consumer shares one loader.

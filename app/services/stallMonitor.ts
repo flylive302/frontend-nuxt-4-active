@@ -1,11 +1,9 @@
 /**
- * Main-thread Stall Monitor (client-session-stability 03)
- *
  * Watches the main thread for tasks long enough that the user feels them as a
  * freeze, and reports each one **named and phased**: which work stalled, on
  * which route, in which part of the page's life, on which device tier.
  *
- * Replaces `giftStallMonitor` (msab-load-stability 11). That version tagged
+ * Replaces `giftStallMonitor`. That version tagged
  * every report `source: 'gift-stall-monitor'` and attached gift-queue context
  * unconditionally, so a stall on `/profile` with an empty gift queue still
  * pointed triage at gift code. The observer is global; the tag was not. This
@@ -93,8 +91,6 @@ let deviceClass: DeviceClass = 'unknown';
 let deps: StallMonitorDeps = {};
 
 /**
- * Last report time per lifecycle phase.
- *
  * Keyed per phase rather than globally: one shared bucket lets a cold-boot
  * storm consume the only allowed report and silently drop in-session stalls for
  * the rest of the window, which would defeat the separation this instrument
@@ -170,8 +166,6 @@ function safeActiveWork(): string[] {
 }
 
 /**
- * Handle a batch of entries.
- *
  * Keeps the longest qualifying entry **per phase** rather than one winner
  * overall: with `buffered: true` a single callback can carry cold-boot and
  * in-session tasks together, and collapsing them would lose exactly the

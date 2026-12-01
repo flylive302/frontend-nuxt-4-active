@@ -1,6 +1,4 @@
 /**
- * Room Video HTML playback adapter (room-video-player 06)
- *
  * One `<video>` element that plays a direct MP4 or an HLS stream. Implements
  * `VideoPlayerAdapter` so the sync composable drives it from the Snapshot and
  * never touches the element itself.
@@ -30,10 +28,6 @@ import type {
 } from '~/types/room/video';
 
 const log = createLogger('[RoomVideoHtmlAdapter]');
-
-// ============================================
-// CONSTANTS
-// ============================================
 
 /** Mirrors `HTMLMediaElement.HAVE_METADATA` (not available outside a browser). */
 const HAVE_METADATA = 1;
@@ -65,10 +59,6 @@ const SAFARI_PATTERN = /Safari/;
 
 /** Browsers whose UA contains "Safari" but run a different engine. */
 const NOT_SAFARI_PATTERN = /Chrome|CriOS|Chromium|Android|Edg|FxiOS/;
-
-// ============================================
-// TYPES
-// ============================================
 
 /** The slice of an hls.js error event this adapter reads. */
 interface HlsErrorData {
@@ -106,10 +96,6 @@ export interface HtmlVideoAdapterDeps {
 
 type Subscriber = (error?: VideoAdapterError) => void;
 
-// ============================================
-// DEFAULT DEPENDENCIES (browser-only, evaluated at call time)
-// ============================================
-
 function defaultCreateVideo(): HTMLVideoElement {
   return document.createElement('video');
 }
@@ -123,10 +109,6 @@ async function defaultLoadHls(): Promise<HlsConstructorLike> {
 function defaultUserAgent(): string {
   return navigator.userAgent;
 }
-
-// ============================================
-// PURE HELPERS
-// ============================================
 
 /**
  * True when the engine is Apple WebKit, the only place native HLS in a `<video>`
@@ -155,10 +137,6 @@ function errorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-// ============================================
-// ADAPTER
-// ============================================
-
 export const createHtmlVideoAdapter = ((
   container: HTMLElement,
   deps: HtmlVideoAdapterDeps = {},
@@ -183,10 +161,6 @@ export const createHtmlVideoAdapter = ((
   /** The current load ended with no source on the element (unsupported / failed). */
   let hasNoSource = false;
   let isDestroyed = false;
-
-  // ------------------------------------------
-  // Events
-  // ------------------------------------------
 
   function emit(event: VideoAdapterEvent, error?: VideoAdapterError): void {
     if (isDestroyed) return;
@@ -252,10 +226,6 @@ export const createHtmlVideoAdapter = ((
     ['error', handleMediaError],
   ];
 
-  // ------------------------------------------
-  // Source loading
-  // ------------------------------------------
-
   /** Destroy the Hls instance and empty the element (no `src=''`: that raises a media error). */
   function releaseSource(): void {
     if (hls) {
@@ -319,10 +289,6 @@ export const createHtmlVideoAdapter = ((
     }
     pendingLoad = attachHls(source.url, token);
   }
-
-  // ------------------------------------------
-  // Transport
-  // ------------------------------------------
 
   /** Wait for the in-flight HLS attach, including one started while waiting. */
   async function settleLoad(): Promise<void> {
@@ -407,10 +373,6 @@ export const createHtmlVideoAdapter = ((
     video.remove();
     subscribers.clear();
   }
-
-  // ------------------------------------------
-  // Setup
-  // ------------------------------------------
 
   video.setAttribute('playsinline', '');
   video.setAttribute('webkit-playsinline', '');

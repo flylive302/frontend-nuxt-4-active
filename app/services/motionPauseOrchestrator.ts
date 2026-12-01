@@ -1,9 +1,6 @@
 /**
- * Motion Pause Orchestrator
- *
  * Combines three "is the room actually visible to the user" signals and
- * drives `motionPauseRegistry` accordingly (room-battery-perf issue 03 /
- * PRD "Global motion pause"):
+ * drives `motionPauseRegistry` accordingly:
  *
  *   1. Capacitor app-state (backgrounded / foregrounded)
  *   2. Page visibility (`document.visibilityState`)
@@ -43,7 +40,7 @@ let nextCoveredToken = 0;
 let appStateListenerHandle: { remove: () => void } | null = null;
 
 /**
- * gift-backlog-and-lag 01 — "away" = the user cannot see the room at all
+ * "away" = the user cannot see the room at all
  * (app backgrounded or tab hidden). A covering drawer/sheet is NOT away: the
  * user is still in the room and may be the one sending. Gift animation
  * producers gate on this so nothing queues up while nobody is watching, and
@@ -55,9 +52,7 @@ let lastAway = false;
 let visibilityListenerAttached = false;
 let initialized = false;
 
-// ========================================
-// GATE — combine signals, decide pause vs. resume
-// ========================================
+// GATE
 
 function recompute(): void {
   const shouldPause = reasons.size > 0 || coveredTokens.size > 0;
@@ -96,7 +91,6 @@ export function isAway(): boolean {
   return reasons.size > 0;
 }
 
-/** Subscribe to away transitions. Returns an unsubscribe function. */
 export function subscribeAway(cb: AwaySubscriber): () => void {
   awaySubscribers.add(cb);
   return () => {
@@ -104,17 +98,9 @@ export function subscribeAway(cb: AwaySubscriber): () => void {
   };
 }
 
-// ========================================
-// Signal: page visibility
-// ========================================
-
 function handleVisibilityChange(): void {
   setReason('hidden', document.visibilityState === 'hidden');
 }
-
-// ========================================
-// Signal: Capacitor app-state
-// ========================================
 
 async function attachAppStateListener(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
@@ -127,10 +113,6 @@ async function attachAppStateListener(): Promise<void> {
     log.warn('Failed to attach Capacitor app-state listener', err);
   }
 }
-
-// ========================================
-// Signal: room-covered (overlay/drawer/sheet)
-// ========================================
 
 /**
  * Called by a full-screen overlay/drawer/sheet when it opens. Returns a
@@ -150,11 +132,6 @@ export function releaseCovered(token: string): void {
   recompute();
 }
 
-// ========================================
-// Lifecycle
-// ========================================
-
-/** Wire up all signals. Idempotent — safe to call more than once. */
 export function init(): void {
   if (initialized) return;
   initialized = true;
@@ -168,7 +145,6 @@ export function init(): void {
   void attachAppStateListener();
 }
 
-/** Test-only: tear down listeners and reset singleton state between cases. */
 export function __resetForTest(): void {
   if (visibilityListenerAttached && typeof document !== 'undefined') {
     document.removeEventListener('visibilitychange', handleVisibilityChange);

@@ -1,6 +1,4 @@
 /**
- * Shared SlideQueue instance (low-level infra).
- *
  * The overlap engine (`utils/slide-queue.ts`) is a pure, stateful model with one
  * lifecycle per app: the global `slide:play` subscription (`events/`) enqueues
  * into it, while the overlay composable ticks/advances it. Both reach the *same*
@@ -33,8 +31,6 @@ function resolveGlobalCap(): number {
 }
 
 /**
- * The app-wide SlideQueue if it already exists, else `null`.
- *
  * Read-only measurement hook for `services/stallMonitor.ts`. Deliberately does
  * not construct the queue the way `getSlideQueue()` does — sampling what was
  * running when the main thread stalled must not itself create work.
@@ -43,7 +39,6 @@ export function peekSlideQueue(): SlideQueue | null {
   return instance
 }
 
-/** The app-wide SlideQueue, created lazily on first use. */
 export function getSlideQueue(): SlideQueue {
   if (!instance) {
     instance = new SlideQueue({

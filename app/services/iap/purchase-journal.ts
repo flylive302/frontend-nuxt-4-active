@@ -1,7 +1,4 @@
-// ========================================
-// Purchase Journal — store transactions the backend has not settled yet
-// ========================================
-// in-app-purchase/09. The store's own list is not a safe outbox on iOS: the
+// The store's own list is not a safe outbox on iOS: the
 // billing plugin's `Transaction.updates` listener finishes a transaction
 // itself before our backend has credited it, and StoreKit hides finished
 // consumables from `Transaction.all` (before iOS 18, or without
@@ -20,7 +17,6 @@
 // localStorage, like the persisted session. Every access is guarded: blocked
 // or full storage degrades to "no journal", never to an error in a purchase.
 // Low-level infra: no stores, no Vue, no UI.
-// ========================================
 
 import {
   IAP_JOURNAL_MAX_AGE_MS,

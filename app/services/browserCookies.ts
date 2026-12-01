@@ -1,21 +1,12 @@
-// ========================================
-// Browser cookies — plain reads and writes, nothing left behind
-// ========================================
-//
 // ⛔ Never call Nuxt's `useCookie()` outside a component / effect scope on the
 // client (ADR 0048). Every call installs a `cookieStore` "change" listener (or a
 // BroadcastChannel where `cookieStore` is missing), a deep `watch` and — when a
 // `maxAge` is set — a timer, and only `onScopeDispose` removes them. Called from
 // a fetch hook, a store's persistence or a timer there is no scope, so each call
 // leaked one listener for the life of the page. On the A6x that grew to 43,403
-// handler calls (10 s of main thread) per 45 s gifting window
-// (gift-authority-tick-fanout/17).
+// handler calls (10 s of main thread) per 45 s gifting window.
 //
 // These helpers touch `document.cookie` once per call and keep nothing.
-
-// ========================================
-// Types
-// ========================================
 
 export interface CookieWriteOptions {
   /** Lifetime in seconds. Omitted = session cookie. Ignored when clearing. */
@@ -25,10 +16,6 @@ export interface CookieWriteOptions {
   sameSite?: 'Lax' | 'Strict' | 'None'
   secure?: boolean
 }
-
-// ========================================
-// Reads
-// ========================================
 
 /**
  * URI-decoded value of one cookie, or `null` when it is absent, empty, or not
@@ -43,10 +30,6 @@ export function readCookie(name: string): string | null {
     return null
   }
 }
-
-// ========================================
-// Writes
-// ========================================
 
 /**
  * Set a cookie, or clear it with `null`. Fails silently: a blocked cookie jar
@@ -68,10 +51,6 @@ export function writeCookie(name: string, value: string | null, options: CookieW
     // Sandboxed / cookie-disabled context — nothing to do.
   }
 }
-
-// ========================================
-// Helpers
-// ========================================
 
 function readRawCookie(name: string): string | null {
   if (typeof document === 'undefined') return null

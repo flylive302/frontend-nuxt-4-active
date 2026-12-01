@@ -1,9 +1,5 @@
-// ========================================
-// Native Purchases Adapter — @capgo/native-purchases
-// ========================================
 // Real StoreBillingAdapter over the Capacitor plugin. Every method imports
 // the plugin dynamically so a web bundle never pulls it in at load time.
-// ========================================
 
 import { App } from '@capacitor/app'
 import type { PluginListenerHandle } from '@capacitor/core'
@@ -26,9 +22,7 @@ const log = createLogger('[NativePurchases]')
  */
 const ANDROID_PURCHASE_STATE_PENDING = '2'
 
-// ========================================
 // Shape of what the plugin returns (per src/definitions.ts)
-// ========================================
 
 interface NativeProduct {
   identifier: string
@@ -70,9 +64,7 @@ function isNotPurchasedError(error: unknown): boolean {
   return /purchase is not purchased/i.test(errorMessage(error))
 }
 
-// ========================================
 // Serial billing queue
-// ========================================
 // Android: the plugin keeps ONE shared BillingClient, and every billing method
 // (isBillingSupported, getProducts, getPurchases, purchaseProduct,
 // consumePurchase, acknowledgePurchase) starts by closing any existing client
@@ -95,9 +87,7 @@ function runSerialized<T>(task: () => Promise<T>): Promise<T> {
   return result
 }
 
-// ========================================
 // Android purchase hang guard
-// ========================================
 // The plugin only logs `launchBillingFlow`'s result: when Play refuses to open
 // the sheet (already owned, billing unavailable, …) the purchase call may never
 // settle, and it holds the billing queue — Restore and the pack list wait

@@ -1,6 +1,3 @@
-// ========================================
-// DM Attachment Uploader (dm-messenger-v2/01)
-// ========================================
 // Framework-free: no Vue reactivity, no store imports. Pick/validate →
 // canvas downscale → signed ImageKit upload → server finalize. The
 // network transport is injected so this module stays independently
@@ -16,10 +13,6 @@ import {
   DM_VOICE_MAX_DURATION_MS,
 } from '~/constants/inbox'
 import { downscaleImageToBlob } from '~/utils/image-file'
-
-// ========================================
-// Types
-// ========================================
 
 export interface DownscaleResult {
   blob: Blob
@@ -63,11 +56,8 @@ export interface DmAttachmentTransport {
   ) => Promise<{ url: string }>
 }
 
-// ========================================
-// GATE — pick-time validation
-// ========================================
+// GATE
 
-/** Returns an error message, or null if the file is acceptable. */
 export function validateImageFile(file: File): string | null {
   if (!file) return 'No file selected.'
   if (!(DM_IMAGE_ALLOWED_MIME_TYPES as readonly string[]).includes(file.type)) {
@@ -79,7 +69,6 @@ export function validateImageFile(file: File): string | null {
   return null
 }
 
-/** Returns an error message, or null if the voice recording is acceptable. */
 export function validateVoiceRecording(blob: Blob, durationMs: number): string | null {
   if (!blob || blob.size === 0) return 'No recording captured.'
   if (blob.size > DM_VOICE_MAX_BYTES) {
@@ -92,9 +81,7 @@ export function validateVoiceRecording(blob: Blob, durationMs: number): string |
   return null
 }
 
-// ========================================
-// EXECUTE — downscale
-// ========================================
+// EXECUTE
 
 /**
  * Downscales an image to a long-edge cap via canvas, re-encoding as JPEG.
@@ -115,9 +102,7 @@ export function downscaleImage(
   })
 }
 
-// ========================================
-// EXECUTE — upload
-// ========================================
+// EXECUTE
 
 /**
  * XHR (not fetch) is the pragmatic choice here — it's the only browser
@@ -237,10 +222,6 @@ export async function uploadVoice(
     durationMs,
   })
 }
-
-// ========================================
-// Orchestrator
-// ========================================
 
 /**
  * Full pick→send pipeline for a DM image attachment. GATE (validate) →

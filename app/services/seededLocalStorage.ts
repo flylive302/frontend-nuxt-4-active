@@ -1,7 +1,3 @@
-// ========================================
-// Persisted-store storage: localStorage, seeded once from a legacy cookie
-// ========================================
-//
 // ADR 0048 retired `piniaPluginPersistedstate.cookies()`: its `getItem` /
 // `setItem` call Nuxt's `useCookie()` on every store write, and outside an
 // effect scope each call leaks a `cookieStore` listener (see
@@ -13,13 +9,7 @@
 import type { StorageLike } from 'pinia-plugin-persistedstate'
 import { readCookie } from '~/services/browserCookies'
 
-// ========================================
-// Storage
-// ========================================
-
 /**
- * localStorage-backed persist storage with a one-time legacy seed.
- *
  * `seed` runs only while the key is ABSENT from localStorage. The value it
  * returns (already the serialized JSON the persist plugin expects) is written
  * through, so the next read comes from localStorage and the legacy source is
@@ -46,10 +36,6 @@ export function seededLocalStorage(seed: () => string | null): StorageLike {
   }
 }
 
-// ========================================
-// Legacy seeds
-// ========================================
-
 /**
  * Seed from a cookie `piniaPluginPersistedstate.cookies()` wrote. That storage
  * stored `encodeURIComponent(JSON)`, so the decoded cookie IS the serialized
@@ -62,10 +48,6 @@ export function legacyCookieSeed(cookieName: string): () => string | null {
     return value !== null && isJson(value) ? value : null
   }
 }
-
-// ========================================
-// Helpers
-// ========================================
 
 function storageOrNull(): Storage | null {
   try {

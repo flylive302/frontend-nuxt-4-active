@@ -1,24 +1,12 @@
-// ========================================
-// Asset Index Service (IndexedDB)
-// ========================================
-
 import type { AssetMetadata } from '~/types/asset/asset'
 import { ASSET_CONFIG } from '~/constants/asset'
 import { createLogger } from '~/utils/logger'
 
 const log = createLogger('[AssetIndex]')
 
-// ========================================
-// Database Initialization
-// ========================================
-
 let dbPromise: Promise<IDBDatabase> | null = null
 
-/**
- * Open or create the IndexedDB database.
- */
 function openDatabase(): Promise<IDBDatabase> {
-  // SSR guard
   if (typeof indexedDB === 'undefined') {
     return Promise.reject(new Error('IndexedDB not available'))
   }
@@ -31,11 +19,9 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onupgradeneeded = (event) => {
       const db = (event.target as IDBOpenDBRequest).result
 
-      // Create object store if it doesn't exist
       if (!db.objectStoreNames.contains(ASSET_CONFIG.IDB_STORE)) {
         const store = db.createObjectStore(ASSET_CONFIG.IDB_STORE, { keyPath: 'url' })
 
-        // Create indexes for queries
         store.createIndex('giftId', 'giftId', { unique: false })
         store.createIndex('priority', 'priority', { unique: false })
         store.createIndex('downloadedAt', 'downloadedAt', { unique: false })
@@ -64,9 +50,6 @@ function openDatabase(): Promise<IDBDatabase> {
   return dbPromise
 }
 
-/**
- * Get object store for transactions.
- */
 async function getStore(mode: IDBTransactionMode): Promise<IDBObjectStore> {
   const db = await openDatabase()
   try {
@@ -81,9 +64,6 @@ async function getStore(mode: IDBTransactionMode): Promise<IDBObjectStore> {
   }
 }
 
-/**
- * Wrap IDBRequest in a Promise.
- */
 function promisifyRequest<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
@@ -91,15 +71,7 @@ function promisifyRequest<T>(request: IDBRequest<T>): Promise<T> {
   })
 }
 
-// ========================================
-// Public API
-// ========================================
-
-/**
- * Initialize the asset index database.
- */
 export async function initAssetIndex(): Promise<void> {
-  // SSR guard
   if (typeof indexedDB === 'undefined') return
 
   try {
@@ -110,9 +82,6 @@ export async function initAssetIndex(): Promise<void> {
   }
 }
 
-/**
- * Insert or update asset metadata.
- */
 export async function upsert(metadata: AssetMetadata): Promise<void> {
   try {
     const store = await getStore('readwrite')
@@ -122,9 +91,6 @@ export async function upsert(metadata: AssetMetadata): Promise<void> {
   }
 }
 
-/**
- * Get asset metadata by URL.
- */
 export async function get(url: string): Promise<AssetMetadata | null> {
   try {
     const store = await getStore('readonly')
@@ -136,9 +102,6 @@ export async function get(url: string): Promise<AssetMetadata | null> {
   }
 }
 
-/**
- * Delete asset metadata by URL.
- */
 export async function remove(url: string): Promise<void> {
   try {
     const store = await getStore('readwrite')
@@ -149,9 +112,6 @@ export async function remove(url: string): Promise<void> {
   }
 }
 
-/**
- * Get all metadata for a gift by ID.
- */
 export async function getByGiftId(giftId: number): Promise<AssetMetadata[]> {
   try {
     const store = await getStore('readonly')
@@ -164,15 +124,11 @@ export async function getByGiftId(giftId: number): Promise<AssetMetadata[]> {
   }
 }
 
-/**
- * Get all metadata sorted by priority.
- */
 export async function getAllByPriority(): Promise<AssetMetadata[]> {
   try {
     const store = await getStore('readonly')
     const result = await promisifyRequest(store.getAll())
 
-    // Sort by priority (critical > high > normal > low)
     const priorityOrder: Record<string, number> = { critical: 0, high: 1, normal: 2, low: 3 }
     return result.sort(
       (a, b) => (priorityOrder[a.priority] ?? 4) - (priorityOrder[b.priority] ?? 4)
@@ -183,9 +139,6 @@ export async function getAllByPriority(): Promise<AssetMetadata[]> {
   }
 }
 
-/**
- * Get stale entries older than specified days.
- */
 export async function getStale(days: number = ASSET_CONFIG.STALE_DAYS): Promise<AssetMetadata[]> {
   try {
     const store = await getStore('readonly')
@@ -199,9 +152,6 @@ export async function getStale(days: number = ASSET_CONFIG.STALE_DAYS): Promise<
   }
 }
 
-/**
- * Get all metadata entries.
- */
 export async function getAll(): Promise<AssetMetadata[]> {
   try {
     const store = await getStore('readonly')
@@ -212,9 +162,6 @@ export async function getAll(): Promise<AssetMetadata[]> {
   }
 }
 
-/**
- * Clear all metadata.
- */
 export async function clearAll(): Promise<void> {
   try {
     const store = await getStore('readwrite')
@@ -224,9 +171,6 @@ export async function clearAll(): Promise<void> {
   }
 }
 
-/**
- * Update last accessed timestamp.
- */
 export async function updateLastAccessed(url: string): Promise<void> {
   try {
     const metadata = await get(url)
@@ -239,9 +183,6 @@ export async function updateLastAccessed(url: string): Promise<void> {
   }
 }
 
-/**
- * Get count of all entries.
- */
 export async function count(): Promise<number> {
   try {
     const store = await getStore('readonly')

@@ -26,7 +26,6 @@ import {
 
 type Fly2DContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-/** Resolves a thumbnail URL to something `drawImage` accepts. */
 export type FlyImageLoader = (url: string) => Promise<CanvasImageSource>;
 
 export interface LuckyFlyRendererOptions {
@@ -41,7 +40,7 @@ export interface LuckyFlyRendererOptions {
   readonly maxStreamMs: number;
   readonly jitterPx: number;
   /**
-   * gift-backlog-and-lag 01 — a pending fly older than this at launch time is
+   * a pending fly older than this at launch time is
    * dropped (the loop was stalled: hidden tab / backgrounded app). Omit or
    * `Infinity` = never drop.
    */
@@ -53,7 +52,7 @@ export interface LuckyFlyRendererOptions {
   /** In-flight count at or above which folding starts regardless of frame rate. */
   readonly foldActiveThreshold?: number;
   /**
-   * gift-backlog-and-lag 07: distinct queued entries (≈ concurrent senders) at
+   * distinct queued entries (≈ concurrent senders) at
    * or above which each launch folds its entry's whole count into one "×N"
    * fly, so 30 senders all land within one round instead of streaming.
    */
@@ -120,7 +119,7 @@ export class LuckyFlyRenderer {
   private active: ActiveFly[] = [];
   private lastLaunchAt = -Infinity;
   /**
-   * gift-backlog-and-lag 07: round-robin cursor over `pending`. Launches
+   * round-robin cursor over `pending`. Launches
    * rotate across entries (A B A B …) instead of draining the head first, so
    * one sender's 50-tap tick can no longer hold every other sender's fly back.
    */
@@ -157,11 +156,11 @@ export class LuckyFlyRenderer {
   }
 
   /**
-   * Queue a fly, or `count` identical flies (gift-authority-tick-fanout
-   * ticket 15 — a batch item folds N merged taps into one request). Never
+   * Queue a fly, or `count` identical flies
+   * (a batch item folds N merged taps into one request). Never
    * rejects and introduces no concurrency cap: every copy is paced through
-   * the same `pending`/`tick` stream. Two exceptions, both gift-backlog-and-lag
-   * 01: a copy still queued after `maxAgeMs` is dropped as stale (the loop
+   * the same `pending`/`tick` stream. Two exceptions:
+   * a copy still queued after `maxAgeMs` is dropped as stale (the loop
    * was stalled, nobody was watching), and under frame pressure the `count`
    * copies launch as ONE fly with a "×N" badge (folded, never dropped).
    *
@@ -181,7 +180,6 @@ export class LuckyFlyRenderer {
     this.ensureImage(request.thumbnailUrl);
   }
 
-  /** True while there is anything to launch or draw. */
   hasWork(): boolean {
     return this.pending.length > 0 || this.active.length > 0;
   }
@@ -263,7 +261,6 @@ export class LuckyFlyRenderer {
     this.loading.clear();
   }
 
-  /** True while frames are being missed or too many flies are in flight. */
   private underPressure(): boolean {
     const toFold = this.opts.slowFramesToFold ?? Infinity;
     const activeCap = this.opts.foldActiveThreshold ?? Infinity;
@@ -349,7 +346,6 @@ export class LuckyFlyRenderer {
     };
   }
 
-  /** The lead's hold is over: fan one landing fly per recipient out of center. */
   private spawnLandings(lead: ActiveFly, into: ActiveFly[]): void {
     const { center, ends } = lead.split!;
     const startedAt = lead.startedAt + lead.timeline.totalMs;
@@ -367,7 +363,6 @@ export class LuckyFlyRenderer {
     }
   }
 
-  /** "×N" pill at the fly's top-right corner. */
   private drawBadge(count: number, x: number, y: number): void {
     const ctx = this.ctx;
     const label = `×${count}`;

@@ -1,7 +1,4 @@
-// ========================================
-// SVGA Still Frame Service
-// ========================================
-// Services = Low-level infra (canvas render, caching). No store imports, no
+// No store imports, no
 // Vue reactivity, no Nuxt runtime imports — the svga plugin handle is passed
 // in by the caller (composable layer), same pattern as giftAssetCache.ts.
 //
@@ -10,7 +7,7 @@
 // of consumers (e.g. N chat messages sharing the same equipped frame) reuse
 // a single render instead of paying decode + canvas cost repeatedly.
 //
-// Used for chat-message avatar frames (capacitor-performance issue 02): the
+// Used for chat-message avatar frames: the
 // frame is visually present but never animates there, so no SvgaPlayer
 // instance is mounted per message.
 
@@ -41,7 +38,6 @@ interface SvgaStillPlayerHandle {
 /** First-frame index — the still is always the animation's opening frame. */
 const STILL_FRAME_INDEX = 0
 
-/** Image MIME type used for the exported still. */
 const STILL_FRAME_MIME = 'image/png'
 
 /**

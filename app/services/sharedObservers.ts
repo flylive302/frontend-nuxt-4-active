@@ -1,6 +1,4 @@
 /**
- * Shared Observers
- *
  * One IntersectionObserver and one ResizeObserver for the whole app, instead
  * of one per component instance. Names render by the dozen (30 seats, the
  * chat window, member/ranking lists); a single observer with many targets is
@@ -15,16 +13,8 @@
  * replaces its listener. Each `observe*` returns its own `stop()`.
  */
 
-// ========================================
-// Types
-// ========================================
-
 export type VisibilityListener = (visible: boolean) => void
 export type ResizeListener = () => void
-
-// ========================================
-// State
-// ========================================
 
 const visibilityListeners = new Map<Element, VisibilityListener>()
 const resizeListeners = new Map<Element, ResizeListener>()
@@ -33,10 +23,6 @@ const pendingResize = new Set<Element>()
 let intersectionObserver: IntersectionObserver | null = null
 let resizeObserver: ResizeObserver | null = null
 let resizeFrame: number | null = null
-
-// ========================================
-// Visibility
-// ========================================
 
 function getIntersectionObserver(): IntersectionObserver {
   intersectionObserver ??= new IntersectionObserver((entries) => {
@@ -65,10 +51,6 @@ export function observeVisibility(el: Element, listener: VisibilityListener): ()
     observer.unobserve(el)
   }
 }
-
-// ========================================
-// Resize
-// ========================================
 
 /**
  * Deliver on the NEXT frame, never inside the observer callback: a listener
@@ -111,7 +93,6 @@ export function observeResize(el: Element, listener: ResizeListener): () => void
   }
 }
 
-/** Test-only: drop all singleton state between cases. */
 export function __resetForTest(): void {
   visibilityListeners.clear()
   resizeListeners.clear()

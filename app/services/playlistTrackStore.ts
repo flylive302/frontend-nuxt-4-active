@@ -1,12 +1,8 @@
-// ========================================
-// Playlist Track Store (IndexedDB) — room-music-playlist/01
-// ========================================
-//
 // Device-local copy of the DJ's picked songs so the Playlist survives the app
 // process dying (swipe-kill, OOM, WebView renderer kill, OTA bundle swap). The
 // picked `File` is stored as-is: structured clone copies the blob bytes into
 // IndexedDB — no `arrayBuffer()` read on the main thread, no worker. Proven on
-// the A6x (Android WebView, Chrome 156) 2026-11-09: bytes intact and decodable
+// the A6x (Android WebView, Chrome 156): bytes intact and decodable
 // after a force-stop.
 //
 // Two object stores so metadata writes (reorder, last-played) never rewrite or
@@ -19,7 +15,6 @@
 // device without IndexedDB (private mode, SSR, tests) silently degrades to the
 // old session-only Playlist. Open/upgrade/stale-connection handling mirrors
 // `assetIndex.ts`; the database is separate (`PLAYLIST_IDB_NAME`).
-// ========================================
 
 import { PLAYLIST_IDB_NAME, PLAYLIST_IDB_VERSION } from '~/constants/room'
 import { createLogger } from '~/utils/logger'
@@ -57,10 +52,6 @@ export interface SavedTrack {
 
 /** Outcome of a save — the caller decides what (if anything) to tell the user. */
 export type SaveTrackResult = 'saved' | 'quota' | 'unavailable' | 'error'
-
-// ========================================
-// Database
-// ========================================
 
 let dbPromise: Promise<IDBDatabase> | null = null
 
@@ -132,7 +123,6 @@ function promisifyRequest<T>(request: IDBRequest<T>): Promise<T> {
   })
 }
 
-/** Resolve when the transaction commits; reject with its error on error/abort. */
 function transactionDone(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve()
@@ -150,10 +140,6 @@ function asFile(blob: Blob, record: SavedTrackRecord): File {
   if (blob instanceof File) return blob
   return new File([blob], record.name, { type: record.type })
 }
-
-// ========================================
-// Public API
-// ========================================
 
 /**
  * Every saved song for `userId`, in queue order (ties broken by `addedAt`),

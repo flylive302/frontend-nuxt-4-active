@@ -1,7 +1,3 @@
-// ========================================
-// Legacy auth cookies — the one-time token seed and the rollback mirror
-// ========================================
-//
 // Before ADR 0048 the Sanctum token lived in two cookies: `sanctum_token`
 // (written by `auth.setToken`, read on every request by `useApi` and on every
 // boot by the old `plugins/auth.ts`) and `auth` (the persisted-state cookie,
@@ -15,10 +11,6 @@ import {
   LEGACY_TOKEN_COOKIE_MAX_AGE_S,
 } from '~/constants/persistence'
 import { readCookie, writeCookie } from '~/services/browserCookies'
-
-// ========================================
-// Seed
-// ========================================
 
 /**
  * Seed for `auth.token`'s `seededLocalStorage`: the serialized `{"token": …}`
@@ -35,10 +27,6 @@ export function legacyAuthTokenSeed(): string | null {
   const persisted = readCookie(LEGACY_AUTH_PERSIST_COOKIE)
   return persisted !== null && hasToken(persisted) ? persisted : null
 }
-
-// ========================================
-// Mirror
-// ========================================
 
 /**
  * Keep `sanctum_token` in step with the token (login, logout) — called by
@@ -64,10 +52,6 @@ export function mirrorLegacyTokenCookie(token: string | null): void {
   writeCookie(LEGACY_AUTH_PERSIST_COOKIE, null, { path: '/' })
 }
 
-// ========================================
-// Helpers
-// ========================================
-
 /**
  * Nuxt's `useCookie` JSON-quoted a string only when the raw string itself
  * parsed as non-string JSON (e.g. all digits). Sanctum tokens (`<id>|<secret>`)
@@ -83,7 +67,6 @@ function unwrapJsonString(value: string | null): string | null {
   }
 }
 
-/** True when `serialized` is JSON of the shape `{"token": "<non-empty>"}`. */
 function hasToken(serialized: string): boolean {
   let parsed: unknown
   try {

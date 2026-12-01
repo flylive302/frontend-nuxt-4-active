@@ -1,6 +1,4 @@
 /**
- * Room Video YouTube playback adapter (room-video-player 08)
- *
  * One YouTube IFrame Player API player bound to a container element. Implements
  * `VideoPlayerAdapter` so the sync composable drives it from the Snapshot and
  * never touches the player itself.
@@ -51,10 +49,6 @@ import type {
 
 const log = createLogger('[RoomVideoYouTube]');
 
-// ============================================
-// CONSTANTS
-// ============================================
-
 const FULL_SIZE = '100%';
 
 /** `YT.PlayerState` values. A plain object (not `const enum`): isolatedModules. */
@@ -77,7 +71,6 @@ export const YT_ERROR_CODE = {
   PLATFORM_BLOCKED: 153,
 } as const;
 
-/** Adapter `error` codes minted here. */
 const ERROR_CODE = {
   UNSUPPORTED_SOURCE: 'unsupported_source',
   NOT_FOUND: 'youtube_not_found',
@@ -112,10 +105,6 @@ const PLAYER_VARS = {
   iv_load_policy: 3,
   autoplay: 0,
 } as const;
-
-// ============================================
-// TYPES
-// ============================================
 
 /** The slice of `YT.PlayerVars` this adapter sets. */
 export interface YTPlayerVarsLike {
@@ -208,10 +197,6 @@ type Subscriber = (error?: VideoAdapterError) => void;
 
 type Intent = 'play' | 'pause';
 
-// ============================================
-// DEFAULT DEPENDENCIES (browser-only, evaluated at call time)
-// ============================================
-
 function defaultGetGlobal(): YouTubeApiGlobal {
   // No `@types/youtube`: the structural slice above is the whole contract.
   return window as unknown as YouTubeApiGlobal;
@@ -244,10 +229,6 @@ function defaultClearTimeout(handle: TimerHandle): void {
 function defaultNow(): number {
   return Date.now();
 }
-
-// ============================================
-// PURE HELPERS
-// ============================================
 
 /**
  * Maps a YouTube `onError` code to the adapter error: `userMessage` is the toast
@@ -291,9 +272,7 @@ function playerCreateFailedError(): VideoAdapterError {
   };
 }
 
-// ============================================
 // API SCRIPT LOADER (page-wide singleton)
-// ============================================
 
 /** The one in-flight or settled load. Null = none yet, or the last one failed. */
 let apiPromise: Promise<YTNamespaceLike> | null = null;
@@ -346,14 +325,9 @@ export function loadYouTubeIframeApi(deps: YouTubeApiLoaderDeps = {}): Promise<Y
   return promise;
 }
 
-/** Test only: forget the singleton so each test starts with no API loaded. */
 export function __resetYouTubeApiForTest(): void {
   apiPromise = null;
 }
-
-// ============================================
-// ADAPTER
-// ============================================
 
 export const createYouTubeVideoAdapter = ((
   container: HTMLElement,
@@ -393,10 +367,6 @@ export const createYouTubeVideoAdapter = ((
   let probeTimer: TimerHandle | null = null;
   let isDestroyed = false;
 
-  // ------------------------------------------
-  // Events
-  // ------------------------------------------
-
   function emit(event: VideoAdapterEvent, error?: VideoAdapterError): void {
     if (isDestroyed) return;
     const group = subscribers.get(event);
@@ -418,9 +388,7 @@ export const createYouTubeVideoAdapter = ((
     emit('error', error);
   }
 
-  // ------------------------------------------
   // Player access (never throws, never before ready)
-  // ------------------------------------------
 
   function withPlayer(label: string, action: (target: YTPlayerLike) => void): void {
     if (isDestroyed || player === null || !isPlayerReady) return;
@@ -442,10 +410,6 @@ export const createYouTubeVideoAdapter = ((
     }
   }
 
-  // ------------------------------------------
-  // Autoplay probe
-  // ------------------------------------------
-
   function clearProbe(): void {
     if (probeTimer === null) return;
     cancel(probeTimer);
@@ -465,10 +429,6 @@ export const createYouTubeVideoAdapter = ((
       emit('blocked');
     }, ROOM_VIDEO_YOUTUBE_AUTOPLAY_PROBE_MS);
   }
-
-  // ------------------------------------------
-  // Player lifecycle
-  // ------------------------------------------
 
   function isStale(token: number): boolean {
     return isDestroyed || token !== loadToken;
@@ -590,10 +550,6 @@ export const createYouTubeVideoAdapter = ((
       failLoad(playerCreateFailedError());
     }
   }
-
-  // ------------------------------------------
-  // Transport
-  // ------------------------------------------
 
   function load(source: RoomVideoSource): void {
     if (isDestroyed) return;

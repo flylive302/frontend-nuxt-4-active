@@ -1,9 +1,5 @@
-// ========================================
-// Foreground Service — native plugin bridge
-// ========================================
-//
-// Typed wrapper around the custom Android `ForegroundService` Capacitor plugin
-// (capacitor-03/04). The plugin holds the shell's process in the foreground via a
+// Typed wrapper around the custom Android `ForegroundService` Capacitor plugin.
+// The plugin holds the shell's process in the foreground via a
 // typed Android foreground service so a Speaker keeps producing (`microphone`) and
 // a Listener keeps hearing (`mediaPlayback`) with the screen off. See
 // `android/app/src/main/java/com/flylive/app/fgs/`.
@@ -22,17 +18,16 @@ type NativeFgsService = FgsService
 interface ForegroundServicePlugin {
   /** Start the given foreground service (with its persistent notification). */
   start(options: { service: NativeFgsService }): Promise<void>
-  /** Stop the given foreground service. */
   stop(options: { service: NativeFgsService }): Promise<void>
   /**
    * Request POST_NOTIFICATIONS (API 33+) so the broadcasting notification can
    * render. Returns whether it was granted — but the caller must NOT gate the
-   * FGS on it (a denied notification still leaves the service running; D3).
+   * FGS on it (a denied notification still leaves the service running).
    */
   ensureNotificationPermission(): Promise<{ granted: boolean }>
   /**
-   * Emitted by a service whose foreground start Android REJECTED (mic-fgs-crash
-   * 04). The native side survives the rejection instead of dying, so nothing
+   * Emitted by a service whose foreground start Android REJECTED.
+   * The native side survives the rejection instead of dying, so nothing
    * else would record it — no process death for Play Console, and this app ships
    * no native crash reporter.
    */
@@ -72,11 +67,11 @@ export async function ensureNotificationPermission(): Promise<boolean> {
 }
 
 /**
- * Subscribe to native foreground-service start rejections (mic-fgs-crash 04).
+ * Subscribe to native foreground-service start rejections.
  *
  * ⚠️ Inert until the native half ships. This is web-bundle code and reaches
- * users by OTA; the plugin that emits the event needs a store release (spec
- * D11). Registering early is deliberate — the listener simply never fires
+ * users by OTA; the plugin that emits the event needs a store release.
+ * Registering early is deliberate — the listener simply never fires
  * against an older shell, and the two halves need no coordinated release.
  *
  * Never throws: on a shell without the event, `addListener` rejects and we

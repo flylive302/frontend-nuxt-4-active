@@ -1,10 +1,6 @@
-// ========================================
-// Fake Store Billing Adapter — test double
-// ========================================
 // In-memory StoreBillingAdapter for composable/unit tests. Scripted
 // behaviours let a test drive purchase(), finish(), and the
 // transactionUpdated listener without the real Capacitor plugin.
-// ========================================
 
 import {
   PurchaseCancelledError,

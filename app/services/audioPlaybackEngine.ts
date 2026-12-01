@@ -1,12 +1,10 @@
 /**
- * Audio Playback Engine
- *
  * Framework-agnostic deep module that owns the raw Web Audio graph for the
  * Room music DJ session. Extracted from `useRoomAudioPlayer` so the orchestrator
- * (slice 04) can compose it with the Playlist queue model without touching any
+ * can compose it with the Playlist queue model without touching any
  * Web Audio internals.
  *
- * Design (ADR 0006 memory model + PRD "seamless auto-advance"):
+ * Design (ADR 0006 memory model):
  *
  *   AudioBufferSourceNode  ──swappable──┐
  *                                        ▼
@@ -40,7 +38,7 @@ const log = createLogger('[AudioEngine]');
 /**
  * Raised when a file cannot be decoded (corrupt, unsupported codec, or too
  * large to fit in memory). Surfaced to the caller so the UI can show a clear,
- * specific reason (PRD story 14). The originating error is kept in `cause`.
+ * specific reason. The originating error is kept in `cause`.
  */
 export class AudioPlaybackError extends Error {
   constructor(message: string, cause?: unknown) {
@@ -74,7 +72,6 @@ export interface AudioPlaybackEngine {
   prefetch(id: string, file: File): void;
   /** Pause playback (suspends the context → output track sends silence). */
   pause(): Promise<void>;
-  /** Resume from the paused position. */
   resume(): Promise<void>;
   /** Seek to `position` seconds within the current track (swaps the source). */
   seek(position: number): void;
@@ -97,7 +94,6 @@ export interface AudioPlaybackEngine {
   getPosition(): number;
   /** Duration of the current track in seconds (0 if nothing loaded). */
   getDuration(): number;
-  /** Engine-internal playback status. */
   getStatus(): EnginePlaybackStatus;
   /** Register the natural-end callback (fires only when a track ends on its own). */
   setOnEnded(cb: (() => void) | null): void;
@@ -119,36 +115,31 @@ export interface AudioPlaybackEngine {
  * lifecycle: one engine per DJ session, disposed on Stop / disconnect / revoke.
  */
 export function createAudioPlaybackEngine(): AudioPlaybackEngine {
-  // ---- Persistent graph (built once, reused across track swaps) ----
+  // Persistent graph (built once, reused across track swaps)
   let audioContext: AudioContext | null = null;
   let gainNode: GainNode | null = null;
   let destinationNode: MediaStreamAudioDestinationNode | null = null;
   let lastVolume = 1;
 
-  // ---- Talk-over duck (ADR 0018): multiplier over lastVolume, never persisted ----
+  // Talk-over duck (ADR 0018): multiplier over lastVolume, never persisted
   let isDucked = false;
   let duckFraction = 1;
 
-  // ---- Swappable source (one per track / seek) ----
+  // Swappable source (one per track / seek)
   let sourceNode: AudioBufferSourceNode | null = null;
   let sourceStarted = false;
 
-  // ---- Decoded PCM cache: bounded to current + prefetched-next ----
+  // Decoded PCM cache: bounded to current + prefetched-next
   const decoded = new Map<string, AudioBuffer>();
   let currentId: string | null = null;
   let prefetchedId: string | null = null;
 
-  // ---- Position bookkeeping ----
   let status: EnginePlaybackStatus = 'idle';
   let startTime = 0; // ctx.currentTime when the current source started
   let startOffset = 0; // seconds into the track at that start
   let currentDuration = 0;
 
   let onEnded: (() => void) | null = null;
-
-  // ========================================
-  // Graph lifecycle
-  // ========================================
 
   function resolveAudioContextCtor(): typeof AudioContext {
     if (!import.meta.client || typeof window === 'undefined') {
@@ -163,7 +154,6 @@ export function createAudioPlaybackEngine(): AudioPlaybackEngine {
     return Ctor;
   }
 
-  /** Build the persistent gain → destination graph once. Idempotent. */
   function ensureGraph(): void {
     if (audioContext && audioContext.state !== 'closed' && gainNode && destinationNode) {
       return;
@@ -182,10 +172,6 @@ export function createAudioPlaybackEngine(): AudioPlaybackEngine {
     gainNode = gain;
     destinationNode = destination;
   }
-
-  // ========================================
-  // Decode (lazy) + memory bound
-  // ========================================
 
   async function decode(id: string, file: File): Promise<AudioBuffer> {
     const cached = decoded.get(id);
@@ -215,10 +201,6 @@ export function createAudioPlaybackEngine(): AudioPlaybackEngine {
     }
   }
 
-  // ========================================
-  // Source swap
-  // ========================================
-
   /** Tear down the active source without firing its natural-end callback. */
   function teardownSource(): void {
     if (!sourceNode) return;
@@ -235,7 +217,6 @@ export function createAudioPlaybackEngine(): AudioPlaybackEngine {
     sourceStarted = false;
   }
 
-  /** Create a fresh source for `buffer` connected to the persistent gain node. */
   function createSource(buffer: AudioBuffer): AudioBufferSourceNode {
     const ctx = audioContext!;
     const source = ctx.createBufferSource();
@@ -250,10 +231,6 @@ export function createAudioPlaybackEngine(): AudioPlaybackEngine {
     };
     return source;
   }
-
-  // ========================================
-  // Public API
-  // ========================================
 
   function getOutputTrack(): MediaStreamTrack {
     ensureGraph();
@@ -289,7 +266,6 @@ export function createAudioPlaybackEngine(): AudioPlaybackEngine {
     startTime = ctx.currentTime;
     status = 'playing';
 
-    // Keep only the now-current track and any prefetched next resident.
     releaseExcept([currentId, prefetchedId]);
 
     return { duration: buffer.duration };
@@ -350,7 +326,7 @@ export function createAudioPlaybackEngine(): AudioPlaybackEngine {
     if (isDucked) {
       // Mid-duck slider move: re-anchor the live (ducked) value to the new
       // slider × fraction so the eventual release lands on the new slider
-      // value (story 13) without an audible jump right now.
+      // value without an audible jump right now.
       const now = audioContext?.currentTime ?? 0;
       gainNode.gain.cancelScheduledValues(now);
       gainNode.gain.setValueAtTime(lastVolume * duckFraction, now);
@@ -359,7 +335,6 @@ export function createAudioPlaybackEngine(): AudioPlaybackEngine {
     }
   }
 
-  /** Ramp the master gain from its current live value to `target` over `rampMs`, on the audio thread. */
   function rampGainTo(target: number, rampMs: number): void {
     if (!audioContext || !gainNode) return;
     const now = audioContext.currentTime;
