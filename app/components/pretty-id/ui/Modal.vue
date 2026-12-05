@@ -17,7 +17,7 @@ const emit = defineEmits<{
 
 /** Strip UModal's own card — the panel art is the surface. */
 const MODAL_UI = {
-  overlay: 'bg-[#0c0414cc] backdrop-blur-sm',
+  overlay: 'bg-[#0c0414cc]',
   content: 'bg-transparent ring-0 shadow-none divide-y-0 rounded-none overflow-y-auto max-w-[400px]',
 } as const
 </script>

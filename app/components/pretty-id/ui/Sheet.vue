@@ -19,7 +19,7 @@ const emit = defineEmits<{
 
 /** Replace USlideover's default surface with the event's violet sheet + gold lip. */
 const SHEET_UI = {
-  overlay: 'bg-[#0c0414cc] backdrop-blur-sm',
+  overlay: 'bg-[#0c0414cc]',
   content: 'inset-x-0 bottom-0 mx-auto max-w-[480px] max-h-[85dvh] overflow-y-auto rounded-t-[18px] border-t-2 border-[#d6a03e] bg-[#1d0a2c] ring-0 divide-y-0 shadow-[0_-10px_30px_#000a]',
 } as const
 </script>
