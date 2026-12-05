@@ -67,7 +67,7 @@ function handleClose(): void {
               <UIcon name="i-lucide-target" class="h-14 w-14 text-white drop-shadow-lg" />
             </div>
 
-            <div class="absolute -left-2 top-0 rounded-full bg-amber-500/80 px-3 py-1 text-xs font-bold text-white">
+            <div class="absolute -left-2 top-0 rounded-full bg-tertiary-500/80 px-3 py-1 text-xs font-bold text-white">
               T{{ modal.tier }}
             </div>
           </div>

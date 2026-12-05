@@ -77,8 +77,8 @@ onUnmounted(() => {
         />
       </div>
 
-      <div class="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-900/30">
-        <UIcon name="i-heroicons-no-symbol" class="h-10 w-10 text-red-400" />
+      <div class="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-error-900/30">
+        <UIcon name="i-heroicons-no-symbol" class="h-10 w-10 text-error-400" />
       </div>
 
       <h1 class="mb-2 text-xl font-semibold text-white">
@@ -107,7 +107,7 @@ onUnmounted(() => {
       </div>
 
       <div v-else-if="copy.isPermanent" class="mb-6 rounded-lg bg-neutral-900 px-4 py-3 text-center">
-        <p class="text-sm font-medium text-red-400">
+        <p class="text-sm font-medium text-error-400">
           This block is permanent.
         </p>
       </div>

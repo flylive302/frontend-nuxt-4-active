@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
           <UIcon name="i-lucide-badge-check" class="h-7 w-7 text-success" />
         </div>
         <p class="text-lg font-semibold">{{ lastClaimedAmount.toLocaleString() }} coins claimed!</p>
-        <p class="mt-1 text-sm text-gray-500">
+        <p class="mt-1 text-sm text-dimmed">
           Your coins have been added to your account.
         </p>
         <UButton class="mt-5" :color="color" @click="claimAnother">

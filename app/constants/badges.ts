@@ -9,11 +9,11 @@ export const BADGE_CATEGORY_ICONS: Record<BadgeCategory, string> = {
 }
 
 export const BADGE_CATEGORY_COLORS: Record<BadgeCategory, string> = {
-  wealth: 'text-yellow-500',
+  wealth: 'text-gold',
   charm: 'text-pink-500',
   room: 'text-blue-500',
   agency: 'text-purple-500',
-  special: 'text-amber-500',
+  special: 'text-tertiary-500',
 }
 
 export const BADGE_CATEGORY_LABELS: Record<BadgeCategory, string> = {
@@ -25,10 +25,10 @@ export const BADGE_CATEGORY_LABELS: Record<BadgeCategory, string> = {
 }
 
 export const BADGE_RARITY_COLORS: Record<string, string> = {
-  common: 'text-gray-400',
+  common: 'text-muted',
   rare: 'text-blue-500',
   epic: 'text-purple-500',
-  legendary: 'text-amber-500',
+  legendary: 'text-tertiary-500',
 }
 
 /**

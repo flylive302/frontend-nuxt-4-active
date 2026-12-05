@@ -98,7 +98,7 @@ export const REWARD_TYPE_ICONS: Record<RewardType, string> = {
 
 export const REWARD_TYPE_COLORS: Record<RewardType, string> = {
   diamonds: 'text-cyan-500',
-  coins: 'text-yellow-500',
+  coins: 'text-gold',
   badge: 'text-purple-500',
   gift: 'text-pink-500',
 }
@@ -112,5 +112,5 @@ export const REWARD_STATUS_LABELS: Record<RewardStatus, string> = {
 export const REWARD_STATUS_COLORS: Record<RewardStatus, string> = {
   pending: 'text-green-500',
   claimed: 'text-muted',
-  expired: 'text-red-500',
+  expired: 'text-error',
 }

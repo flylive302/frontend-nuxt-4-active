@@ -157,7 +157,7 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
           v-if="!isEmpty && isMuted"
           class="absolute bottom-0 -right-1 z-20 flex items-center justify-center size-4.5 rounded-full bg-neutral-950/80 ring-1 ring-white/20"
         >
-          <UIcon name="i-lucide-mic-off" class="size-3 text-red-400" />
+          <UIcon name="i-lucide-mic-off" class="size-3 text-error-400" />
         </span>
       </Transition>
 
@@ -166,7 +166,7 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
           v-if="luckyNumberBadge"
           :key="luckyNumberBadge.kind"
           class="absolute -top-1 -right-1 z-30 flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-[11px] font-bold leading-none ring-1 ring-white/30"
-          :class="luckyNumberBadge.kind === 'picked' ? 'bg-primary text-white' : 'bg-amber-400 text-neutral-950 tabular-nums'"
+          :class="luckyNumberBadge.kind === 'picked' ? 'bg-primary text-white' : 'bg-gold text-neutral-950 tabular-nums'"
           :aria-label="luckyNumberBadge.kind === 'picked' ? 'Picked a number' : `Picked ${luckyNumberBadge.number}`"
         >
           <UIcon v-if="luckyNumberBadge.kind === 'picked'" name="i-lucide-check" class="size-3" />
@@ -178,7 +178,7 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
         class="lucky-crown absolute inset-x-0 -top-3 z-30 flex justify-center pointer-events-none"
         aria-label="Winner"
       >
-        <UIcon name="i-lucide-crown" class="size-6 text-amber-400 drop-shadow" />
+        <UIcon name="i-lucide-crown" class="size-6 text-gold drop-shadow" />
       </span>
 
       <span
@@ -197,7 +197,7 @@ const luckyNumberBadge = computed<{ kind: 'picked' } | { kind: 'revealed'; numbe
       />
     </div>
 
-    <p v-if="seat?.user" class="text-xs min-h-3 truncate font rounded-xl w-fit max-w-full px-1 bg-neutral-950/50 -mt-1">🪙 {{ formatCurrency(seatGiftTotal) }}</p>
+    <p v-if="seat?.user" class="text-xs min-h-3 truncate rounded-xl w-fit max-w-full px-1 bg-neutral-950/50 -mt-1"><img :src="ASSETS.COIN_ICON" class="inline-block size-3 align-text-bottom" alt=""> {{ formatCurrency(seatGiftTotal) }}</p>
 
   </div>
 </template>

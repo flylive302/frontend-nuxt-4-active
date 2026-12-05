@@ -47,7 +47,7 @@ async function handleRetry(): Promise<void> {
       >
         <UIcon
           :name="isProbing ? 'i-heroicons-arrow-path' : 'i-heroicons-wifi'"
-          class="size-4 shrink-0 text-amber-400"
+          class="size-4 shrink-0 text-warning"
           :class="{ 'animate-spin': isProbing }"
         />
         <span>{{ isProbing ? 'Reconnecting…' : "You're offline" }}</span>

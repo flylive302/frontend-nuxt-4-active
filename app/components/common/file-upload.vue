@@ -180,7 +180,7 @@ function handleCropCancel() {
           />
           <div
               v-else
-              class="flex h-full w-full items-center justify-center bg-elevated text-gray-400"
+              class="flex h-full w-full items-center justify-center bg-elevated text-muted"
           >
             <UIcon :name="icon" :class="sizeConfig.icon" />
           </div>

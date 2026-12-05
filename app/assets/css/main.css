@@ -62,6 +62,9 @@
     --color-neutral-800: #262626;
     --color-neutral-900: #000002;
     --color-neutral-950: #000A0A;
+
+    /* Coins and winners only (DESIGN.md § Colors) — not `tertiary`, which is the amber accent. */
+    --color-gold: oklch(82.8% 0.189 84.429);
 }
 
 .dark {
@@ -227,8 +230,8 @@ html {
 
    The old→new pair is left on the UA's default cross-fade on purpose: it is the
    only thing that differs between the two tabs (the active-tab icon), so fading
-   it is correct. Duration is the UA default (~250ms) and deliberately shorter
-   than --page-slide-duration, so the icon has settled by the time the slide ends.
+   it is correct. Duration is the UA default (~250ms), longer than
+   --page-slide-duration, so the icon finishes fading shortly after the slide lands.
    ============================================ */
 :root[data-nav-shell="home"] .nav-home-header {
     view-transition-name: nav-home-header;
@@ -321,7 +324,7 @@ html {
     /* the box's size/position ease (both directions) */
 
     /* Corner radius carried through the morph, squared off only at full screen.
-       Matches the card's rounded-3xl (1.5rem). Raise for rounder mid-morph. */
+       0rem = square corners throughout; the card's rounded-3xl is 1.5rem. Raise for rounder mid-morph. */
     --room-morph-radius: 0rem;
 
     /* How the surrounding page fades to black as the card grows. Ease-in keeps
@@ -352,7 +355,7 @@ html {
 }
 
 ::view-transition-group(room-card) {
-    animation-duration: var(--room-morph-duration, 440ms);
+    animation-duration: var(--room-morph-duration, var(--room-morph-enter-duration));
     animation-timing-function: var(--room-morph-easing);
 }
 
@@ -365,7 +368,7 @@ html {
     width: 100%;
     object-fit: cover;
     overflow: clip;
-    animation-duration: var(--room-morph-duration, 440ms);
+    animation-duration: var(--room-morph-duration, var(--room-morph-enter-duration));
     animation-timing-function: var(--room-morph-easing);
 }
 
@@ -387,11 +390,11 @@ html {
    the corners round off evenly across the whole expand instead of snapping
    square at the end. */
 :root[data-room-transition="enter"]::view-transition-image-pair(room-card) {
-    animation: room-card-radius-in var(--room-morph-duration, 440ms) linear both;
+    animation: room-card-radius-in var(--room-morph-duration, var(--room-morph-enter-duration)) linear both;
 }
 
 :root[data-room-transition="leave"]::view-transition-image-pair(room-card) {
-    animation: room-card-round var(--room-morph-duration, 340ms) linear both;
+    animation: room-card-round var(--room-morph-duration, var(--room-morph-leave-duration)) linear both;
 }
 
 /* Corners straighten evenly across the whole expand: card radius → 0. */
@@ -422,7 +425,7 @@ html {
    (e.g. profile) root pseudos. */
 :root[data-room-transition]::view-transition-old(root),
 :root[data-room-transition]::view-transition-new(root) {
-    animation-duration: var(--room-morph-duration, 440ms);
+    animation-duration: var(--room-morph-duration, var(--room-morph-enter-duration));
     animation-timing-function: var(--room-morph-dim-easing);
 }
 

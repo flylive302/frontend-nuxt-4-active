@@ -429,10 +429,10 @@ async function handlePrivacyToggle(newValue: boolean): Promise<void> {
             Logout
           </UButton>
 
-          <div class="mt-4 mb-12 rounded-lg bg-red-950/20 border border-red-900/30 p-4">
+          <div class="mt-4 mb-12 rounded-lg bg-error-950/20 border border-error-900/30 p-4">
             <div class="flex items-center gap-2 mb-2">
-              <UIcon name="i-lucide-alert-triangle" class="h-4 w-4 text-red-400" />
-              <h3 class="text-sm font-semibold text-red-400">Danger Zone</h3>
+              <UIcon name="i-lucide-alert-triangle" class="h-4 w-4 text-error-400" />
+              <h3 class="text-sm font-semibold text-error-400">Danger Zone</h3>
             </div>
             <p class="text-xs text-neutral-500 mb-3">
               Permanently delete your account and all personal data. You'll have 30 days to change your mind.

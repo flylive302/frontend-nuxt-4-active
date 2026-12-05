@@ -99,7 +99,7 @@ function handleClick(): void {
       <p class="font-semibold text-sm truncate">{{ prop.name }}</p>
 
       <div class="flex items-center justify-between text-xs">
-        <div class="flex items-center gap-1 text-amber-500">
+        <div class="flex items-center gap-1 text-gold">
           <icon name="i-lucide-coins" class="size-3.5" />
           <span class="font-bold">{{ priceDisplay }}</span>
         </div>

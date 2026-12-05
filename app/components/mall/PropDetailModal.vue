@@ -124,8 +124,8 @@ function handleClose(): void {
         <template #footer>
           <div class="flex flex-col gap-2">
             <div class="flex items-center justify-center gap-2 text-lg">
-              <icon name="i-lucide-coins" class="size-5 text-amber-500" />
-              <span class="font-bold text-amber-500">{{ priceDisplay }}</span>
+              <icon name="i-lucide-coins" class="size-5 text-gold" />
+              <span class="font-bold text-gold">{{ priceDisplay }}</span>
               <span class="text-muted text-sm">coins</span>
             </div>
 

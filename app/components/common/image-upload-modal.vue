@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
               }"
               @ready="onCropperReady"
           />
-          <div v-else class="flex flex-1 flex-col items-center justify-center gap-2 text-gray-400">
+          <div v-else class="flex flex-1 flex-col items-center justify-center gap-2 text-muted">
             <UIcon name="i-lucide-image" class="h-8 w-8" />
             <span>Loading image...</span>
           </div>

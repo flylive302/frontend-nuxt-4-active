@@ -52,12 +52,12 @@ onMounted(async () => {
   <div class="flex items-center justify-center min-h-[60vh]">
     <div v-if="isProcessing" class="text-center">
       <UIcon name="i-heroicons-arrow-path" class="size-10 animate-spin text-primary" />
-      <p class="mt-4 text-lg text-gray-400">Completing sign in...</p>
+      <p class="mt-4 text-lg text-muted">Completing sign in...</p>
     </div>
 
     <div v-else-if="error" class="text-center max-w-md">
-      <UIcon name="i-heroicons-exclamation-triangle" class="size-12 text-red-500" />
-      <p class="mt-4 text-lg text-red-400">{{ error }}</p>
+      <UIcon name="i-heroicons-exclamation-triangle" class="size-12 text-error" />
+      <p class="mt-4 text-lg text-error-400">{{ error }}</p>
       <UButton
         class="mt-6"
         variant="solid"

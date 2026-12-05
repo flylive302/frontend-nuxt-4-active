@@ -61,8 +61,8 @@ async function handleDelete(): Promise<void> {
         <template v-if="step === 'info'">
           <div class="flex items-start justify-between mb-5">
             <div class="flex items-center gap-3">
-              <div class="flex h-12 w-12 items-center justify-center rounded-full bg-red-950/50 border border-red-900/30">
-                <UIcon name="i-lucide-alert-triangle" class="h-6 w-6 text-red-400" />
+              <div class="flex h-12 w-12 items-center justify-center rounded-full bg-error-950/50 border border-error-900/30">
+                <UIcon name="i-lucide-alert-triangle" class="h-6 w-6 text-error-400" />
               </div>
               <div>
                 <h3 class="text-lg font-semibold text-white">
@@ -82,12 +82,12 @@ async function handleDelete(): Promise<void> {
             />
           </div>
 
-          <div class="mb-5 rounded-lg bg-amber-950/30 border border-amber-800/30 p-3">
+          <div class="mb-5 rounded-lg bg-warning-950/30 border border-warning-800/30 p-3">
             <div class="flex items-start gap-2">
-              <UIcon name="i-lucide-clock" class="h-5 w-5 text-amber-400 mt-0.5 shrink-0" />
+              <UIcon name="i-lucide-clock" class="h-5 w-5 text-warning mt-0.5 shrink-0" />
               <div>
-                <p class="text-sm font-medium text-amber-300">{{ GRACE_PERIOD_DAYS }}-Day Grace Period</p>
-                <p class="text-xs text-amber-400/70 mt-1">
+                <p class="text-sm font-medium text-warning-300">{{ GRACE_PERIOD_DAYS }}-Day Grace Period</p>
+                <p class="text-xs text-warning/70 mt-1">
                   Your account will be deactivated immediately but your data won't be permanently deleted for {{ GRACE_PERIOD_DAYS }} days.
                   Contact support within this period to cancel.
                 </p>
@@ -96,33 +96,33 @@ async function handleDelete(): Promise<void> {
           </div>
 
           <div class="mb-4">
-            <h4 class="flex items-center gap-2 text-sm font-semibold text-red-400 mb-2">
+            <h4 class="flex items-center gap-2 text-sm font-semibold text-error-400 mb-2">
               <UIcon name="i-lucide-trash-2" class="h-4 w-4" />
               Permanently Deleted After {{ GRACE_PERIOD_DAYS }} Days
             </h4>
             <ul class="space-y-1.5 text-sm text-neutral-400 pl-6">
               <li class="flex items-center gap-2">
-                <span class="h-1 w-1 rounded-full bg-red-400 shrink-0" />
+                <span class="h-1 w-1 rounded-full bg-error-400 shrink-0" />
                 Your name, email, phone number, and date of birth
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1 w-1 rounded-full bg-red-400 shrink-0" />
+                <span class="h-1 w-1 rounded-full bg-error-400 shrink-0" />
                 Avatar and cover photos (removed from our servers)
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1 w-1 rounded-full bg-red-400 shrink-0" />
+                <span class="h-1 w-1 rounded-full bg-error-400 shrink-0" />
                 Room images (logo and background)
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1 w-1 rounded-full bg-red-400 shrink-0" />
+                <span class="h-1 w-1 rounded-full bg-error-400 shrink-0" />
                 Social connections (followers and following)
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1 w-1 rounded-full bg-red-400 shrink-0" />
+                <span class="h-1 w-1 rounded-full bg-error-400 shrink-0" />
                 VIP membership and all account balances
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1 w-1 rounded-full bg-red-400 shrink-0" />
+                <span class="h-1 w-1 rounded-full bg-error-400 shrink-0" />
                 Linked social accounts and login credentials
               </li>
             </ul>
@@ -173,8 +173,8 @@ async function handleDelete(): Promise<void> {
         <template v-if="step === 'confirm'">
           <div class="flex items-start justify-between mb-5">
             <div class="flex items-center gap-3">
-              <div class="flex h-12 w-12 items-center justify-center rounded-full bg-red-950/50 border border-red-900/30">
-                <UIcon name="i-lucide-shield-alert" class="h-6 w-6 text-red-400" />
+              <div class="flex h-12 w-12 items-center justify-center rounded-full bg-error-950/50 border border-error-900/30">
+                <UIcon name="i-lucide-shield-alert" class="h-6 w-6 text-error-400" />
               </div>
               <div>
                 <h3 class="text-lg font-semibold text-white">
@@ -204,21 +204,21 @@ async function handleDelete(): Promise<void> {
               rows="2"
               maxlength="500"
               placeholder="Help us improve — tell us why you're leaving..."
-              class="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2 text-sm text-white placeholder-neutral-500 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none resize-none"
+              class="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2 text-sm text-white placeholder-neutral-500 focus:border-error focus:ring-1 focus:ring-error focus:outline-none resize-none"
             />
           </div>
 
           <div class="mb-5">
             <label class="block text-sm font-medium text-neutral-300 mb-1.5">
-              Type <span class="font-mono text-red-400 font-bold">DELETE</span> to confirm
+              Type <span class="font-mono text-error-400 font-bold">DELETE</span> to confirm
             </label>
             <input
               v-model="confirmText"
               type="text"
               placeholder="Type DELETE here"
               autocomplete="off"
-              class="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2.5 text-sm text-white placeholder-neutral-500 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none font-mono tracking-wider"
-              :class="{ 'border-red-500/50': confirmText.length > 0 && !isConfirmValid }"
+              class="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2.5 text-sm text-white placeholder-neutral-500 focus:border-error focus:ring-1 focus:ring-error focus:outline-none font-mono tracking-wider"
+              :class="{ 'border-error/50': confirmText.length > 0 && !isConfirmValid }"
             >
           </div>
 

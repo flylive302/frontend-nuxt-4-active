@@ -59,7 +59,7 @@ function handleConfirm() {
         </div>
 
         <p class="mb-4 text-sm text-neutral-400">
-          Choose a friend to gift VIP to for <span class="font-semibold text-amber-400">{{ price.toLocaleString() }} coins</span>
+          Choose a friend to gift VIP to for <span class="font-semibold text-gold">{{ price.toLocaleString() }} coins</span>
         </p>
 
         <UInput
@@ -93,7 +93,7 @@ function handleConfirm() {
             type="button"
             class="flex w-full items-center gap-3 rounded-lg px-3 py-2 transition-colors"
             :class="selectedRecipient?.id === user.id
-              ? 'bg-amber-500/20 ring-1 ring-amber-500/40'
+              ? 'bg-tertiary-500/20 ring-1 ring-tertiary-500/40'
               : 'hover:bg-neutral-800'"
             @click="selectRecipient(user)"
           >
@@ -115,7 +115,7 @@ function handleConfirm() {
             <UIcon
               v-if="selectedRecipient?.id === user.id"
               name="i-heroicons-check-circle-solid"
-              class="h-5 w-5 text-amber-400"
+              class="h-5 w-5 text-tertiary"
             />
           </button>
         </div>
