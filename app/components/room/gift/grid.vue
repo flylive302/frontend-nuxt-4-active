@@ -24,7 +24,7 @@ const emit = defineEmits<{
       @click="emit('select', gift)"
     />
 
-    <div v-if="gifts.length === 0" class="col-span-4 text-center py-8 text-gray-400">
+    <div v-if="gifts.length === 0" class="col-span-4 text-center py-8 text-muted">
       No gifts in this category
     </div>
   </div>

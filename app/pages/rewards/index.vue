@@ -87,7 +87,7 @@ onMounted(async () => {
         </div>
         <div class="bg-elevated rounded-lg p-3 text-center">
           <p class="text-xs text-muted">Coins</p>
-          <p class="text-xl font-bold text-yellow-500">
+          <p class="text-xl font-bold text-gold">
             <icon name="i-lucide-coins" class="size-4 inline-block" />
             {{ stats.pending_coins }}
           </p>

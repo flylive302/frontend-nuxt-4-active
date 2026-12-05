@@ -152,8 +152,8 @@ const openLeaveDrawer = (event: Event) => {
               </div>
               <UProgress :model-value="progressValue" color="primary" class="mt-2" />
               <div class="flex justify-between items-center">
-                <p class="text-md font-bold">LvL: {{ currentLevel }}</p>
-                <p class="text-md font-bold">LvL: {{ nextLevel }}</p>
+                <p class="font-bold">LvL: {{ currentLevel }}</p>
+                <p class="font-bold">LvL: {{ nextLevel }}</p>
               </div>
 
               <p

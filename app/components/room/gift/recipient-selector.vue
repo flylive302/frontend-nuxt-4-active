@@ -62,7 +62,7 @@ function isSelected(userId: number): boolean {
         </div>
       </template>
       <template v-else>
-        <span class="text-xs text-gray-400">No speakers available</span>
+        <span class="text-xs text-muted">No speakers available</span>
       </template>
     </div>
   </div>

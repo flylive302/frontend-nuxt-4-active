@@ -92,7 +92,7 @@ function handleClose(): void {
         </div>
 
         <template v-if="footerText" #footer>
-          <div class="flex items-center justify-center gap-2 text-amber-400 text-sm">
+          <div class="flex items-center justify-center gap-2 text-tertiary text-sm">
             <UIcon name="i-heroicons-shield-check-solid" class="size-4" />
             <span class="font-medium">{{ footerText }}</span>
           </div>

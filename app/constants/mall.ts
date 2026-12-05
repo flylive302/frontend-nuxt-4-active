@@ -14,7 +14,7 @@ export const PROP_TYPE_ICONS: Record<PropType, string> = {
 }
 
 export const PROP_TYPE_COLORS: Record<PropType, string> = {
-  frame: 'text-amber-500',
+  frame: 'text-tertiary-500',
   signature: 'text-purple-500',
   room_theme: 'text-blue-500',
   chat_bubble: 'text-pink-500',

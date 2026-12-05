@@ -378,8 +378,8 @@ onBeforeUnmount(() => {
     <UModal v-model:open="showBlockConfirm">
       <template #content>
         <div class="p-5 text-center space-y-4">
-          <div class="size-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto">
-            <UIcon name="i-lucide-ban" class="size-6 text-red-500" />
+          <div class="size-12 rounded-full bg-error/10 flex items-center justify-center mx-auto">
+            <UIcon name="i-lucide-ban" class="size-6 text-error" />
           </div>
           <p class="text-sm font-medium">Block {{ thread?.participant.name }}?</p>
           <p class="text-xs text-muted">They won't be able to send you messages or find your profile.</p>
@@ -403,8 +403,8 @@ onBeforeUnmount(() => {
     <UModal v-model:open="showDeleteConfirm">
       <template #content>
         <div class="p-5 text-center space-y-4">
-          <div class="size-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto">
-            <UIcon name="i-lucide-trash-2" class="size-6 text-red-500" />
+          <div class="size-12 rounded-full bg-error/10 flex items-center justify-center mx-auto">
+            <UIcon name="i-lucide-trash-2" class="size-6 text-error" />
           </div>
           <p class="text-sm font-medium">Delete this conversation?</p>
           <p class="text-xs text-muted">Messages will be removed for you only. The other person will still see them.</p>

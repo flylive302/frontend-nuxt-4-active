@@ -199,14 +199,14 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
             class="p-2 h-[84vh] bg-neutral-800 rounded-lg inset-shadow-sm inset-shadow-neutral-700 overflow-hidden mt-2 relative"
           >
             <div v-if="leaderboardLoading && !leaderboardItems.length" class="flex items-center justify-center h-full">
-              <div class="flex flex-col items-center gap-3 text-gray-400">
+              <div class="flex flex-col items-center gap-3 text-muted">
                 <UIcon name="i-lucide-loader-2" class="w-8 h-8 animate-spin" />
                 <span>Loading leaderboard...</span>
               </div>
             </div>
 
             <div v-else-if="leaderboardError" class="flex items-center justify-center h-full">
-              <div class="flex flex-col items-center gap-3 text-red-400">
+              <div class="flex flex-col items-center gap-3 text-error-400">
                 <UIcon name="i-lucide-alert-circle" class="w-8 h-8" />
                 <span>{{ leaderboardError }}</span>
                 <UButton size="xs" variant="soft" @click="refreshLeaderboard">
@@ -216,7 +216,7 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
             </div>
 
             <div v-else-if="!leaderboardItems.length && hasFetched" class="flex items-center justify-center h-full">
-              <div class="flex flex-col items-center gap-3 text-gray-400">
+              <div class="flex flex-col items-center gap-3 text-muted">
                 <UIcon name="i-lucide-gift" class="w-8 h-8 opacity-50" />
                 <span>No gifts in this period</span>
               </div>
@@ -293,7 +293,7 @@ function getRankVariant(rank: number): 'solid' | 'soft' {
               </template>
             </DynamicScroller>
 
-            <div v-if="participants.length === 0" class="flex items-center justify-center h-full text-gray-400">
+            <div v-if="participants.length === 0" class="flex items-center justify-center h-full text-muted">
               <span>No participants in room</span>
             </div>
 

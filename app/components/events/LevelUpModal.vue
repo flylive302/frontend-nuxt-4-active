@@ -31,9 +31,9 @@ const badgeImage = computed(() => {
 const typeStyle = computed(() => {
   if (props.modal?.category === 'wealth') {
     return {
-      bgColor: 'bg-amber-500/20',
-      textColor: 'text-amber-400',
-      gradientFrom: 'from-amber-500',
+      bgColor: 'bg-tertiary-500/20',
+      textColor: 'text-gold',
+      gradientFrom: 'from-tertiary-500',
       gradientTo: 'to-yellow-300',
       icon: 'i-heroicons-currency-dollar',
       label: 'Wealth Level',
