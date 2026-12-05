@@ -9,9 +9,10 @@ check() {
   local message="$1"
   local pattern="$2"
   local target="$3"
-  if grep -R -nE "$pattern" "$target" >/tmp/arch_check_frontend.out; then
+  local out
+  if out=$(grep -R -nE "$pattern" "$target"); then
     echo "FAIL: $message"
-    cat /tmp/arch_check_frontend.out
+    printf '%s\n' "$out"
     violations=$((violations + 1))
   fi
 }
