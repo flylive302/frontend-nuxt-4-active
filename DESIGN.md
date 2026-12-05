@@ -6,7 +6,7 @@ colors:
   primary-400: "#ff6992"
   primary-50: "#fff0f3"
   secondary: "oklch(62.7% 0.265 303.9)"
-  tertiary: "oklch(76.9% 0.188 70.08)"
+  tertiary: "oklch(82.8% 0.189 84.429)"
   gold: "oklch(82.8% 0.189 84.429)"
   info: "oklch(68.5% 0.169 237.323)"
   success: "oklch(69.6% 0.17 162.48)"
@@ -144,8 +144,8 @@ A near-black neutral base carrying one saturated pink, with purple and amber as 
 - **Purple** (`secondary`): second accent. Diamond amounts and their gem icon, secondary buttons and badges, and the highlight ring on a Seat someone is being invited to.
 
 ### Tertiary
-- **Amber** (`tertiary`): third accent. Coin screens: the coin balance, coin requests and reseller choice, price buttons, and milestone tier badges.
-- **Gold** (`gold`): coins and winners. The lucky-number badge, the winner crown and gold-toned amounts. In the code today this is written as the raw Tailwind class `amber-400`; `gold` is the name for that same value.
+- **Amber** (`tertiary`): third accent. Coin screens: the coin balance, coin requests and reseller choice, price buttons, and milestone tier badges. In dark mode it renders amber step 400: `main.css` `.dark` pins the other roles to step 500 but not `tertiary`, so Nuxt UI's dark default (400) applies.
+- **Gold** (`gold`): coins and winners. The lucky-number badge, the winner crown and gold-toned amounts. `gold` is a real token (`--color-gold` in `app/assets/css/main.css` `@theme static`), used as `text-gold` / `bg-gold`, with the same value as amber-400.
 
 ### Neutral
 - **Canvas Black** (`neutral-900`): the page background on `html` and `body`, the default surface for inputs, and the loading screen.
@@ -162,7 +162,7 @@ A near-black neutral base carrying one saturated pink, with purple and amber as 
 - **Info** (`info`), **Success** (`success`), **Warning** (`warning`), **Error** (`error`): stock Tailwind sky, emerald, yellow and red at step 500. Error doubles as the unread-count badge fill; success is the live dot on room cards.
 
 ### Known Drift
-Raw palette classes are used beside the tokens above and are to be cleaned up later, not copied: other amber steps (`amber-300`, `amber-500`, `amber-600`), `yellow-300` / `yellow-400` / `yellow-500`, `red-400` / `red-500` beside `error`, and `gray-400` / `zinc-100` beside the neutral scale.
+Outside the Pretty ID, CP event and Recharge skins, raw palette classes remain only in these places, each kept on purpose and not to be copied: the ranking podium and entry-row gold / silver / bronze medal set (`yellow-*`, `zinc-*`, `amber-*`; owner decided 2026-12-06 to keep it raw); `system_reward` / `reward_claim` in `transactionConstants` (`text-yellow-500`); the LevelUp modal gradient end (`to-yellow-300`); and the YouTube mark in the room video panel (`text-red-500`).
 
 ### Named Rules
 **The Tint Before Fill Rule.** Pink appears as a 10–30% tint with a pink ring far more often than as a solid fill. Solid pink is kept for the one main action in a view and the active footer tab.
