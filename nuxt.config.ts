@@ -96,6 +96,7 @@ export default defineNuxtConfig({
             'composables/cp',
             'composables/games',
             'composables/pretty-id',
+            'composables/livestream',
         ],
     },
     // Native View Transitions API drives ALL page/layout animation (one system,
