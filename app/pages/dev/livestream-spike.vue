@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .dev-page {
   min-height: 100vh;
-  padding-bottom: 190px;
+  padding-bottom: calc(360px + env(safe-area-inset-bottom, 0px));
   background: #14161c;
   color: #e6e8ee;
 }
@@ -182,6 +182,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 8px;
   padding: 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   background: rgb(10 12 16 / 92%);
   border-top: 1px solid #2c3140;
 }
