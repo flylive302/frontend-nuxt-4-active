@@ -23,24 +23,15 @@ import {
 } from './useLivestreamSpikeTransports';
 import { useLivestreamSpikeSender } from './useLivestreamSpikeSender';
 import { useLivestreamSpikeWatcher, type SpikeWatchContext } from './useLivestreamSpikeWatcher';
+import { useLivestreamSpikeFilter } from './useLivestreamSpikeFilter';
+import { useLivestreamSpikeDecodes } from './useLivestreamSpikeDecodes';
+import { EXTRAS_ACTIVE_ERROR, JoinCancelledError, NO_VIDEO_CODEC_MESSAGE, errorText } from './spikeErrors';
 
 const log = createLogger('[LivestreamSpike]');
 
 type SocketHandler = Parameters<AudioSocket['on']>[1];
 
 const STATS_INTERVAL_MS = 1000;
-const NO_VIDEO_CODEC_MESSAGE =
-  'No video codec in this Room — is it on LIVESTREAM_SPIKE_ROOM_IDS and created after the flag was set?';
-const VIDEO_DISABLED_ERROR = 'livestream_video_disabled';
-const VIDEO_DISABLED_HINT =
-  'flag off, Room not on the spike list, an edge Room, or the Room was created before the flag — use a Room nobody opened since MSAB started with the flag';
-
-class JoinCancelledError extends Error {}
-
-function errorText(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
-  return message.includes(VIDEO_DISABLED_ERROR) ? `${message} (${VIDEO_DISABLED_HINT})` : message;
-}
 
 export function useLivestreamSpike() {
   const phase = ref<SpikePhase>('idle');
@@ -54,6 +45,8 @@ export function useLivestreamSpike() {
   const emitAsync = createEmitAsync(socket);
   const sender = useLivestreamSpikeSender();
   const watcher = useLivestreamSpikeWatcher();
+  const filter = useLivestreamSpikeFilter();
+  const decodes = useLivestreamSpikeDecodes();
 
   let joinedRoomId: string | null = null;
   let generation = 0;
@@ -121,6 +114,10 @@ export function useLivestreamSpike() {
   async function switchCamera(): Promise<void> {
     // GATE
     if (phase.value !== 'live' || role.value !== 'send') return;
+    if (filter.state.value !== 'off') {
+      lastError.value = EXTRAS_ACTIVE_ERROR;
+      return;
+    }
     // EXECUTE
     try {
       await sender.switchCamera();
@@ -131,8 +128,12 @@ export function useLivestreamSpike() {
   }
 
   async function applySettings(next: SpikeVideoSettings): Promise<void> {
-    settings.value = next;
     // GATE
+    if (filter.state.value !== 'off' || decodes.tiles.value.length > 0 || decodes.busy.value) {
+      lastError.value = EXTRAS_ACTIVE_ERROR;
+      return;
+    }
+    settings.value = next;
     if (phase.value !== 'live' || role.value !== 'send' || !transport) return;
     // EXECUTE
     try {
@@ -141,6 +142,15 @@ export function useLivestreamSpike() {
     } catch (error) {
       lastError.value = errorText(error);
     }
+  }
+
+  async function toggleFilter(): Promise<void> {
+    // GATE
+    const cameraTrack = sender.cameraTrack();
+    if (phase.value !== 'live' || role.value !== 'send' || !cameraTrack) return;
+    // EXECUTE
+    if (filter.state.value === 'off') await filter.enable({ cameraTrack, replaceTrack: sender.replaceVideoTrack });
+    else await filter.disable();
   }
 
   async function resumeAudio(): Promise<void> {
@@ -170,6 +180,11 @@ export function useLivestreamSpike() {
     transport = await createSpikeSendTransport(emitAsync, device, roomId);
     assertActive();
     registerListener('disconnect', onDisconnect);
+    // Only records ids: nothing is consumed until the page opens the decode tiles.
+    registerListener('video:newProducer', (event: VideoProducerEvent) => decodes.noteRemoteProducer(event.producerId));
+    registerListener('video:producerClosed', (event: VideoProducerEvent) => decodes.forgetProducer(event.producerId));
+    const createRecvTransport = () => createSpikeRecvTransport(emitAsync, device, roomId);
+    decodes.attach({ emitAsync, device, roomId, createRecvTransport, ownProducerId: sender.videoProducerId });
     await sender.start(transport, settings.value);
   }
 
@@ -255,6 +270,8 @@ export function useLivestreamSpike() {
     stopStatsTimer();
     for (const { event, handler } of registered) socket.value?.off(event, handler);
     registered = [];
+    filter.stop();
+    decodes.detach();
     sender.stop();
     watcher.stop();
     transport?.close();
@@ -276,6 +293,10 @@ export function useLivestreamSpike() {
     captureInfo: sender.captureInfo,
     remoteVideoStream: watcher.remoteVideoStream,
     needsTap: watcher.needsTap,
+    // Read-only for the page; it acts through toggleFilter and decodes.open / decodes.close.
+    filter,
+    decodes,
+    toggleFilter,
     join,
     leave,
     switchCamera,

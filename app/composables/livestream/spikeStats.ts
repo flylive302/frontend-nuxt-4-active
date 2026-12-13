@@ -31,7 +31,19 @@ function toLayer(curr: SpikeRawStat, prev: SpikeRawStat | undefined): SpikeLayer
     width: curr.frameWidth ?? null,
     height: curr.frameHeight ?? null,
     qualityLimitationReason: curr.qualityLimitationReason ?? null,
+    active: curr.active ?? null,
+    reportedFps: curr.framesPerSecond ?? null,
+    implementation: curr.encoderImplementation ?? curr.decoderImplementation ?? null,
   };
+}
+
+function captureFps(curr: SpikeRawStat[], prevById: Map<string, SpikeRawStat>): number | null {
+  const source = curr.find((s) => s.type === 'media-source' && (s.kind ?? s.mediaType) === 'video');
+  if (!source) return null;
+  const prev = prevById.get(source.id);
+  const rate = perSecond(delta(source.frames, prev?.frames), prev ? source.timestamp - prev.timestamp : 0);
+  if (rate !== null) return Math.round(rate * 10) / 10;
+  return source.framesPerSecond ?? null;
 }
 
 function highestFps(layers: SpikeLayerStat[], direction: SpikeLayerStat['direction']): number | null {
@@ -55,6 +67,7 @@ export function reduceSpikeVideoStats(prev: SpikeRawStat[], curr: SpikeRawStat[]
     codec,
     encodeFps: highestFps(layers, 'send'),
     decodeFps: highestFps(layers, 'recv'),
+    captureFps: captureFps(curr, prevById),
     layers,
   };
 }
