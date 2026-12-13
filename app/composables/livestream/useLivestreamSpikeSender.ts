@@ -48,6 +48,9 @@ export function useLivestreamSpikeSender() {
         track,
         encodings: buildSpikeEncodings(settings),
         codecOptions: { videoGoogleStartBitrate: GOOGLE_START_BITRATE_KBPS },
+        // replaceTrack() would otherwise stop the camera that feeds the beauty filter.
+        // Every camera stop in this file is explicit, so nothing else changes.
+        stopTracks: false,
       });
     } catch (error) {
       track.stop();
@@ -106,6 +109,19 @@ export function useLivestreamSpikeSender() {
     await produceVideo(transport, settings);
   }
 
+  async function replaceVideoTrack(track: MediaStreamTrack): Promise<void> {
+    if (!videoProducer) throw new Error('Not publishing video');
+    await videoProducer.replaceTrack({ track });
+  }
+
+  function cameraTrack(): MediaStreamTrack | null {
+    return camTrack;
+  }
+
+  function videoProducerId(): string | null {
+    return videoProducer?.id ?? null;
+  }
+
   async function readStats(): Promise<SpikeRawStat[] | null> {
     if (!videoProducer) return null;
     return toSpikeRawStats(await videoProducer.getStats());
@@ -128,5 +144,8 @@ export function useLivestreamSpikeSender() {
     captureInfo.value = null;
   }
 
-  return { previewStream, facing, captureInfo, start, switchCamera, republish, readStats, stop };
+  return {
+    previewStream, facing, captureInfo, start, switchCamera, republish, readStats, stop,
+    replaceVideoTrack, cameraTrack, videoProducerId,
+  };
 }

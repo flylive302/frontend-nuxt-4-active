@@ -72,6 +72,14 @@ export interface SpikeRawStat {
   frameWidth?: number;
   frameHeight?: number;
   qualityLimitationReason?: string;
+  /** outbound-rtp: false while a simulcast layer is paused. */
+  active?: boolean;
+  /** The browser's own per-row rate — a cross-check on the page's delta math. */
+  framesPerSecond?: number;
+  encoderImplementation?: string;
+  decoderImplementation?: string;
+  /** media-source: frames the capture track delivered. */
+  frames?: number;
 }
 
 export interface SpikeLayerStat {
@@ -83,6 +91,11 @@ export interface SpikeLayerStat {
   width: number | null;
   height: number | null;
   qualityLimitationReason: string | null;
+  active: boolean | null;
+  /** `framesPerSecond` as the browser reports it. */
+  reportedFps: number | null;
+  /** `encoderImplementation` / `decoderImplementation`, e.g. `libvpx` (software) or `ExternalEncoder` (hardware). */
+  implementation: string | null;
 }
 
 export interface SpikeStatsSnapshot {
@@ -92,5 +105,60 @@ export interface SpikeStatsSnapshot {
   encodeFps: number | null;
   /** Highest frame rate across received streams. */
   decodeFps: number | null;
+  /** Frames per second the sent track delivered to the encoder (media-source row). */
+  captureFps: number | null;
   layers: SpikeLayerStat[];
+}
+
+/** One WebGL pass over the camera picture. Built by `spikeBeautyRenderer.ts`; faked in tests. */
+export interface SpikeFilterRenderer {
+  /** The filtered picture, from `canvas.captureStream()`. Sent in place of the camera track while the filter is on. */
+  readonly outputTrack: MediaStreamTrack;
+  /** Size the shader runs at: the camera frame size, already rotated to portrait. */
+  readonly width: number;
+  readonly height: number;
+  /** Which loop drives `start()`: one draw per camera frame, or a 30 fps-capped animation-frame fallback. */
+  readonly loop: 'video-frame' | 'animation-frame';
+  /** Speed check only: upload the current camera frame, draw, wait for the GPU to finish. Returns the milliseconds that took. */
+  measureFrame(): number;
+  /** Begin drawing every camera frame into `outputTrack`. */
+  start(): void;
+  /** Frames drawn since `start()`; never goes down. */
+  framesDrawn(): number;
+  /** Stop the loop, stop `outputTrack`, release the GL context and the hidden video. Never stops the camera track. Safe to call twice. */
+  dispose(): void;
+}
+
+export type SpikeFilterRendererFactory = (cameraTrack: MediaStreamTrack) => Promise<SpikeFilterRenderer>;
+
+export interface SpikeFilterSpeedResult {
+  pass: boolean;
+  /** Frames per second the shader can hold, from the 90th-percentile frame time; `null` when too few frames were measured. */
+  fps: number | null;
+  samples: number;
+  width: number;
+  height: number;
+  /** One line for the page, e.g. `31.2 fps ≥ 24 at 540×960 — pass`. */
+  reason: string;
+}
+
+export type SpikeFilterState = 'off' | 'checking' | 'on';
+
+/** What `useLivestreamSpikeFilter` needs from the sender to swap the sent track. */
+export interface SpikeFilterTarget {
+  cameraTrack: MediaStreamTrack;
+  /** `producer.replaceTrack`. The producer must be made with `stopTracks: false`, or the swap stops the camera feeding the filter. */
+  replaceTrack: (track: MediaStreamTrack) => Promise<void>;
+}
+
+/** `own` = the sender's own video producer consumed back (loopback); `remote` = another sender in the same Room. */
+export type SpikeDecodeSource = 'own' | 'remote';
+
+export interface SpikeDecodeTile {
+  /** Unique per tile; the same producer may fill both tiles. */
+  key: string;
+  producerId: string;
+  source: SpikeDecodeSource;
+  stream: MediaStream;
+  stats: SpikeStatsSnapshot | null;
 }
