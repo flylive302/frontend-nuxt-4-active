@@ -6,11 +6,14 @@ import { SystemBarsStyle } from '@capacitor-community/safe-area'
  *
  * The SPA is BUNDLED — `webDir` points at the static `nuxi generate` output and
  * assets ship inside the APK. We deliberately do NOT set `server.url`: the app
- * runs from the local `capacitor://localhost` origin, not a remote page.
+ * runs from the local origin (`https://localhost` on Android, `capacitor://localhost`
+ * on iOS), not a remote page. Only the dev-only CAP_DEV_SERVER_URL switch below changes that.
  *
  * Remote backend URLs (apiBase / audioServerUrl / reverb*) are baked into the
  * bundle at generate time via NUXT_PUBLIC_* env — see `npm run cap:build`.
  */
+const devServerUrl = process.env.CAP_DEV_SERVER_URL
+
 const config: CapacitorConfig = {
     appId: 'com.flylive.app',
     // WebView inspectable ONLY for local perf-trace builds (android-client-performance/13):
@@ -18,6 +21,9 @@ const config: CapacitorConfig = {
     android: { webContentsDebuggingEnabled: process.env.CAP_DEBUG_WEBVIEW === '1' },
     appName: 'FlyLive',
     webDir: '.output/public',
+    // Dev-only: load the PC's Nuxt dev server in the WebView (cleartext http).
+    // `CAP_DEV_SERVER_URL=http://localhost:3000 npm run cap:build`, phone via `adb reverse tcp:3000 tcp:3001`. Never set in release/CI builds.
+    ...(devServerUrl ? { server: { url: devServerUrl, cleartext: true } } : {}),
     plugins: {
         // OTA live updates (capacitor-07). The native plugin MUST ship in the launch
         // AAB — adding it later would require a second store submission. Manual mode:
