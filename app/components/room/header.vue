@@ -3,6 +3,7 @@ import type { LevelConfig } from '~/types/user/bootstrap';
 import { ASSETS } from '~/constants/assets';
 import { roomLogoSquareSrc } from '~/utils/imagekit';
 import { wholeGiftValue } from '~/utils/gift';
+import { roomExitRoute } from '~/utils/room-route';
 
 
 const roomStore = useRoomStore();
@@ -11,7 +12,7 @@ const roomSessionStore = useRoomSessionStore();
 
 const roomSession = useRoomSession();
 const bootstrapStore = useBootstrapStore();
-const { leaveRoom } = useRoomAudio();
+const { leaveRoomMedia } = useRoomMedia();
 const { shareRoom, sharing } = useRoomShare();
 // the owner avatar was the one always-on SVGA
 // loop left in the room after ADR 0039 made seats still-by-default — it forced
@@ -208,7 +209,7 @@ const openLeaveDrawer = (event: Event) => {
               <UButton
                 icon="i-lucide-minimize" color="secondary" size="xl" variant="subtle"
                 class="w-full justify-center"
-                @click="() => { const target = roomSessionStore.previousRoute && !roomSessionStore.previousRoute.startsWith('/room/') ? roomSessionStore.previousRoute : '/'; roomSession.minimizeRoom(); open = false; navigateTo(target); }"
+                @click="() => { const target = roomExitRoute(roomSessionStore.previousRoute); roomSession.minimizeRoom(); open = false; navigateTo(target); }"
               >
                 Minimize
               </UButton>
@@ -219,8 +220,8 @@ const openLeaveDrawer = (event: Event) => {
                   size="xl" variant="subtle"
                   @click="async () => {
                     try {
-                      const target = roomSessionStore.previousRoute && !roomSessionStore.previousRoute.startsWith('/room/') ? roomSessionStore.previousRoute : '/';
-                      leaveRoom();
+                      const target = roomExitRoute(roomSessionStore.previousRoute);
+                      leaveRoomMedia(roomStore.currentRoom);
                       roomSession.leaveRoom();
                       open = false;
                       navigateTo(target, { replace: true });

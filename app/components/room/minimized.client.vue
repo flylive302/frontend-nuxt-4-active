@@ -9,7 +9,8 @@ const roomStore = useRoomStore();
 const roomSessionStore = useRoomSessionStore();
 
 const roomSession = useRoomSession();
-const { leaveRoom, isProducing, isLocalMuted, toggleLocalMute } = useRoomAudio();
+const { isProducing, isLocalMuted, toggleLocalMute } = useRoomAudio();
+const { leaveRoomMedia } = useRoomMedia();
 const { returnToRoom: returnToMinimizedRoom } = useRoomEntry();
 
 const { dragEl, position, setPosition, winW, winH, elW, elH } = useBoundedDrag();
@@ -44,7 +45,7 @@ function returnToRoom(): void {
 /** Explicit disconnect — the only mini-player path that tears down the room. */
 function disconnect(): void {
   try {
-    leaveRoom();
+    leaveRoomMedia(roomStore.currentRoom);
     roomSession.leaveRoom();
   } catch {
     // teardown is best-effort

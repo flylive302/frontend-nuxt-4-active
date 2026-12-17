@@ -4,6 +4,7 @@ import { ASSETS } from '~/constants/assets'
 import { HOME_CAROUSEL_ROOM_COUNT, ROOM_AUTOPLAY_DELAY_MS } from '~/constants/carousel'
 import { HOME_ROOMS_PER_PAGE } from '~/constants/room'
 import { roomLogoCardSrc } from '~/utils/imagekit'
+import { roomRoute } from '~/utils/room-route'
 import { createHomeRoomsListFetcher, isHomeFeedSettling, shouldRefreshRoomsOnMount, shouldResetStaleCountry, shouldReuseCachedRooms } from '~/utils/home-rooms-feed'
 import type { HomeRoomsPayload } from '~/utils/home-rooms-feed'
 import type { CarouselExposeLike } from '~/composables/shared/useCarouselInViewAutoplay'
@@ -351,7 +352,7 @@ onMounted(() => {
     })
   })
   const run = () => {
-    preloadRouteComponents('/room/0')
+    preloadRouteComponents(roomRoute({ id: 0 }))
   }
   if (typeof requestIdleCallback !== 'undefined') {
     requestIdleCallback(run, { timeout: 2500 })

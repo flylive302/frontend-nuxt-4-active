@@ -41,6 +41,7 @@ import {
   SESSION_AGE_OVERFLOW_LABEL,
   SESSION_AGE_UNKNOWN_LABEL,
 } from '~/constants/telemetry';
+import { isRouteOfRoom, roomRoutePattern, routeSegments } from './room-route';
 
 const RELOAD_CAUSE_KEY = 'reload-cause';
 const IN_ROOM_SNAPSHOT_KEY = 'reload-in-room-snapshot';
@@ -268,24 +269,18 @@ export function sessionAgeBucket(ageMs: number | null): string {
   );
 }
 
-function segmentsOf(path: string): string[] {
-  return (path.split('?')[0] ?? '').split('/').filter(Boolean);
-}
-
 /**
  * Collapse a concrete path to its route pattern, so the tag stays low
  * cardinality. `/room/482` would otherwise mint a distinct tag value per room.
  * The concrete path still travels, in `extra`.
  */
 export function routePatternOf(path: string): string {
-  const segments = segmentsOf(path);
+  const segments = routeSegments(path);
   if (segments.length === 0) return '/';
-  if (segments[0] === 'room') return '/room/[id]';
-  return `/${segments[0]}`;
+  return roomRoutePattern(path) ?? `/${segments[0]}`;
 }
 
 /** Whether `path` addresses exactly `roomId` — not merely a room with that prefix. */
 export function isRoomPath(path: string, roomId: number): boolean {
-  const segments = segmentsOf(path);
-  return segments[0] === 'room' && segments[1] === String(roomId);
+  return isRouteOfRoom(path, roomId);
 }

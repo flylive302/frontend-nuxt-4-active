@@ -4,6 +4,7 @@ import { ASSETS, rankingPodiumFrame } from '~/constants/assets'
 import type { RankingCategory } from '~/constants/ranking'
 import { formatCurrency } from '~/utils/currency'
 import { roomLogoSquareSrc } from '~/utils/imagekit'
+import { roomRoute } from '~/utils/room-route'
 
 const props = defineProps<{
   /** Ordered top-3 entries (rank 1 first). */
@@ -37,7 +38,7 @@ function avatarFor(entry: RankingEntry): string | undefined {
 
 function linkFor(entry: RankingEntry): string | null {
   if (entry.user && entry.user.signature) return `/profile/${entry.user.signature}`
-  if (entry.room) return `/room/${entry.room.id}`
+  if (entry.room) return roomRoute(entry.room)
   if (entry.agency) return `/agency/${entry.agency.id}`
   return null
 }

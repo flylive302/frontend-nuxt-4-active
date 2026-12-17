@@ -34,6 +34,7 @@ import { resolveSvgaPlugin } from '../gift/useSvgaPlugin';
 import { propToEntryAnimationGift } from '~/utils/prop';
 import { batchItemTaps, isBindingGift, isLuckyCategory } from '~/utils/gift';
 import { createLogger } from '~/utils/logger';
+import { roomExitRoute } from '~/utils/room-route';
 import { SPEAKER_ACTIVE_TTL_MS, CHAT_MESSAGE_TYPE_GIFT } from '~/constants/room';
 import { LUCKY_NUMBER } from '~/constants/lucky-number';
 import { COMBO_BUTTON_TIMEOUT_MS, GIFT_REFUND_TOAST_COOLDOWN_MS, GIFT_REFUND_TOAST_MESSAGE, MAX_PLAYBACK_REPEATS } from '~/constants/gift';
@@ -472,8 +473,7 @@ export function setupRoomEventHandlers(
     // (Watcher 1 only joins when the room id changes). Without this, currentRoom
     // stays set and a return to the same room never re-emits room:join.
     roomSession.leaveRoom();
-    const target = roomSessionStore.previousRoute && !roomSessionStore.previousRoute.startsWith('/room/') ? roomSessionStore.previousRoute : '/';
-    navigateTo(target, { replace: true });
+    navigateTo(roomExitRoute(roomSessionStore.previousRoute), { replace: true });
   });
 
   // Mode flip — MSAB moved the Room between the interactive and broadcast tiers
@@ -513,8 +513,7 @@ export function setupRoomEventHandlers(
     // leaving audio stuck on "loading". A different room worked because its id
     // changed. roomSession.leaveRoom() also re-triggers the lifecycle teardown.
     roomSession.leaveRoom();
-    const target = roomSessionStore.previousRoute && !roomSessionStore.previousRoute.startsWith('/room/') ? roomSessionStore.previousRoute : '/';
-    navigateTo(target, { replace: true });
+    navigateTo(roomExitRoute(roomSessionStore.previousRoute), { replace: true });
   };
   socket.on('room.member_removed', memberRemovedEjectionHandler);
 

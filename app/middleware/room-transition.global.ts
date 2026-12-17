@@ -8,16 +8,16 @@
  * throws on Chrome 111–124 — WebView versions we still support.
  */
 
-const ROOM_PATH_PREFIX = '/room/'
+import { isRoomRoute } from '~/utils/room-route'
 
 export default defineNuxtRouteMiddleware((to, from) => {
   if (import.meta.server) return
 
   const root = document.documentElement
 
-  if (to.path.startsWith(ROOM_PATH_PREFIX)) {
+  if (isRoomRoute(to.path)) {
     root.dataset.roomTransition = 'enter'
-  } else if (from.path.startsWith(ROOM_PATH_PREFIX)) {
+  } else if (isRoomRoute(from.path)) {
     root.dataset.roomTransition = 'leave'
   } else {
     delete root.dataset.roomTransition

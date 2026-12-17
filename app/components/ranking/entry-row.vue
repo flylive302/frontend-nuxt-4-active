@@ -4,6 +4,7 @@ import { ASSETS } from '~/constants/assets'
 import type { RankingCategory } from '~/constants/ranking'
 import { formatCurrency } from '~/utils/currency'
 import { roomLogoSquareSrc } from '~/utils/imagekit'
+import { roomRoute } from '~/utils/room-route'
 
 const props = defineProps<{
   entry: RankingEntry
@@ -33,7 +34,7 @@ const avatarSrc = computed<string>(() => {
 const linkTo = computed<string | null>(() => {
   const e = props.entry
   if (e.user && e.user.signature) return `/profile/${e.user.signature}`
-  if (e.room) return `/room/${e.room.id}`
+  if (e.room) return roomRoute(e.room)
   if (e.agency) return `/agency/${e.agency.id}`
   return null
 })

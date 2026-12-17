@@ -1,5 +1,6 @@
 import type { BootstrapRoom } from '~/types/user/bootstrap'
 import type { Ref } from 'vue'
+import { roomRoute } from '~/utils/room-route'
 
 export function useProfileRoomActions(
   profile: Readonly<Ref<{ id: number; name: string | null; room_id?: number | null } | null>>,
@@ -46,7 +47,7 @@ export function useProfileRoomActions(
 
     if (roomStore.currentRoom && roomStore.currentRoom.id === profile.value.room_id) {
       roomSession.maximizeRoom()
-      navigateTo(`/room/${profile.value.room_id}`)
+      navigateTo(roomRoute(roomStore.currentRoom))
       return
     }
 
