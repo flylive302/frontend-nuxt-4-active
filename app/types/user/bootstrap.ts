@@ -157,8 +157,16 @@ export interface BootstrapIncomeTarget {
   is_completed: boolean
 }
 
+export type RoomKind = 'audio' | 'livestream'
+
 export interface BootstrapRoom {
   id: number
+  /**
+   * Absent from an older backend and from a Room persisted by an older build.
+   * Read it through `roomKindOf()`, which maps missing and unknown values to
+   * `audio`.
+   */
+  kind?: RoomKind
   name: string
   description: string | null
   logo: string | null

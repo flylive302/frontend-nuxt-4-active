@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { defineAsyncComponent } from 'vue'
+import { isRoomRoute } from '~/utils/room-route'
 
 const roomStore = useRoomStore()
 
@@ -15,7 +16,7 @@ const RoomMinimized = defineAsyncComponent(() => import('~/components/room/minim
 // or a minimized-room snapshot survived a cold start (tap to rejoin).
 const showMiniPlayer = computed(() =>
   authStore.isAuthenticated
-  && !route.path.startsWith('/room/')
+  && !isRoomRoute(route.path)
   && (
     (!!roomStore.currentRoom && roomStore.isMinimized)
     || (!roomStore.currentRoom && !!roomSessionStore.minimizedRoom)

@@ -4,6 +4,7 @@
 
 import type { BootstrapRoom as Room } from '~/types/user/bootstrap'
 import { resolveHttpBlockedMessage } from '~/utils/socket/socketErrorMessages'
+import { roomRoute } from '~/utils/room-route'
 
 export function useRoomEntry() {
   const roomStore = useRoomStore()
@@ -98,7 +99,7 @@ export function useRoomEntry() {
     // morph starts from full size — the grow-back jitter. Awaiting keeps the card
     // held at its shrunk state, so it grows straight from shrunk → fullscreen.
     if (!rejoin) {
-      await navigateTo(`/room/${room.id}`)
+      await navigateTo(roomRoute(room))
       return
     }
 
@@ -108,7 +109,7 @@ export function useRoomEntry() {
     }
 
     roomSession.setCurrentRoom(room, fromRoute)
-    await navigateTo(`/room/${room.id}`)
+    await navigateTo(roomRoute(room))
     void fetchRoomById(room.id)
   }
 

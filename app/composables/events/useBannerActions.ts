@@ -11,8 +11,7 @@
 // verified entry path a room card uses — password gate, block gate and all.
 
 import type { BootstrapRoom } from '~/types/user/bootstrap'
-
-const ROOM_PATH_PATTERN = /^\/room\/(\d+)\/?$/
+import { roomIdFromRoute, roomRoute } from '~/utils/room-route'
 
 /**
  * `enterRoom` is injected so the caller's `useRoomEntry()` instance — and the
@@ -44,7 +43,7 @@ export function useBannerActions(enterRoomFn: (room: BootstrapRoom) => Promise<v
     // the browser's own "open elsewhere" gesture; intercepting it would swallow
     // the new tab AND enter the room in this one, so it is left to the browser
     // (vue-router's `guardEvent` bails on the same conditions).
-    const roomId = roomIdFromPath(path)
+    const roomId = roomIdFromRoute(path?.trim() ?? '')
     if (roomId === null || isBrowserHandledClick(event)) {
       navigate(event)
       return
@@ -62,7 +61,7 @@ export function useBannerActions(enterRoomFn: (room: BootstrapRoom) => Promise<v
       // Already inside this room — just restore it, no leave/rejoin cycle.
       if (roomStore.currentRoom?.id === roomId) {
         roomSession.maximizeRoom()
-        await navigateTo(`/room/${roomId}`)
+        await navigateTo(roomRoute(roomStore.currentRoom))
         return
       }
 
@@ -85,14 +84,6 @@ export function useBannerActions(enterRoomFn: (room: BootstrapRoom) => Promise<v
   function isBrowserHandledClick(event: MouseEvent): boolean {
     if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return true
     return event.button !== undefined && event.button !== 0
-  }
-
-  function roomIdFromPath(path: string): number | null {
-    const match = ROOM_PATH_PATTERN.exec(path?.trim() ?? '')
-    if (!match?.[1]) return null
-
-    const roomId = Number(match[1])
-    return Number.isFinite(roomId) && roomId > 0 ? roomId : null
   }
 
   // REACT

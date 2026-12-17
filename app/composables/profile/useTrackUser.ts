@@ -1,4 +1,5 @@
 import type { BootstrapRoom } from '~/types/user/bootstrap'
+import { roomRoute } from '~/utils/room-route'
 
 /**
  * Track a user into their current room (socket lookup + room entry), keyed by
@@ -99,7 +100,7 @@ export function useTrackUser(enterRoomFn: (room: BootstrapRoom) => Promise<void>
 
       if (roomStore.currentRoom && String(roomStore.currentRoom.id) === String(trackedRoomId)) {
         roomSession.maximizeRoom()
-        navigateTo(`/room/${trackedRoomId}`)
+        navigateTo(roomRoute(roomStore.currentRoom))
         return
       }
 

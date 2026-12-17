@@ -11,11 +11,13 @@
 //   set, it was NOT an explicit leave → minimize. `minimizeRoom()` is itself a
 //   no-op when `currentRoom` is null, so a leave can never be misread as a
 //   minimize even if ordering ever changes.
+import { isRoomRoute } from '~/utils/room-route';
+
 export default defineNuxtRouteMiddleware((to, from) => {
   // Router guards run on the server too; the room session is client-only.
   if (import.meta.server) return;
 
-  const leavingRoomRoute = from.path.startsWith('/room/') && !to.path.startsWith('/room/');
+  const leavingRoomRoute = isRoomRoute(from.path) && !isRoomRoute(to.path);
   if (!leavingRoomRoute) return;
 
   // Don't minimize on logout / block navigations (e.g. auth:force_disconnect

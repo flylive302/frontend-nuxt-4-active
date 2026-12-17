@@ -7,6 +7,7 @@
 import type { StyleValue } from 'vue';
 import { DEFAULT_SEAT_COUNT } from '~/constants/room';
 import auth from '~/middleware/auth';
+import { roomExitRoute } from '~/utils/room-route';
 
 definePageMeta({
   layout: false,
@@ -116,9 +117,7 @@ onUnmounted(() => writeRoomThemeVar(null));
  * — that conflation is what silently ejected reloading users.
  */
 function leaveRoomPage(): void {
-  const previous = roomSessionStore.previousRoute;
-  const target = previous && !previous.startsWith('/room/') ? previous : '/';
-  navigateTo(target, { replace: true });
+  navigateTo(roomExitRoute(roomSessionStore.previousRoute), { replace: true });
 }
 
 watch(

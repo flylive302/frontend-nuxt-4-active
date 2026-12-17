@@ -13,6 +13,9 @@ import { resolveMediaTransportUrl } from '~/utils/mediaTransport';
 import { RoomBlockedError } from '~/utils/socket/socketErrorMessages';
 import { isReloadIntended } from '~/utils/reload-intent';
 import { clearInRoomSnapshot, writeInRoomSnapshot } from '~/utils/reload-telemetry';
+import { roomExitRoute } from '~/utils/room-route';
+// Explicit: vitest has no auto-imports, and the lifecycle spec stubs only useRoomAudio.
+import { useRoomMedia } from './useRoomMedia';
 import {
   ROOM_OP_TIMEOUT_MS,
   AUDIO_REBUILD_RETRY_BASE_MS,
@@ -63,7 +66,8 @@ export function useRoomLifecycle(): void {
   const giftStore = useGiftStore();
   const seatsStore = useRoomSeatsStore();
   const authStore = useAuthStore();
-  const { joinRoom, leaveRoom, recoverPlayback, probeAudioHealth, drainPendingMicReclaim, connectionStatus, onTransportExhausted } = useRoomAudio();
+  const { recoverPlayback, probeAudioHealth, drainPendingMicReclaim, connectionStatus, onTransportExhausted } = useRoomAudio();
+  const { joinRoomMedia, leaveRoomMedia } = useRoomMedia();
   const { connect: connectSocket, disconnect: disconnectSocket, onReconnect, onReconnectFailed } = useAudioSocket();
   const { fetchRoomById } = useRoom();
   const toast = useToast();
@@ -112,7 +116,7 @@ export function useRoomLifecycle(): void {
       speakerCount: speakerCount(),
     });
     await connectSocket(plan.repin ? plan.targetUrl : undefined);
-    await joinRoom(roomId);
+    await joinRoomMedia(room);
   }
 
   /**
@@ -232,10 +236,9 @@ export function useRoomLifecycle(): void {
     async (newRoom, oldRoom) => {
       if (oldRoom && !newRoom) {
         resetRoomRecoveryState();
-        // Pass the explicit ID — currentRoom is already null here, so a bare
-        // leaveRoom() can't resolve the room and never emits room:leave,
-        // leaving the seat occupied server-side for everyone else.
-        leaveRoom(String(oldRoom.id));
+        // currentRoom is already null here: pass the old Room, or room:leave never
+        // goes out and the seat stays occupied server-side.
+        leaveRoomMedia(oldRoom);
         return;
       }
 
@@ -245,7 +248,7 @@ export function useRoomLifecycle(): void {
         // so the old room is fully torn down before the fall-through joinRoom
         // runs; and the MSAB join handler re-leaves any prior room before
         // joining (join-room.handler.ts), so server-side ordering is safe.
-        leaveRoom(String(oldRoom.id)); // Leave old room first (pass explicit ID since currentRoom is already updated)
+        leaveRoomMedia(oldRoom); // currentRoom is already updated
         // Fall through to join new room
       }
 
@@ -254,7 +257,7 @@ export function useRoomLifecycle(): void {
 
         isJoining.value = true;
         try {
-          await withTimeout(joinRoom(String(newRoom.id)), ROOM_OP_TIMEOUT_MS, 'joinRoom');
+          await withTimeout(joinRoomMedia(newRoom), ROOM_OP_TIMEOUT_MS, 'joinRoom');
         } catch (error) {
           log.warn('Room join failed', error);
           const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -263,10 +266,9 @@ export function useRoomLifecycle(): void {
             // path catches entries that bypassed the HTTP gate (direct URL,
             // back button). Eject instead of degrading to chat-only.
             toast.add({ title: 'Cannot Enter the Room', description: errorMessage, color: 'error' });
-            leaveRoom(String(newRoom.id));
+            leaveRoomMedia(newRoom);
             roomSession.leaveRoom();
-            const target = roomSessionStore.previousRoute && !roomSessionStore.previousRoute.startsWith('/room/') ? roomSessionStore.previousRoute : '/';
-            void navigateTo(target, { replace: true });
+            void navigateTo(roomExitRoute(roomSessionStore.previousRoute), { replace: true });
           } else {
             toast.add({
               title: 'Audio connection failed',
@@ -375,7 +377,7 @@ export function useRoomLifecycle(): void {
       // per-speaker-count budget instead of the blanket op ceiling.
       const budgetMs = plan.repin ? plan.budgetMs : ROOM_OP_TIMEOUT_MS;
       try {
-        await withTimeout(joinRoom(roomId), budgetMs, 'joinRoom');
+        await withTimeout(joinRoomMedia(room), budgetMs, 'joinRoom');
       } catch (error) {
         if (plan.repin) {
           // A re-pin exceeding its budget SURFACES and offers retry — it must
@@ -624,7 +626,7 @@ export function useRoomLifecycle(): void {
     clearInRoomSnapshot();
 
     if (!roomStore.currentRoom) return;
-    leaveRoom(String(roomStore.currentRoom.id));
+    leaveRoomMedia(roomStore.currentRoom);
   });
 
 }

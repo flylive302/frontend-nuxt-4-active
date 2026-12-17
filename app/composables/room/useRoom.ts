@@ -1,4 +1,5 @@
 import type { CreateRoomPayload, RoomResponse, RoomsResponse } from "~/types/room/room";
+import { roomRoute } from "~/utils/room-route";
 
 export function useRoom() {
     const { api, fetchCsrfToken } = useApi()
@@ -61,7 +62,7 @@ export function useRoom() {
         if (response.status === "success") {
             roomSessionStore.setUserRoom(response.data);
             roomSession.setCurrentRoom(response.data);
-            await navigateTo(`/room/${response.data.id}`);
+            await navigateTo(roomRoute(response.data));
             toast.add({ title: response.message, color: 'success' })
             return response;
         } else {

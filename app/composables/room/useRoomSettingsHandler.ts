@@ -1,4 +1,5 @@
 import type { RoomUpdatedPayload } from '~/types/room/socket-events'
+import { roomExitRoute } from '~/utils/room-route'
 
 
 /**
@@ -30,10 +31,7 @@ export function useRoomSettingsHandler() {
     // EXECUTE — disconnect non-owner if security changed
     if (securityChanged && payload.updated_by !== authStore.user?.id) {
       roomSession.leaveRoom()
-      const target = roomSessionStore.previousRoute && !roomSessionStore.previousRoute.startsWith('/room/')
-        ? roomSessionStore.previousRoute
-        : '/'
-      navigateTo(target, { replace: true })
+      navigateTo(roomExitRoute(roomSessionStore.previousRoute), { replace: true })
 
       // REACT
       toast.add({
